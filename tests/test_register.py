@@ -82,6 +82,21 @@ REFUSALS = [
         lambda r: r["fact"][0]["in"].update(ticket=1),
         "payment-deadline: in names an alias that is not a document",
     ),
+    (
+        "fact minimums as a list",
+        lambda r: r["fact"][0].update({"in": ["plan", "summary"]}),
+        "payment-deadline: in must be a table of document alias and minimum, such as { plan = 2 }",
+    ),
+    (
+        "negative fact minimum",
+        lambda r: r["fact"][0]["in"].update(plan=-1),
+        "payment-deadline: in must be a table of document alias and minimum, such as { plan = 2 }",
+    ),
+    (
+        "boolean fact minimum",
+        lambda r: r["fact"][0]["in"].update(plan=True),
+        "payment-deadline: in must be a table of document alias and minimum, such as { plan = 2 }",
+    ),
     ("fact without value", lambda r: r["fact"][0].pop("value"), "payment-deadline: missing value"),
     (
         "fact date not ISO",
@@ -136,6 +151,11 @@ REFUSALS = [
         "match example that does not match",
         lambda r: r["reference"][0]["match"][0].update(text="see questions 2"),
         'cites-question: "question {id}" does not match "see questions 2"',
+    ),
+    (
+        "{id} example with a labelled id",
+        lambda r: r["reference"][0].update(phrase="finding {id}", match=[{"text": "see finding F3", "captures": "F3"}]),
+        'cites-question: "finding {id}" does not match "see finding F3"',
     ),
     (
         "wrong capture",
@@ -229,7 +249,8 @@ SEMANTICS = [
     ("phrase ends on a word edge", {"phrase": "Acme Pay"}, {}, "Acme Payments", None),
     ("phrase starts on a word edge", {"phrase": "Acme Pay"}, {}, "XAcme Pay", None),
     ("phrase edged by punctuation", {"phrase": "(decided {date})"}, {}, "only (decided 2026-12-01).", "2026-12-01"),
-    ("{id} ends on a word character", {"phrase": "question {id}"}, {}, "see question 2.1.", "2.1"),
+    ("{id} takes digits only", {"phrase": "question {id}"}, {}, "see question 2.1.", "2"),
+    ("{id} takes no word", {"phrase": "question {id}"}, {}, "the question is whether", None),
     ("{value} leaves sentence punctuation", {"phrase": "within {value}"}, {}, "paid within 30.", "30"),
     ("{value} takes digit triplets", {"phrase": "within {value} days"}, {}, "within 1 000 days", "1000"),
     ("{value} keeps a percent sign", {"phrase": "fee of {value}"}, {}, "a fee of 2.5%, due", "2.5%"),

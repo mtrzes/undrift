@@ -1,6 +1,7 @@
 """The only shared test module: it puts the engine's script directory on sys.path and exposes what tests import."""
 
 import sys
+import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -9,6 +10,7 @@ SCRIPTS = ROOT / "plugins" / "undrift" / "scripts"
 UNDRIFT = SCRIPTS / "undrift.py"
 sys.path.insert(0, str(SCRIPTS))
 import blocks  # noqa: E402  (the engine's modules, found through its script directory)
+import checks  # noqa: E402
 import register  # noqa: E402
 
 # A register that prepare accepts: the example of ARCHITECTURE section 4, with its omitted section filled in.
@@ -109,4 +111,64 @@ replace = '\1'
 match = [{ text = 'snake\_case', gives = "snake_case" }]
 """
 
-__all__ = ["EXPORTS", "REGISTER", "UNDRIFT", "blocks", "register"]
+# The clean set (R37): two documents and one copy that agree with REGISTER in every entry, so no check reports anything.
+PLAN = """\
+# Checkout migration plan
+
+## Terms
+
+Invoices are paid within 30 days of receipt. The cut-over itself is tracked as question 2.
+
+## Open questions
+
+1. What is the refund window for billing_v2 customers?
+2. When is the cut-over date?
+   Answered 2026-11-03: the weekend of the 14th.
+
+## Working assumptions
+
+- One payment provider only (decided 2026-12-01).
+- We launch to ten percent of customers first.
+
+## Review findings
+
+### F1. Duplicate webhook deliveries
+
+The provider may deliver one event twice. Refunds are affected first, see question 1.
+
+### F2. Retry budget is unbounded
+
+Retries must stop before the contract's deadline of 30 days has passed.
+"""
+SUMMARY = """\
+# Checkout migration summary
+
+The plan keeps a single provider and pays invoices within **30** days.
+
+Two points are still tracked: question 1 on refunds, and question 2, which now has its date.
+"""
+# The copy of the plan's open-questions section, heading included, as a tracker stores it: one underscore escaped.
+TICKET = """\
+## Open questions
+
+1. What is the refund window for billing\\_v2 customers?
+2. When is the cut-over date?
+   Answered 2026-11-03: the weekend of the 14th.
+"""
+TEXTS = {"plan": PLAN, "summary": SUMMARY, "ticket": TICKET}
+
+
+def prepared():
+    return register.prepare(tomllib.loads(REGISTER))
+
+
+# The clean set parsed, after at most one edit per document: docs(plan=("within 30 days", "within 14 days")).
+def docs(**edits):
+    texts = dict(TEXTS)
+    for alias, (old, new) in edits.items():
+        assert texts[alias].count(old) == 1, f"the edit must change exactly one place in {alias}"
+        texts[alias] = texts[alias].replace(old, new)
+    return {alias: blocks.parse(text) for alias, text in texts.items()}
+
+
+__all__ = ["EXPORTS", "REGISTER", "TEXTS", "UNDRIFT", "blocks", "checks", "docs", "prepared", "register"]

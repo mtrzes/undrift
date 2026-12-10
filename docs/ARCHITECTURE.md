@@ -70,9 +70,10 @@ process. `undrift.py` alone reads files, parses arguments, prints and exits.
 
 Data types:
 
-- **Blocks, findings, matches, items, plants: `collections.namedtuple`.** They are immutable, compare and hash by
-  value (the selftest needs set difference over findings), print readably in a failing test, and `_replace` is the
-  whole mutation mechanism. Dataclasses would add annotations to untyped code for nothing.
+- **Blocks, findings, matches, items, plants: `collections.namedtuple`.** They are immutable, compare by value, print
+  readably in a failing test, and `_replace` is the whole mutation mechanism. Findings, blocks, items and plants also
+  hash by value (the selftest needs set difference over findings); a match carries its pattern table and is compared,
+  never hashed. Dataclasses would add annotations to untyped code for nothing.
 - **The register: the dict `tomllib` returns.** `prepare` validates the dict and returns it, changed in place: each
   pattern table, and each item's key phrase, gains a compiled `rx`. No class mirrors the schema, because a mirror is a
   second schema that drifts.
@@ -109,7 +110,7 @@ def norm_date(text, reg)           # -> a {date} capture as YYYY-MM-DD, by the r
 
 # checks.py
 Finding = namedtuple("Finding", "code severity entry doc line text note")
-Match   = namedtuple("Match", "index start end matched captured")
+Match   = namedtuple("Match", "index start end matched captured pattern")
 Item    = namedtuple("Item", "id index body")
 def check(reg, docs)               # -> [Finding], the five checks below concatenated and sorted
 def check_sections(reg, docs)      # R15, R43
@@ -298,9 +299,10 @@ Pattern semantics, fixed in `compile_pattern` and documented in `register-schema
 
 - A `phrase` is literal text, case-insensitive, with any run of whitespace matching any run of whitespace, bounded
   by `(?<!\w)` and `(?!\w)` so it holds on word boundaries even when the phrase ends in punctuation.
-- A phrase holds at most one placeholder: `{id}` is `[\w.-]*\w`, `{value}` is a token holding a word character plus
-  space-grouped digit triplets (`1 000`), `{date}` is an ISO date, a numeric date (`3.11.2026`, `3/11/2026`) when
-  `date_order` is set, or day, month word, four-digit year when `months` is set. Years always have four digits.
+- A phrase holds at most one placeholder: `{id}` is `\d+`, a number (a labelled id such as `F3` needs a regex),
+  `{value}` is a token holding a word character plus space-grouped digit triplets (`1 000`), `{date}` is an ISO date,
+  a numeric date (`3.11.2026`, `3/11/2026`) when `date_order` is set, or day, month word, four-digit year when
+  `months` is set. Years always have four digits.
 - A `{date}` capture goes through `norm_date` before any comparison: numeric dates are read in `date_order`, month
   words are looked up in `months` regardless of case, and the result is `YYYY-MM-DD`. A register `value` compared
   with a `{date}` capture must itself be an ISO date, or `prepare` raises `ConfigError`. A date that does not exist
@@ -341,10 +343,11 @@ section did not resolve is skipped by the other checks, so a missing section is 
   labelled lists it must equal a local id. For a keyed list it must contain exactly one item's key phrase. No target
   is `ref-broken`; more than one is `ref-ambiguous`, as is one span matched by patterns bound to different lists.
 - **Facts.** `occurrences` collects every pattern's matches per block, sorts them and merges overlapping spans, so
-  two patterns on one sentence count once and two statements in one paragraph count twice. Each occurrence whose
-  normalized capture differs from the value is `fact-mismatch`. A count below a document's minimum is `fact-thin`,
-  and its note lists the lines that did match. A retired fact has no value and a maximum of zero: any occurrence is
-  `retired-back`. Copies are not scanned.
+  two patterns on one sentence count once and two statements in one paragraph count twice. A merged occurrence keeps
+  the capture and pattern of its first match, and a wrong capture in any of its matches raises the finding. Each
+  occurrence whose normalized capture differs from the value is `fact-mismatch`. A count below a document's minimum
+  is `fact-thin`, and its note lists the lines that did match. A retired fact has no value and a maximum of zero: any
+  occurrence is `retired-back`. Copies are not scanned.
 - **Copies.** Source blocks are the whole document or one section, heading included. Both sides become lists of
   `canon(block)` strings with the copy's rules applied in order, and `difflib.SequenceMatcher(None, source, copy,
   autojunk=False)` aligns them. `autojunk` stays off because on 200 or more blocks it drops strings that repeat
@@ -394,12 +397,12 @@ kept round folder replays as it is (R4, R8). Output of `check`:
 undrift 0.1.0
 register.toml: schema 1, 2 documents, 1 copy
 
-error   fact-mismatch   payment-deadline   plan:42
-    matched "within 14 days", captured "14", register value "30"
-    | Invoices are paid within 14 days of receipt.
 error   item-moved      questions.2        plan:18
     key phrase "cut-over date" is now in item 3
     | 2. Who owns the rollback plan?
+error   fact-mismatch   payment-deadline   plan:42
+    matched "within 14 days", captured "14", register value "30"
+    | Invoices are paid within 14 days of receipt.
 error   copy-stale      ticket             ticket:9
     only in the copy
     | 3. Is the sandbox account shared?
@@ -411,8 +414,9 @@ config  section-missing assumptions        plan
 3 errors, 1 warning, 1 configuration error
 ```
 
-Findings are sorted by severity, then document and line. Selftest prints the version line, then one line per plant
-(`caught`, `missed` or `skipped`, the entry id, and the finding code or the reason), then the three totals.
+Findings are sorted by severity, then document and line. Documents sort by alias, and a finding with no line comes
+before the lined ones of its document. Selftest prints the version line, then one line per plant (`caught`, `missed`
+or `skipped`, the entry id, and the finding code or the reason), then the three totals.
 
 | Exit | `check` | `selftest` | `render` |
 |---|---|---|---|
@@ -520,7 +524,7 @@ Settled on 2026-12-10, and reflected in REQUIREMENTS.md where they change it.
    exports become easy to reach. Synthetic documents exported from those platforms are committed as public fixtures.
 5. Three placeholders, fixed as in section 4: `{id}`, `{value}` and `{date}` (ISO, numeric, and day, month word and
    year, with month words from the register; a captured date is compared in ISO, see 14). Everything else is a regex
-   (R11).
+   (R11). Amended by 14: `{id}`.
 6. Phrases and key phrases match regardless of case, with flexible whitespace; regexes match as written (R11).
 7. Value normalization removes whitespace only; commas and dots are left alone (R18). Amended by 14: `{value}` edges.
 8. A citation of a key-phrase-only item lands when the capture contains exactly one item's key phrase (R16).
@@ -539,5 +543,7 @@ Settled on 2026-12-10, and reflected in REQUIREMENTS.md where they change it.
     - Copies are aligned with `autojunk=False`.
     - A local id held by two blocks is `item-duplicate` (R15).
     - `{value}` captures and expected values are both edge-trimmed of brackets, quotes and punctuation.
+    - `{id}` matches digits only, so `question {id}` cannot read "the question is" as a citation; other id shapes
+      need a regex (amends decision 5).
 
     register.py's row was raised after step 2's review fixes.

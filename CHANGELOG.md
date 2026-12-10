@@ -7,3 +7,5 @@
 - Register loading (`register.py`): schema, id and cross-reference checks, pattern compilation with example runs,
   `{date}` normalization; `undrift.py check` loads a register and its documents and exits 2 on a configuration error.
 - Plugin manifests for Claude Code and Codex, both marketplaces, the plugin README and the exporting guide.
+- Fact checks (`checks.py`): `fact-mismatch`, `fact-thin` and `retired-back`, with overlapping pattern matches counted
+  as one occurrence; `undrift.py check` prints each finding with its match and paragraph, and exits 1 on an error.

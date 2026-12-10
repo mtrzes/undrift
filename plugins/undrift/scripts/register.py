@@ -5,7 +5,7 @@ import unicodedata
 
 PLACEHOLDER = re.compile(r"(\{id\}|\{value\}|\{date\})")
 SLOTS = {
-    "{id}": r"[\w.-]*\w",
+    "{id}": r"\d+",  # a number only: any other id shape, such as F3, needs a regex with examples
     # One token holding a word character, plus space-grouped digit triplets ("1 000"); capture trims its edges.
     "{value}": r"\S*\w\S*(?:\s\d{3})*",
 }
@@ -45,9 +45,11 @@ def prepare(reg):
         _resolve(ref, "list", [lst["id"] for lst in reg.get("list", [])], "list")
         _pattern(ref, ref["id"], "capture", reg)
     for fact in reg.get("fact", []):
-        if not set(fact.get("in", {})) <= set(docs):
+        minimums, retired = fact.get("in", {}), fact.get("retired")
+        if not isinstance(minimums, dict) or not all(type(n) is int and n >= 0 for n in minimums.values()):
+            raise ConfigError(f"{fact['id']}: in must be a table of document alias and minimum, such as {{ plan = 2 }}")
+        if not set(minimums) <= set(docs):
             raise ConfigError(f"{fact['id']}: in names an alias that is not a document")
-        retired = fact.get("retired")
         value = None if retired else _need(fact, "value", fact["id"])
         for table in _need(fact, "pattern", fact["id"]):
             _pattern(table, fact["id"], "optional" if retired else "capture", reg)

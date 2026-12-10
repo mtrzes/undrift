@@ -2,7 +2,7 @@ import subprocess
 import sys
 
 import pytest
-from support import REGISTER, UNDRIFT
+from support import REGISTER, TEXTS, UNDRIFT
 
 CLEAN = "undrift 0.1.0\nregister.toml: schema 1, 2 documents, 1 copy\n\n0 errors, 0 warnings, 0 configuration errors\n"
 
@@ -16,7 +16,7 @@ def write(folder, register=REGISTER, aliases=("plan", "summary", "ticket")):
     folder.mkdir(exist_ok=True)
     (folder / "register.toml").write_text(register)
     for alias in aliases:
-        (folder / f"{alias}.md").write_text(f"# {alias}\n")
+        (folder / f"{alias}.md").write_text(TEXTS[alias])
 
 
 def test_check_prints_the_version_and_the_register_summary(tmp_path):
@@ -28,6 +28,47 @@ def test_dir_names_the_document_folder(tmp_path):
     write(tmp_path / "docs")
     write(tmp_path / "kept", aliases=())
     assert run("check", "kept/register.toml", "--dir", "docs", cwd=tmp_path) == (0, CLEAN, "")
+
+
+def test_drifted_document_exits_1_and_prints_each_finding(tmp_path):
+    write(tmp_path)
+    drifted = TEXTS["plan"].replace("within 30 days", "within 14 days")
+    drifted = drifted.replace(
+        "\n## Open questions", "\n```\ngrace: within 9 days\nmode: strict\n```\n\n## Open questions"
+    )
+    (tmp_path / "plan.md").write_text(drifted)
+    assert run("check", "register.toml", cwd=tmp_path) == (
+        1,
+        "undrift 0.1.0\n"
+        "register.toml: schema 1, 2 documents, 1 copy\n"
+        "\n"
+        "error   fact-mismatch   payment-deadline   plan:5\n"
+        '    matched "within 14 days", captured "14", register value "30"\n'
+        "    | Invoices are paid within 14 days of receipt. The cut-over itself is tracked as question 2.\n"
+        "error   fact-mismatch   payment-deadline   plan:7\n"
+        '    matched "within 9 days", captured "9", register value "30"\n'
+        "    | grace: within 9 days\n"
+        "    | mode: strict\n"
+        "\n"
+        "2 errors, 0 warnings, 0 configuration errors\n",
+        "",
+    )
+
+
+def test_warning_alone_exits_0(tmp_path):
+    write(tmp_path)
+    (tmp_path / "plan.md").write_text(TEXTS["plan"].replace("deadline of 30 days", "deadline"))
+    assert run("check", "register.toml", cwd=tmp_path) == (
+        0,
+        "undrift 0.1.0\n"
+        "register.toml: schema 1, 2 documents, 1 copy\n"
+        "\n"
+        "warning fact-thin       payment-deadline   plan\n"
+        "    1 occurrence (line 5), minimum 2\n"
+        "\n"
+        "0 errors, 1 warning, 0 configuration errors\n",
+        "",
+    )
 
 
 def test_bad_register_exits_2_with_one_message(tmp_path):
