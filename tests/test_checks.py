@@ -1,7 +1,7 @@
 import pytest
 from support import blocks, checks, docs, prepared, register
 
-Finding, Match = checks.Finding, checks.Match
+Finding, Match, Item = checks.Finding, checks.Match, checks.Item
 
 
 def test_clean_set_has_no_finding():
@@ -67,6 +67,231 @@ def test_findings_are_sorted_by_severity_then_document_and_line():
         ("fact-mismatch", "summary", 5),
         ("fact-thin", "plan", None),
     ]
+
+
+# Sections and item ids (R15, R19, R43).
+
+# Each row: one edit to the plan, outside the section the ticket copies, and the one finding it causes.
+LIST_DRIFTS = [
+    (
+        "section-missing: once, not once per item or citation",
+        ("## Open questions", "## Questions"),
+        Finding("section-missing", "config", "open-questions", "plan", None, None, 'no heading "Open questions"'),
+    ),
+    (
+        "section-ambiguous",
+        ("has passed.\n", "has passed.\n\n### Working assumptions\n\nNone here.\n"),
+        Finding(
+            "section-ambiguous",
+            "config",
+            "assumptions",
+            "plan",
+            None,
+            None,
+            '2 headings "Working assumptions" (lines 13, 28)',
+        ),
+    ),
+    (
+        "item-missing",
+        ("- We launch to ten percent of customers first.\n", ""),
+        Finding(
+            "item-missing",
+            "error",
+            "decisions.soft-launch",
+            "plan",
+            None,
+            None,
+            'no item "soft-launch" with key phrase "launch to ten percent"',
+        ),
+    ),
+    (
+        "item-moved: a reworded item",
+        ("Duplicate webhook deliveries", "Duplicate deliveries"),
+        Finding(
+            "item-moved",
+            "error",
+            "findings.F1",
+            "plan",
+            20,
+            "F1. Duplicate deliveries",
+            'key phrase "duplicate webhook" is in no item',
+        ),
+    ),
+    (
+        "item-unregistered",
+        ("has passed.\n", "has passed.\n\n### F3. Timeouts are not logged\n"),
+        Finding(
+            "item-unregistered",
+            "error",
+            "findings.F3",
+            "plan",
+            28,
+            "F3. Timeouts are not logged",
+            'no register entry for item "F3"',
+        ),
+    ),
+    (
+        "item-unregistered: a keyed block with no key phrase",
+        ("customers first.", "customers first.\n- Refunds stay manual."),
+        Finding(
+            "item-unregistered",
+            "error",
+            "decisions",
+            "plan",
+            17,
+            "Refunds stay manual.",
+            "holds no registered key phrase",
+        ),
+    ),
+    (
+        "item-duplicate",
+        ("### F2. Retry budget is unbounded", "### F2. Retry budget is unbounded\n\n### F2. Retry budget, again"),
+        Finding(
+            "item-duplicate",
+            "error",
+            "findings.F2",
+            "plan",
+            26,
+            "F2. Retry budget, again",
+            'local id "F2" is already held by the item at line 24',
+        ),
+    ),
+    (
+        "item-status: a marker on an item with no status",
+        ("customers first.", "customers first (decided 2026-12-02)."),
+        Finding(
+            "item-status",
+            "error",
+            "decisions.soft-launch",
+            "plan",
+            16,
+            "We launch to ten percent of customers first (decided 2026-12-02).",
+            'matched "(decided 2026-12-02)", no register status',
+        ),
+    ),
+    (
+        "item-status: no marker on an item with a status",
+        (" (decided 2026-12-01)", ""),
+        Finding(
+            "item-status",
+            "error",
+            "decisions.single-provider",
+            "plan",
+            15,
+            "One payment provider only.",
+            'no marker, register status "decided"',
+        ),
+    ),
+    (
+        "item-value",
+        ("decided 2026-12-01", "decided 2026-12-02"),
+        Finding(
+            "item-value",
+            "error",
+            "decisions.single-provider",
+            "plan",
+            15,
+            "One payment provider only (decided 2026-12-02).",
+            'matched "(decided 2026-12-02)", captured "2026-12-02", register value "2026-12-01"',
+        ),
+    ),
+    (
+        "key-ambiguous",
+        ("customers first.", "customers first, with one payment provider."),
+        Finding(
+            "key-ambiguous",
+            "config",
+            "decisions.single-provider",
+            "plan",
+            16,
+            "We launch to ten percent of customers first, with one payment provider.",
+            'key phrase "one payment provider" is also in the item at line 15',
+        ),
+    ),
+]
+
+
+@pytest.mark.parametrize("edit, finding", [row[1:] for row in LIST_DRIFTS], ids=[row[0] for row in LIST_DRIFTS])
+def test_one_edit_to_a_list_or_its_section_gives_one_finding(edit, finding):
+    assert checks.check(prepared(), docs(plan=edit)) == [finding]
+
+
+def test_marker_value_written_another_way_compares_equal():
+    assert checks.check(prepared(), docs(plan=("decided 2026-12-01", "decided 1 December 2026"))) == []
+
+
+def test_renumbered_list_reports_each_registered_item_as_moved_and_the_last_as_unregistered():
+    # The ticket takes the same edit, so the copy stays current.
+    edit = ("1. What is", "1. Who signs off the cut-over?\n1. What is")
+    found = checks.check(prepared(), docs(plan=edit, ticket=edit))
+    assert [(finding.code, finding.entry, finding.line, finding.note) for finding in found] == [
+        ("item-moved", "questions.1", 9, 'key phrase "refund window" is now in item 2'),
+        ("item-moved", "questions.2", 10, 'key phrase "cut-over date" is now in item 3'),
+        ("item-unregistered", "questions.3", 11, 'no register entry for item "3"'),
+    ]
+
+
+def test_finding_with_no_line_sorts_before_the_lined_ones_of_its_document():
+    # One edit: it drops the last assumption and rewords F1. The checks find the lined F1 first.
+    drifted = docs(
+        plan=(
+            "- We launch to ten percent of customers first.\n\n## Review findings\n\n### F1. Duplicate webhook",
+            "## Review findings\n\n### F1. Duplicate",
+        )
+    )
+    found = checks.check(prepared(), drifted)
+    assert [(finding.code, finding.line) for finding in found] == [("item-missing", None), ("item-moved", 18)]
+
+
+LISTS = {lst["id"]: lst for lst in prepared()["list"]}
+# Each row: a list of the clean register, a section as written, and the items found in it.
+ITEMS = [
+    (
+        "ordered: top-level numbered items of every list in the section",
+        LISTS["questions"],
+        "## Open questions\n\nNot an item.\n\n1. First question?\n   - a nested note\n2. Second question?\n\n"
+        "Later:\n\n1. A second list starts again.\n\n- An unordered item.\n",
+        [
+            Item(1, 2, "First question?\na nested note"),
+            Item(2, 4, "Second question?"),
+            Item(1, 6, "A second list starts again."),
+        ],
+    ),
+    (
+        "labelled: any block the label pattern matches",
+        LISTS["findings"],
+        "## Review findings\n\n### F1. As a heading\n\nIts paragraph.\n\n### Notes\n\n| F2. As a row | open |\n\n"
+        "F3. As a paragraph.\n\nFigure 4. Not a label.\n",
+        [
+            Item("F1", 1, "F1. As a heading\nIts paragraph."),
+            Item("F2", 4, "F2. As a row | open"),
+            Item("F3", 5, "F3. As a paragraph."),
+        ],
+    ),
+    (
+        "keyed: blocks of the shape at the shallowest level, one item per key phrase held",
+        LISTS["decisions"],
+        "## Working assumptions\n\nOne payment provider, in a paragraph.\n\n- One payment provider only.\n"
+        "  - Nested: a detail.\n- We launch to ten percent, with one payment provider.\n- Refunds stay manual.\n",
+        [
+            Item("single-provider", 2, "One payment provider only.\nNested: a detail."),
+            Item("single-provider", 4, "We launch to ten percent, with one payment provider."),
+            Item("soft-launch", 4, "We launch to ten percent, with one payment provider."),
+            Item(None, 5, "Refunds stay manual."),
+        ],
+    ),
+    (
+        "keyed by heading: the section's own heading is not an item",
+        dict(LISTS["decisions"], shape="heading"),
+        "## Working assumptions\n\n### One payment provider\n\nFor now.\n\n#### Rollout\n\n### Refunds\n",
+        [Item("single-provider", 1, "One payment provider\nFor now.\nRollout"), Item(None, 4, "Refunds")],
+    ),
+]
+
+
+@pytest.mark.parametrize("lst, text, items", [row[1:] for row in ITEMS], ids=[row[0] for row in ITEMS])
+def test_items_in(lst, text, items):
+    assert checks.items_in(lst, blocks.parse(text)) == items
 
 
 def patterns(*tables):

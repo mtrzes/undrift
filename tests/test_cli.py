@@ -71,6 +71,26 @@ def test_warning_alone_exits_0(tmp_path):
     )
 
 
+def test_missing_section_exits_2_and_prints_with_the_other_findings(tmp_path):
+    write(tmp_path)
+    drifted = TEXTS["plan"].replace("within 30 days", "within 14 days").replace("## Working assumptions", "## Assumed")
+    (tmp_path / "plan.md").write_text(drifted)
+    assert run("check", "register.toml", cwd=tmp_path) == (
+        2,
+        "undrift 0.1.0\n"
+        "register.toml: schema 1, 2 documents, 1 copy\n"
+        "\n"
+        "error   fact-mismatch   payment-deadline   plan:5\n"
+        '    matched "within 14 days", captured "14", register value "30"\n'
+        "    | Invoices are paid within 14 days of receipt. The cut-over itself is tracked as question 2.\n"
+        "config  section-missing assumptions        plan\n"
+        '    no heading "Working assumptions"\n'
+        "\n"
+        "1 error, 0 warnings, 1 configuration error\n",
+        "",
+    )
+
+
 def test_bad_register_exits_2_with_one_message(tmp_path):
     write(tmp_path, REGISTER.replace("schema_version = 1", "schema_version = 2"))
     assert run("check", str(tmp_path / "register.toml"), cwd=tmp_path.parent) == (

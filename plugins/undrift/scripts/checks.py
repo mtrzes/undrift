@@ -2,16 +2,22 @@
 
 from collections import namedtuple
 
+import blocks
 import register
 
 Finding = namedtuple("Finding", "code severity entry doc line text note")
 Match = namedtuple("Match", "index start end matched captured pattern")
+Item = namedtuple("Item", "id index body")
 
 SEVERITIES = ("error", "warning", "config")
 
 
 def check(reg, docs):
-    found = check_facts(reg, docs)
+    found = [
+        *check_sections(reg, docs),
+        *check_ids(reg, docs),
+        *check_facts(reg, docs),
+    ]
     return sorted(found, key=lambda finding: (SEVERITIES.index(finding.severity), finding.doc, finding.line or 0))
 
 
@@ -44,6 +50,113 @@ def check_facts(reg, docs):
                 note = f"{len(hits)} occurrence{'s' * (len(hits) != 1)}{where}, minimum {minimum}"
                 found.append(Finding("fact-thin", "warning", fact["id"], alias, None, None, note))
     return found
+
+
+def check_sections(reg, docs):
+    found = []
+    for section in reg.get("section", []):
+        hits = blocks.sections(docs[section["doc"]], section["heading"])
+        code, note = "section-missing", f'no heading "{section["heading"]}"'
+        if hits:
+            lines = ", ".join(str(hit[0].line) for hit in hits)
+            code, note = "section-ambiguous", f'{len(hits)} headings "{section["heading"]}" (lines {lines})'
+        if len(hits) != 1:
+            found.append(Finding(code, "config", section["id"], section["doc"], None, None, note))
+    return found
+
+
+def check_ids(reg, docs):
+    found = []
+    for lst in reg.get("list", []):
+        home = _items(reg, docs, lst)
+        if not home:
+            continue
+        alias, items = home
+        doc, keyed, marker, used, raised = docs[alias], lst["kind"] == "keyed", lst.get("marker"), [], []
+        for item in items:
+            first = next((each for each in used if each.id == item.id), None)
+            if first and not keyed:
+                note = f'local id "{item.id}" is already held by the item at line {doc[first.index].line}'
+                raised.append(("item-duplicate", item.id, item, note))
+            else:
+                used.append(item)  # the first block with a local id is the item every other check reads
+        for entry in lst["items"]:
+            key = f'key phrase "{entry["key"]}"'
+            own = [item for item in used if item.id == _local(lst, entry["id"], reg)]
+            # A keyed item is found by its key phrase, so it cannot move: it is there, missing, or there twice.
+            holders = own if keyed else [item for item in used if entry["rx"].search(item.body)]
+            for extra in holders[1:]:
+                note = f"{key} is also in the item at line {doc[holders[0].index].line}"
+                raised.append(("key-ambiguous", entry["id"], extra, note))
+            if not own:
+                raised.append(("item-missing", entry["id"], None, f'no item "{entry["id"]}" with {key}'))
+            elif own[0] not in holders:
+                now = ", ".join(item.id for item in holders)
+                note = f"{key} is now in item {now}" if now else f"{key} is in no item"
+                raised.append(("item-moved", entry["id"], own[0], note))
+            elif marker:
+                # Read only on an item that holds its key phrase: a moved item's marker belongs to another entry.
+                hit = marker["rx"].search(own[0].body)
+                status = f'register status "{entry["status"]}"' if "status" in entry else "no register status"
+                if bool(hit) != ("status" in entry):
+                    note = f'matched "{hit[0]}", {status}' if hit else f"no marker, {status}"
+                    raised.append(("item-status", entry["id"], own[0], note))
+                elif hit and "value" in entry:
+                    value = hit[marker["rx"].groups]
+                    if register.capture(marker, value, reg) != register.capture(marker, entry["value"], reg):
+                        note = f'matched "{hit[0]}", captured "{value}", register value "{entry["value"]}"'
+                        raised.append(("item-value", entry["id"], own[0], note))
+        registered = {_local(lst, entry["id"], reg) for entry in lst["items"]}
+        for item in used:
+            if item.id not in registered:
+                note = "holds no registered key phrase" if keyed else f'no register entry for item "{item.id}"'
+                raised.append(("item-unregistered", item.id, item, note))
+        for code, local, item, note in raised:
+            block = doc[item.index] if item else None
+            entry = lst["id"] if local is None else f"{lst['id']}.{local}"
+            severity = "config" if code == "key-ambiguous" else "error"
+            found.append(Finding(code, severity, entry, alias, block and block.line, block and block.text, note))
+    return found
+
+
+def items_in(lst, section):
+    kind, found = lst["kind"], []
+    # The section's own heading is never an item, so a keyed list of headings reads the ones below it.
+    level = min((block.level for block in section[1:] if block.kind == lst.get("shape")), default=None)
+    for index, block in enumerate(section[1:], 1):
+        body = "\n".join(each.plain for each in section[index : blocks.extent(section, index)])
+        if kind == "ordered":
+            ids = [block.n] if block.kind == "item" and block.level == 1 and block.n is not None else []
+        elif kind == "labelled":
+            label = lst["label"]["rx"].search(block.plain)
+            ids = [label[1]] if label else []
+        elif block.kind == lst["shape"] and block.level == level:
+            # One item per registered key phrase the block holds; a block that holds none has no local id.
+            ids = [entry["id"] for entry in lst["items"] if entry["rx"].search(body)] or [None]
+        else:
+            ids = []
+        found += [Item(local, index, body) for local in ids]
+    return found
+
+
+def _items(reg, docs, lst):
+    # A list's home document and its items as the checks compare them: index into the document, id through _local.
+    # None when the list's section did not resolve, which check_sections reports once.
+    section = next(entry for entry in reg["section"] if entry["id"] == lst["section"])
+    doc = docs[section["doc"]]
+    hits = blocks.sections(doc, section["heading"])
+    if len(hits) != 1:
+        return None
+    start = doc.index(hits[0][0])
+    return section["doc"], [
+        item._replace(id=None if item.id is None else _local(lst, item.id, reg), index=start + item.index)
+        for item in items_in(lst, hits[0])
+    ]
+
+
+def _local(lst, value, reg):
+    # The form local ids are compared in: a label's capture as its pattern normalizes it, any other id as a string.
+    return register.capture(lst.get("label", {}), value, reg)
 
 
 def occurrences(patterns, blocks):

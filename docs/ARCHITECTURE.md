@@ -118,7 +118,7 @@ def check_ids(reg, docs)           # R15, R19
 def check_refs(reg, docs)          # R16
 def check_facts(reg, docs)         # R18, R21
 def check_copies(reg, docs)        # R23, R24
-def items_in(lst, blocks)          # -> [Item] found in a section's blocks, by the list's kind
+def items_in(lst, section)         # -> [Item] found below a section's heading, by the list's kind
 def occurrences(patterns, blocks)  # -> [Match], overlapping spans merged
 def render(reg, texts, copy_id)    # -> str: the raw source lines a copy should hold
 
@@ -178,7 +178,8 @@ Two derived notions sit on the flat list, and nothing else does:
 
 - **Section** (`sections`): a heading block and every block up to the next heading of the same or a shallower level.
 - **Extent** (`extent`): what belongs to one block. For a heading, its section. For any other block, the following
-  blocks with a greater `level`, stopping at a heading. An item is its head block plus its extent, joined as `body`.
+  blocks with a greater `level`, stopping at a heading. An item is its head block plus its extent, joined as `body`,
+  one block's `plain` per line.
 
 How register concepts map onto blocks:
 
@@ -325,7 +326,9 @@ section did not resolve is skipped by the other checks, so a missing section is 
 - `check_sections` reads each `[[section]]`, `sections(docs[doc], heading)`. Findings: `section-missing`,
   `section-ambiguous` (config).
 - `check_ids` (R15, R19) reads each list, `items_in`. Findings: `item-missing`, `item-moved`, `item-unregistered`,
-  `item-duplicate`, `item-status`, `item-value` (error); `key-ambiguous` (config).
+  `item-duplicate`, `item-status`, `item-value` (error); `key-ambiguous` (config). `items_in` reads the blocks below
+  the section's heading and gives each item the local id as found and its index in those blocks; the checks hold
+  items with the index moved into the document and the id through `register.capture` (by the label pattern if any).
 - `check_refs` (R16) reads each reference pattern over every document block. Findings: `ref-broken`, `ref-ambiguous`
   (error).
 - `check_facts` (R18, R21) reads each fact, `occurrences` per document. Findings: `fact-mismatch`, `retired-back`
@@ -337,8 +340,11 @@ section did not resolve is skipped by the other checks, so a missing section is 
   lacks the key phrase is `item-moved`, with a note saying which item holds the phrase now, or that none does. An
   item found in the document with no register entry is `item-unregistered`. In an ordered or labelled list, a local
   id held by two or more blocks is one `item-duplicate` per extra block, and the first block in document order is the
-  item the other checks use. Marker presence against `status` is `item-status`; a captured value against `value` is
-  `item-value`. R19 adds no code.
+  item the other checks use. A key phrase held by two items is one `key-ambiguous` per extra item, at that item. A
+  keyed item is found by its key phrase, so it never moves: it is there, missing, or there twice (`key-ambiguous`),
+  and a shape block holding no registered key phrase is `item-unregistered` on the list's id. Marker presence against
+  `status` is `item-status`; a captured value against `value` is `item-value`; both are read only on an item that
+  holds its key phrase, since a moved item's marker belongs to another entry. R19 adds no code.
 - **References.** The capture resolves against the bound list's items as found in the document. For ordered and
   labelled lists it must equal a local id. For a keyed list it must contain exactly one item's key phrase. No target
   is `ref-broken`; more than one is `ref-ambiguous`, as is one span matched by patterns bound to different lists.
