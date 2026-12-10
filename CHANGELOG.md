@@ -9,3 +9,5 @@
 - Plugin manifests for Claude Code and Codex, both marketplaces, the plugin README and the exporting guide.
 - Fact checks (`checks.py`): `fact-mismatch`, `fact-thin` and `retired-back`, with overlapping pattern matches counted
   as one occurrence; `undrift.py check` prints each finding with its match and paragraph, and exits 1 on an error.
+- The round skill (`SKILL.md`), the register schema reference, the example round in `examples/round/` and the
+  repository checks (one version, engine imports, links in `SKILL.md`).
