@@ -11,9 +11,12 @@ from support import ROOT, SCRIPTS, UNDRIFT
 PLUGIN = ROOT / "plugins" / "undrift"
 SKILL = PLUGIN / "skills" / "undrift" / "SKILL.md"
 ENGINE = "../../scripts/undrift.py"  # the engine as SKILL.md's command lines name it, relative to the skill's folder
-# ARCHITECTURE section 2: all a pure module may import, besides the other pure modules.
+# ADR 0003: all a pure module may import, besides the other pure modules.
 ALLOWED = {"re", "difflib", "collections", "unicodedata"}
 PURE = sorted(path for path in SCRIPTS.glob("*.py") if path.name != "undrift.py")
+ADRS = ROOT / "docs" / "adr"
+# The documents that say how the engine behaves and why, and the ones that point at them.
+DOCUMENTS = [ROOT / "README.md", ROOT / "AGENTS.md", PLUGIN / "README.md", PLUGIN / "HOW-IT-WORKS.md"]
 
 
 def test_both_manifests_and_the_engine_name_one_version():
@@ -48,6 +51,18 @@ def test_every_reference_the_skill_links_to_exists():
     linked = [target for target in targets if target.startswith("references/")]
     assert linked, "SKILL.md links to no reference, so nothing was checked"
     assert [target for target in linked if not (SKILL.parent / target).is_file()] == []
+
+
+def test_every_relative_link_in_the_documents_and_the_adrs_resolves():
+    adrs = sorted(ADRS.glob("*.md"))
+    assert adrs, "docs/adr holds no ADR, so nothing was checked"
+    broken = []
+    for path in [*DOCUMENTS, *adrs]:
+        targets = [part.partition(")")[0] for part in path.read_text(encoding="utf-8").split("](")[1:]]
+        # A relative target is a path with an optional #anchor; a URL holds "://", and a bare anchor starts with "#".
+        paths = [target.partition("#")[0] for target in targets if "://" not in target and not target.startswith("#")]
+        broken += [f"{path.relative_to(ROOT)}: {target}" for target in paths if not (path.parent / target).exists()]
+    assert broken == []
 
 
 def test_every_command_the_skill_runs_is_one_the_engine_parses():
