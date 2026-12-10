@@ -23,14 +23,13 @@ Check numbering and nested lists first; Docs lists are the likeliest to be flatt
 
 ## ClickUp
 
-**Untested.** ClickUp docs and task descriptions can be copied or exported as Markdown in the app; the
-exact menu path and an API route that returns Markdown are not yet written down here. Check that checklists and nested lists survive.
+**Untested.** ClickUp docs and task descriptions can be copied or exported as Markdown in the app; the exact menu path
+and an API route that returns Markdown are not yet written down here. Check that checklists and nested lists survive.
 
 ## Notion
 
-**Untested.** In the page menu: Export, format Markdown & CSV (a zip with one `.md` file per page). How it
-numbers lists and exports databases is unchecked. Check tables (they export as pipe tables) and that nested bullets keep their
-depth.
+**Untested.** In the page menu: Export, format Markdown & CSV (a zip with one `.md` file per page). How it numbers lists
+and exports databases is unchecked. Check tables (they export as pipe tables) and that nested bullets keep their depth.
 
 ## Confluence
 
