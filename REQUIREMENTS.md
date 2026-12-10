@@ -116,8 +116,9 @@ What the code enforces. Each requirement here is code with tests, and grows the 
   meaning depends on language) and, for a `{date}` capture, after conversion to ISO (R11), or it is an error. A fact
   names the documents it must appear in, each with a minimum number of occurrences; other documents have none.
   Occurrences are counted as distinct matched spans: overlapping matches from different patterns count once, and two
-  statements in one paragraph count twice. Copies never count. Fewer occurrences than the minimum is a warning that the wording slipped past the patterns. (The prototype counted one hit
-  per pattern match, so two patterns matching the same sentence counted it twice and could hide a missing occurrence.)
+  statements in one paragraph count twice. Copies never count. Fewer occurrences than the minimum is a warning that the
+  wording slipped past the patterns. (The prototype counted one hit per pattern match, so two patterns matching the same
+  sentence counted it twice and could hide a missing occurrence.)
 - R19. Decisions are an item list (R15) of key-phrase-only items, whose status marker is decided and captures a date;
   working means the marker is absent. They add no check of their own. Where a decision's date repeats elsewhere, it is
   registered as a fact (R18). Checking labels where a decision is mentioned outside its home list is deferred (D15).
