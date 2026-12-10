@@ -56,20 +56,22 @@ note and, at the close, a copy of the register as `register.toml`, so `check <ro
    drifted or the change was deliberate: drift becomes a proposed edit, a deliberate change becomes a register
    proposal. Write the findings note and wait for the user's answer on each item.
 3. **Edit, and update the register in the same round as any deliberate change.** Before applying an approved edit,
-   export its document again and search the export for the anchor as plain text, ignoring case. It must occur exactly
-   once: with none or several, stop and propose the edit again. Apply the edits with whatever tool reaches the source,
-   then the register additions and the approved register changes.
+   export its document again to a scratch file outside the round folder and search it for the anchor as plain text,
+   ignoring case. The scratch export serves only this search and is not kept. The anchor must occur exactly once: with
+   none or several, stop and propose the edit again. Apply the edits with whatever tool reaches the source, then the
+   register additions and the approved register changes.
 4. **Check after editing.** Export every document again into the round folder, copy the fetched copies from `before/`
    beside them, and run `check REGISTER --dir <round>`. If the register changed, run `selftest REGISTER --dir <round>`:
-   each changed entry must be `caught`. Diff each new export against the previous one and report to the user any
-   paragraph that changed beyond the approved ones. Every error except `copy-stale` is now gone, or listed in the
-   findings note as left open by the user. List the copies still `copy-stale` in the note and ask which to push.
+   each changed entry must be `caught`. Diff each new export against its export in `before/`: a paragraph changed
+   without approval was edited at the source during the round, so report it. Every error except `copy-stale` is now
+   gone, or listed in the note as left open by the user. List the copies still `copy-stale` there and ask which to push.
 5. **Push the copies.** For each copy the user said to push, run `render REGISTER COPY_ID --dir <round>` and write its
    output to the destination with whatever tool reaches it.
 6. **Fetch each copy back and check it again.** Fetch every pushed copy from its destination into the round folder,
    over the old one, and run `check REGISTER --dir <round>`. Check the fetched copy, never the payload you sent: only
    the fetched copy shows what the destination changed. A `copy-stale` that remains may be the destination rewriting
-   text: compare the two blocks before proposing a copy rule. Last, copy the register into the round folder.
+   text: compare the two blocks before proposing a copy rule. After adding an approved copy rule, run `check` and
+   `selftest` again with `--dir <round>`: the copy must come out `caught`. Last, copy the register into the folder.
 
 ## Bootstrap
 
