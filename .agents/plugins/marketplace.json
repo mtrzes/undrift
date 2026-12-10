@@ -1,0 +1,17 @@
+{
+  "name": "undrift",
+  "plugins": [
+    {
+      "name": "undrift",
+      "source": {
+        "source": "local",
+        "path": "./plugins/undrift"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}
