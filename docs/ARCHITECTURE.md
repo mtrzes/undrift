@@ -102,6 +102,7 @@ class ConfigError(Exception)
 def prepare(raw)                   # -> reg; raises ConfigError naming the entry id and the failing example
 def compile_pattern(table)         # -> re.Pattern, from {phrase=...} or {regex=...}
 def norm_value(value)              # -> value with all whitespace removed (R18)
+def norm_date(text, reg)           # -> a {date} capture as YYYY-MM-DD, by the register's date_order and months (R11)
 
 # checks.py
 Finding = namedtuple("Finding", "code severity entry doc line text note")
@@ -122,6 +123,7 @@ Plant = namedtuple("Plant", "entry kind outcome note")
 def selftest(reg, docs)            # -> [Plant]
 def plant_item(reg, docs, lst, item)   # each: -> mutated docs, or None when no mutation applies
 def plant_fact(reg, docs, fact)
+def plant_ref(reg, docs, ref)
 def plant_copy(reg, docs, copy)
 
 # undrift.py
@@ -159,8 +161,10 @@ Rules of the parser:
 - `para`: consecutive non-blank lines, joined with one space. A hard line break is reflowed away.
 - `item`: a line starting with `-`, `*`, `+`, `1.` or `1)`. Depth comes from indentation against the open lists.
   Lines that continue an item join its text. An indented paragraph after a blank line is a `para` one level deeper,
-  so it belongs to the item. `n` counts ordered items at one depth and restarts when a block at that depth or
-  shallower ends the list. The digits the exporter wrote are never read.
+  so it belongs to the item. `n` follows CommonMark: a list starts at the number its first item carries, and each
+  later item at that depth is one more than the one before, whatever digits it carries, so `1. 1. 1.` counts 1, 2, 3.
+  A block at that depth or shallower ends the list; the next list starts again from its own first number, so a list
+  resumed with `4.` after a paragraph counts on from 4.
 - `row`: one table row per block. Cells are trimmed and joined with ` | `; the delimiter row is dropped. The header
   row is a row like any other.
 - `text`: a fenced code block, kept verbatim as one block. Anything else the parser does not know (block quote,
@@ -174,8 +178,8 @@ Two derived notions sit on the flat list, and nothing else does:
 
 How register concepts map onto blocks:
 
-- **Ordered item (`kind = "ordered"`).** Level-1 `item` blocks with `n` set, inside the list's section; local id is
-  `n`.
+- **Ordered item (`kind = "ordered"`).** Level-1 `item` blocks with `n` set, inside the list's section, across every
+  ordered list in it; local id is `n`. Two blocks with one local id are `item-duplicate`, as for labelled items.
 - **Labelled item (`kind = "labelled"`).** Any block in the section whose `plain` matches the list's `label` pattern:
   a heading (`### F3. Title`), an item, a paragraph or a table row (`F3 | ...`); local id is the capture.
 - **Key-phrase item (`kind = "keyed"`).** The blocks of the list's `shape` (`item`, `heading`, `row` or `para`) at the
@@ -198,6 +202,12 @@ entry in a finding is unambiguous. An item's entry id is `<list>.<local id>`.
 ```toml
 schema_version = 1
 documents = ["plan", "summary"]                 # plan.md, summary.md beside the register, or in --dir (R8)
+date_order = "dmy"                              # R11: numeric dates are day first; omit and {date} skips them
+months = [                                      # R11: words per month; omit and {date} skips month-word dates
+  ["january", "jan"], ["february", "feb"], ["march", "mar"], ["april", "apr"], ["may"], ["june", "jun"],
+  ["july", "jul"], ["august", "aug"], ["september", "sep"], ["october", "oct"], ["november", "nov"],
+  ["december", "dec"],
+]
 
 [[section]]                                     # R43: everything else names the section by id
 id = "open-questions"
@@ -286,8 +296,14 @@ Pattern semantics, fixed in `compile_pattern` and documented in `register-schema
 - A `phrase` is literal text, case-insensitive, with any run of whitespace matching any run of whitespace, bounded
   by `(?<!\w)` and `(?!\w)` so it holds on word boundaries even when the phrase ends in punctuation.
 - A phrase holds at most one placeholder: `{id}` is `[\w.-]*\w`, `{value}` is one token plus space-grouped digit
-  triplets (`1 000`), `{date}` is an ISO date, a numeric date, or day, word, four-digit year.
-- A `regex` is used as written and has exactly one capture group, or none for retired wording and plain markers.
+  triplets (`1 000`), `{date}` is an ISO date, a numeric date (`3.11.2026`, `3/11/2026`) when `date_order` is set,
+  or day, month word, four-digit year when `months` is set. Years always have four digits.
+- A `{date}` capture goes through `norm_date` before any comparison: numeric dates are read in `date_order`, month
+  words are looked up in `months` regardless of case, and the result is `YYYY-MM-DD`. A register `value` compared
+  with a `{date}` capture must itself be an ISO date, or `prepare` raises `ConfigError`. A date that does not exist
+  (`31.02.2026`) is compared as written and so mismatches.
+- A `regex` is used as written and has exactly one capture group, or none for retired wording and plain markers. Its
+  capture is compared through `norm_value` only, never `norm_date`.
 - `match` entries must match, and capture `captures` where given. `reject` entries must not match, and a regex
   needs at least one. A rule's `match` entries must produce `gives`. Any failure is a `ConfigError` (R12).
 - A key phrase is a phrase with no placeholder.
@@ -301,7 +317,7 @@ section did not resolve is skipped by the other checks, so a missing section is 
 - `check_sections` reads each `[[section]]`, `sections(docs[doc], heading)`. Findings: `section-missing`,
   `section-ambiguous` (config).
 - `check_ids` (R15, R19) reads each list, `items_in`. Findings: `item-missing`, `item-moved`, `item-unregistered`,
-  `item-status`, `item-value` (error); `key-ambiguous` (config).
+  `item-duplicate`, `item-status`, `item-value` (error); `key-ambiguous` (config).
 - `check_refs` (R16) reads each reference pattern over every document block. Findings: `ref-broken`, `ref-ambiguous`
   (error).
 - `check_facts` (R18, R21) reads each fact, `occurrences` per document. Findings: `fact-mismatch`, `retired-back`
@@ -311,8 +327,10 @@ section did not resolve is skipped by the other checks, so a missing section is 
 
 - **Ids.** For each registered item: no item with that local id is `item-missing`; an item at that id whose body
   lacks the key phrase is `item-moved`, with a note saying which item holds the phrase now, or that none does. An
-  item found in the document with no register entry is `item-unregistered`. Marker presence against `status` is
-  `item-status`; a captured value against `value` (both through `norm_value`) is `item-value`. R19 adds no code.
+  item found in the document with no register entry is `item-unregistered`. In an ordered or labelled list, a local
+  id held by two or more blocks is one `item-duplicate` per extra block, and the first block in document order is the
+  item the other checks use. Marker presence against `status` is `item-status`; a captured value against `value`
+  (both through `norm_value`, and `norm_date` for a `{date}` capture) is `item-value`. R19 adds no code.
 - **References.** The capture resolves against the bound list's items as found in the document. For ordered and
   labelled lists it must equal a local id. For a keyed list it must contain exactly one item's key phrase. No target
   is `ref-broken`; more than one is `ref-ambiguous`, as is one span matched by patterns bound to different lists.
@@ -322,7 +340,9 @@ section did not resolve is skipped by the other checks, so a missing section is 
   and its note lists the lines that did match. A retired fact has no value and a maximum of zero: any occurrence is
   `retired-back`. Copies are not scanned.
 - **Copies.** Source blocks are the whole document or one section, heading included. Both sides become lists of
-  `canon(block)` strings with the copy's rules applied in order, and `difflib.SequenceMatcher` aligns them. Every
+  `canon(block)` strings with the copy's rules applied in order, and `difflib.SequenceMatcher(None, source, copy,
+  autojunk=False)` aligns them. `autojunk` stays off because on 200 or more blocks it drops strings that repeat
+  often (empty table rows, "TBD" items) from the alignment and misreports the blocks around them. Every
   block outside an equal run is one `copy-stale` finding whose note is "only in the copy" or "only in the source".
   `canon` writes a kind prefix and the `text`, never `n`, so one inserted item does not make the rest differ.
   `render` cuts the raw lines of the same source range from the text, unnormalized.
@@ -332,7 +352,7 @@ section did not resolve is skipped by the other checks, so a missing section is 
 ```python
 def selftest(reg, docs):
     base = set(check(reg, docs))
-    for entry, kind, mutated in plants(reg, docs):            # one per item, fact and copy
+    for entry, kind, mutated in plants(reg, docs):            # one per item, fact, reference and copy
         new = set(check(reg, mutated)) - base if mutated else ()
         yield Plant(entry, kind, "skipped" if not mutated else "caught" if names(new, entry) else "missed", ...)
 ```
@@ -342,11 +362,16 @@ def selftest(reg, docs):
 - **fact.** In the first occurrence, change the captured text in `plain`: the last digit goes up by one, or a value
   with no digit is reversed. A retired fact has no occurrence, so its first `match` example is appended to the first
   document as a paragraph.
+- **reference.** In the first block where the pattern matches, replace the capture in `plain` with an id no item of
+  the bound list holds: for ordered and labelled lists the capture with `0` appended until no local id equals it
+  (`2` becomes `20`), for a keyed list the word `undrift`. The expected finding is `ref-broken`. A pattern too narrow
+  to match the planted id (`question (\d)` against `20`) is `missed`, which shows the pattern cannot report a
+  citation outside its range.
 - **copy.** Append a marker word to the `text` of the copy's first block.
 
-A fact with no occurrence in any document, an item whose section did not resolve, and every reference pattern are
-`skipped` and listed separately. A fact pattern that can only match its canonical value (the value written into the
-regex) is `missed`, correctly: it could never report a mismatch.
+A fact with no occurrence in any document, a reference pattern with no match in any document, and an item whose
+section did not resolve are `skipped` and listed separately, each with its reason. A fact pattern that can only match
+its canonical value (the value written into the regex) is `missed`, correctly: it could never report a mismatch.
 
 ## 6. CLI
 
@@ -396,15 +421,15 @@ tested table-driven with no file or process, a test drives the production functi
 test files import only `support.py`, a passing run prints nothing extra, and a fix lands with a test that failed
 before it. What does not carry over: process lifetime, locks, stand-in CLIs and contract tests.
 
-- `test_blocks.py` (pure). R41: one row per construct; the three named fixtures (a reflowed paragraph keeps its
-  identity, a changed link destination is detected, a drifted table value is found); each file in `fixtures/exports/`
-  parses to its written-out block list.
+- `test_blocks.py` (pure). R41: one row per construct; the five named fixtures (a reflowed paragraph keeps its
+  identity, a changed link destination is detected, a drifted table value is found, `1. 1. 1.` counts 1, 2, 3, a list
+  resumed with `4.` counts on); each file in `fixtures/exports/` parses to its written-out block list.
 - `test_register.py` (pure). R10 to R12, R43: one row per way a register is refused, and the pattern semantics of
-  section 4.
+  section 4, including one row per date form `norm_date` reads.
 - `test_checks.py` (pure). R37: the clean set in `support.py` gives no finding; then one test per finding code, each a
   single edit to the clean set and the one finding expected.
-- `test_selftest.py` (pure). R36: every entry of the clean set is caught; a swallowing rule and a value-only pattern
-  are missed; the skip cases.
+- `test_selftest.py` (pure). R36: every entry of the clean set is caught, reference patterns included; a swallowing
+  rule, a value-only pattern and a reference pattern too narrow for the planted id are missed; the skip cases.
 - `test_cli.py` (integration). R8, R28 to R30: `--dir`, the version line, exit 0, 1 and 2, `render` of a section; four
   or five subprocess runs on `examples/round/`.
 - `test_repository.py` (repository). One version in both manifests, `VERSION` and the changelog; pure modules import
@@ -424,12 +449,12 @@ A `v*` tag only checks that it names the plugin's version, as in reweigh.
 
 | Module | Lines | Holds |
 |---|---|---|
-| `blocks.py` | 140 | `parse` and its line classifiers, inline `plain`, `sections`, `extent`, `canon` |
-| `register.py` | 140 | schema and id checks, `compile_pattern`, example runs, `norm_value` |
-| `checks.py` | 250 | sections 20, ids 90, references 35, facts 50, copies and `render` 55 |
-| `selftest.py` | 70 | three mutators, the value bump, the plant loop |
+| `blocks.py` | 145 | `parse` and its line classifiers, inline `plain`, `sections`, `extent`, `canon` |
+| `register.py` | 160 | schema and id checks, `compile_pattern`, example runs, `norm_value`, `norm_date` |
+| `checks.py` | 255 | sections 20, ids 95, references 35, facts 50, copies and `render` 55 |
+| `selftest.py` | 80 | four mutators, the value bump, the plant loop |
 | `undrift.py` | 90 | arguments, `load`, `report`, `exit_code`, `main` |
-| **Total** | **690** | against the soft cap of about 700 (R45) |
+| **Total** | **730** | over the soft cap of about 700 (R45), flagged: see owner decision 14 |
 
 Two requirements are expected to pass the 100-line flag of R44, and the owner pre-approved both: R41 (about 140) and
 R15 (about 110 with its share of `check_sections`).
@@ -488,13 +513,22 @@ Settled on 2026-12-10, and reflected in REQUIREMENTS.md where they change it.
 4. The R49 gate runs on Google Docs' Markdown export and hand-written Markdown first; ClickUp and others follow as
    exports become easy to reach. Synthetic documents exported from those platforms are committed as public fixtures.
 5. Three placeholders, fixed as in section 4: `{id}`, `{value}` and `{date}` (ISO, numeric, and day, month word and
-   year, with month words from the register). Everything else is a regex (R11).
+   year, with month words from the register; a captured date is compared in ISO, see 14). Everything else is a regex
+   (R11).
 6. Phrases and key phrases match regardless of case, with flexible whitespace; regexes match as written (R11).
 7. Value normalization removes whitespace only; commas and dots are left alone (R18).
 8. A citation of a key-phrase-only item lands when the capture contains exactly one item's key phrase (R16).
-9. Reference patterns get no selftest mutator and are listed as skipped (R36).
+9. Reversed by 14: reference patterns get a selftest mutator, and only one that matches no citation is skipped (R36).
 10. Matches are printed inside the findings they cause, and a thin-fact warning lists the occurrences found (R29).
 11. A section copy includes its heading line (R23).
 12. `selftest` exits 0 when every plant was caught, 1 when any was missed, 2 on a configuration error (R30).
 13. R41 (about 140 lines) and R15 (about 110) are pre-approved over the 100-line flag of R44. Further overruns are
     still flagged.
+14. Five review fixes, settled later on 2026-12-10, about 40 lines in all, which take the plan to about 730 lines,
+    over the R45 soft cap. Flagged here; the owner decides at the first module that overruns its row in section 8.
+    - `{date}` captures are converted to ISO before comparison; numeric dates need `date_order`, month-word dates
+      need `months`, and register dates are ISO (R11, R18).
+    - Ordered lists number as CommonMark does: the first item's number, then position (R41).
+    - Reference patterns get a selftest mutator that plants a citation of an id no item holds (R36).
+    - Copies are aligned with `autojunk=False`.
+    - A local id held by two blocks is `item-duplicate` (R15).

@@ -1,7 +1,8 @@
 # undrift: requirements
 
 Status: settled 2026-12-08, revised after two independent reviews, trimmed, split and signed off on 2026-12-10, then
-amended with the architecture decisions in docs/ARCHITECTURE.md; nothing built yet. Ids (R, P, N, D, Q) never change, a
+amended with the architecture decisions in docs/ARCHITECTURE.md and five review fixes (dates, list numbering,
+reference selftest, diff alignment, duplicate ids); nothing built yet. Ids (R, P, N, D, Q) never change, a
 new entry takes the next free number in its series, and a dropped entry stays in place marked "Withdrawn:". Entries are
 grouped by part, so ids are not in order.
 
@@ -62,11 +63,12 @@ What the code enforces. Each requirement here is code with tests, and grows the 
   plugin's engine script run through uv (R31). A registered document or copy whose file is missing is a configuration
   error.
 - R41. The engine's Markdown model is defined and documented: the blocks it reads (headings, paragraphs, ordered and
-  unordered lists, links, and pipe tables parsed as rows of cells, each row one block), list numbering taken from
-  position rather than from the digits an exporter wrote, and paragraphs compared after reflowing line breaks, with link
-  destinations kept. Any other block, such as a code block, is kept as a plain-text block that is still matched and
-  compared. Fixtures cover a reflowed paragraph that keeps its identity, a changed link destination that is still
-  detected, and a drifted value in a table.
+  unordered lists, links, and pipe tables parsed as rows of cells, each row one block), list numbering as CommonMark
+  gives it (a list starts at its first item's number and counts by position after that, whatever digits an exporter
+  wrote on later items), and paragraphs compared after reflowing line breaks, with link destinations kept. Any other
+  block, such as a code block, is kept as a plain-text block that is still matched and compared. Fixtures cover a
+  reflowed paragraph that keeps its identity, a changed link destination that is still detected, a drifted value in a
+  table, a list written as `1. 1. 1.` that counts 1, 2, 3, and a list resumed after a paragraph that keeps counting.
 
 ### The register
 
@@ -77,9 +79,11 @@ What the code enforces. Each requirement here is code with tests, and grows the 
   undrift repository.
 - R11. Agents write the register's patterns, not people. A pattern is a literal phrase where one is enough, matched on
   word boundaries, and a regex only where needed. A literal phrase marks the part it captures with one of three
-  placeholders: `{id}`, `{value}`, or `{date}`, which covers ISO dates, numeric dates and day, month word and year, with
-  month words for other languages taken from the register. Anything else is a regex with one capture group. Phrases and
-  key phrases match regardless of case, and any run of whitespace matches any other; a regex matches exactly as written.
+  placeholders: `{id}`, `{value}`, or `{date}`. `{date}` always matches ISO dates; it matches numeric dates only when
+  the register sets their order (day first or month first), and day, month word and year only when the register lists
+  the month words. A date it captures is converted to ISO before it is compared, so a register date is written in ISO.
+  Anything else is a regex with one capture group, and its capture is compared as written. Phrases and key phrases
+  match regardless of case, and any run of whitespace matches any other; a regex matches exactly as written.
 - R12. Every pattern carries examples, which the engine tests each time it loads the register; a failing example stops
   the run with a configuration error. A fact pattern needs a positive example with the value it must capture. A regex
   pattern also needs at least one negative example that must not match. A status marker needs presence examples, and one
@@ -97,17 +101,20 @@ What the code enforces. Each requirement here is code with tests, and grows the 
   captures for labelled items (such as "F3."), or its register id for key-phrase-only items. Each item has a key phrase
   that must stay in it; a key phrase that matches two items is a configuration error found while checking, and the order
   of key-phrase-only items is not checked. An item list may register a status marker (such as answered), optionally
-  capturing a value such as a date. A renumbered or reworded list, a missing item, an unregistered item, a marker whose
-  presence differs from the register's status, or a captured value that differs from the register's, is an error. A
+  capturing a value such as a date. A renumbered or reworded list, a missing item, an unregistered item, two items with
+  the same local id, a marker whose presence differs from the register's status, or a captured value that differs from
+  the register's, is an error. A
   named section that is missing is one configuration error, not one error per item.
 - R16. References. Every citation of an item, within a document or across documents, lands on an existing item, or it is
   an error. A citation of a key-phrase-only item lands when the reference pattern's capture contains exactly one item's
-  key phrase. Citing an answered item as open (D9) and references that don't name their target (D10) are deferred.
+  key phrase. A citation that lands on the wrong existing item is caught only through the renumbering or rewording that
+  moved it (R15), not at the citation (D4). Citing an answered item as open (D9) and references that don't name their
+  target (D10) are deferred.
 - R17. Withdrawn: suspect references are deferred (D4).
 - R18. Repeated facts. Every match of a fact's registered patterns captures a value equal to the fact's canonical value,
   compared after removing whitespace (so space-grouped digits compare equal; commas and dots are left alone, since their
-  meaning depends on language), or it is an error. A fact names the documents it must appear in, each with a minimum
-  number of occurrences; other documents have none. Occurrences are counted as distinct matched spans: overlapping
+  meaning depends on language) and, for a `{date}` capture, after conversion to ISO (R11), or it is an error. A fact
+  names the documents it must appear in, each with a minimum number of occurrences; other documents have none. Occurrences are counted as distinct matched spans: overlapping
   matches from different patterns count once, and two statements in one paragraph count twice. Copies never count. Fewer
   occurrences than the minimum is a warning that the wording slipped past the patterns. (The prototype counted one hit
   per pattern match, so two patterns matching the same sentence counted it twice and could hide a missing occurrence.)
@@ -224,10 +231,12 @@ adds no engine code beyond the commands Part A already names.
 ## Proof before the public release
 
 - R36. Mutation selftest (engine): `undrift selftest` plants one drift per register entry into an in-memory copy of the
-  parsed real exports (nothing is written to disk), with one simplest mutation per kind (item, fact, copy), and fails
-  unless each plant produces a new finding naming that entry's register id, over whatever findings already exist.
-  Entries where no mutation applies, including reference patterns, are listed as skipped. It proves each entry is live
-  and not swallowed by normalization; it does not prove a pattern is broad enough, which is the limit R27 states.
+  parsed real exports (nothing is written to disk), with one simplest mutation per kind (item, fact, reference, copy),
+  and fails unless each plant produces a new finding naming that entry's register id, over whatever findings already
+  exist. A reference plant makes its first citation point at an item that does not exist. Entries where no mutation
+  applies, such as a reference pattern that matches no citation, are listed as skipped with the reason. It proves each
+  entry is live and not swallowed by normalization; it does not prove a pattern is broad enough, which is the limit R27
+  states.
 - R37. A fixture suite over a small synthetic document set, one test per check, running in CI on the public repository.
 - R38. An agent-level eval on a seeded round: Claude Code and Codex each follow the procedure once, and one agent runs
   the same round once without the engine as a baseline. Each run is scored by hand against a checklist of the planted
