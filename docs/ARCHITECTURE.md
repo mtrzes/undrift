@@ -509,14 +509,15 @@ before it. What does not carry over: process lifetime, locks, stand-in CLIs and 
 - `test_repository.py` (repository). One version in both manifests, `VERSION` and the changelog; pure modules import
   only the allowed names; the commands SKILL.md names exist.
 
-The R37 set lives in `support.py` as strings (two documents, one copy, one register), so each test shows the edit
-that plants its drift. `examples/round/` is separate and smaller: it teaches, and CI runs the shipped script on it.
-`fixtures/exports/` holds synthetic documents written for the purpose and exported from each claimed platform. They
-keep Q1's answer in public; the real exports that passed the gate stay private (R4).
+The R37 set lives in `support.py` as strings (two documents, one copy, one register), so each test shows the edit that
+plants its drift. `examples/round/` is separate and smaller: it teaches, and `test_repository` runs the shipped script
+on it. `fixtures/exports/` holds synthetic documents written for the purpose and exported from each claimed platform.
+They keep Q1's answer in public; the real exports that passed the gate stay private (R4).
 
 CI (R48), on pull requests and pushes to `main`, Ubuntu, Python 3.11 and the newest release pinned by number:
-`uv sync --locked`, `ruff check`, `ruff format --check`, `pytest`, then the shipped script through
-`uv run --script`: `selftest examples/round/register.toml` and `check examples/round/register.toml`, both exit 0.
+`uv sync --locked`, `ruff check`, `ruff format --check`, `pytest`. The engine runs on the example inside pytest:
+`test_repository` runs `check` and `selftest` on `examples/round/register.toml` and wants exit 0 with nothing
+missed or skipped, so the same proof runs before each commit and in CI, on the interpreter under test.
 A `v*` tag only checks that it names the plugin's version, as in reweigh.
 
 ## 8. Line budget and build order

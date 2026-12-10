@@ -1,7 +1,7 @@
 name: Tests
 
 # The checks run locally before each commit. CI runs them on pull requests and pushes to main (R48).
-# The engine steps on examples/ (selftest and check) are added in step 8.
+# The engine runs on examples/ (check and selftest) inside pytest: tests/test_repository.py.
 on:
   pull_request:
   push:

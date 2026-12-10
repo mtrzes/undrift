@@ -77,3 +77,14 @@ def test_every_command_the_skill_runs_is_one_the_engine_parses():
         if subprocess.run([sys.executable, UNDRIFT, command, "--help"], capture_output=True, check=False).returncode
     ]
     assert refused == []
+
+
+# R48: the shipped example round stays clean under the engine, and the selftest catches every one of its entries.
+@pytest.mark.parametrize(
+    ("command", "totals"),
+    [("check", "0 errors, 0 warnings, 0 configuration errors\n"), ("selftest", " 0 missed, 0 skipped\n")],
+)
+def test_engine_passes_on_the_example_round(command, totals):
+    run = [sys.executable, UNDRIFT, command, ROOT / "examples" / "round" / "register.toml"]
+    done = subprocess.run(run, capture_output=True, text=True, check=False)
+    assert (done.returncode, done.stderr, done.stdout.endswith(totals)) == (0, "", True), done.stdout
