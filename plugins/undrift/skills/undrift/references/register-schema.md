@@ -118,7 +118,8 @@ compared by, where markup and backslash escapes are kept.
   (`of (\d+)` matches inside `proof 12`). It holds one capture group; write any other group as `(?:...)`. Its capture
   is compared after removing whitespace and is never read as a date. In a pattern, use one only where a phrase cannot
   say it; a copy rule has no other form.
-- **`{id}`** matches a number such as `2`; any other id shape, such as `F3`, needs a regex.
+- **`{id}`** matches an id that starts on a digit, such as `2` (`2.1` and `2a` are captured whole, so they cite no
+  item `2`); an id that starts otherwise, such as `F3`, needs a regex.
 - **`{value}`** matches one token that holds a word character, and digit triplets after it (`1 000`). Brackets, quotes
   and punctuation are trimmed from the edges of the capture and of the register's `value`; a sign (`%`, `#`, a
   currency) stays. Whitespace is removed, so `1 000` equals `1000`; commas and dots stay, so `1,000` does not.

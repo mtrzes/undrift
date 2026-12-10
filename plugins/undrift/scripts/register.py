@@ -5,7 +5,7 @@ import unicodedata
 
 PLACEHOLDER = re.compile(r"(\{id\}|\{value\}|\{date\})")
 SLOTS = {
-    "{id}": r"\d+",  # a number only: any other id shape, such as F3, needs a regex with examples
+    "{id}": r"\d(?:[\w.-]*\w)?",  # starts on a digit; an id that starts otherwise, such as F3, needs a regex
     # One token holding a word character, plus space-grouped digit triplets ("1 000"); capture trims its edges.
     "{value}": r"\S*\w\S*(?:\s\d{3})*",
 }

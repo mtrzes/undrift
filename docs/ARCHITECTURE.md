@@ -299,10 +299,10 @@ Pattern semantics, fixed in `compile_pattern` and documented in `register-schema
 
 - A `phrase` is literal text, case-insensitive, with any run of whitespace matching any run of whitespace, bounded
   by `(?<!\w)` and `(?!\w)` so it holds on word boundaries even when the phrase ends in punctuation.
-- A phrase holds at most one placeholder: `{id}` is `\d+`, a number (a labelled id such as `F3` needs a regex),
-  `{value}` is a token holding a word character plus space-grouped digit triplets (`1 000`), `{date}` is an ISO date,
-  a numeric date (`3.11.2026`, `3/11/2026`) when `date_order` is set, or day, month word, four-digit year when
-  `months` is set. Years always have four digits.
+- A phrase holds at most one placeholder: `{id}` is a token that starts on a digit (`2`, `2.1`, `2a`; an id such as `F3`
+  needs a regex), `{value}` is a token holding a word character plus space-grouped digit triplets (`1 000`), `{date}` is
+  an ISO date, a numeric date (`3.11.2026`, `3/11/2026`) when `date_order` is set, or day, month word, four-digit year
+  when `months` is set. Years always have four digits.
 - A `{date}` capture goes through `norm_date` before any comparison: numeric dates are read in `date_order`, month
   words are looked up in `months` regardless of case, and the result is `YYYY-MM-DD`. A register `value` compared
   with a `{date}` capture must itself be an ISO date, or `prepare` raises `ConfigError`. A date that does not exist
@@ -543,7 +543,8 @@ Settled on 2026-12-10, and reflected in REQUIREMENTS.md where they change it.
     - Copies are aligned with `autojunk=False`.
     - A local id held by two blocks is `item-duplicate` (R15).
     - `{value}` captures and expected values are both edge-trimmed of brackets, quotes and punctuation.
-    - `{id}` matches digits only, so `question {id}` cannot read "the question is" as a citation; other id shapes
-      need a regex (amends decision 5).
+    - `{id}` starts on a digit, so `question {id}` cannot read "the question is" as a citation, and a suffixed id
+      such as `2.1` or `2a` is captured whole and reported as `ref-broken`, never read as item 2. An id that starts
+      otherwise needs a regex (amends decision 5).
 
     register.py's row was raised after step 2's review fixes.
