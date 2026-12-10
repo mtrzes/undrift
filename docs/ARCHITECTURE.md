@@ -345,9 +345,12 @@ section did not resolve is skipped by the other checks, so a missing section is 
   and a shape block holding no registered key phrase is `item-unregistered` on the list's id. Marker presence against
   `status` is `item-status`; a captured value against `value` is `item-value`; both are read only on an item that
   holds its key phrase, since a moved item's marker belongs to another entry. R19 adds no code.
-- **References.** The capture resolves against the bound list's items as found in the document. For ordered and
-  labelled lists it must equal a local id. For a keyed list it must contain exactly one item's key phrase. No target
-  is `ref-broken`; more than one is `ref-ambiguous`, as is one span matched by patterns bound to different lists.
+- **References.** Citations are read in documents only, never in a copy, and the capture resolves against the bound
+  list's items as found in its home document. For ordered and labelled lists it must equal a local id, both sides
+  through the reference pattern. For a keyed list it must contain exactly one item's key phrase. No target
+  is `ref-broken`; more than one is `ref-ambiguous`, as is one span matched by patterns bound to different lists:
+  overlapping spans count as one, and each of those patterns gets the finding. A citation of a list whose section
+  did not resolve is skipped.
 - **Facts.** `occurrences` collects every pattern's matches per block, sorts them and merges overlapping spans, so
   two patterns on one sentence count once and two statements in one paragraph count twice. A merged occurrence keeps
   the capture and pattern of its first match, and a wrong capture in any of its matches raises the finding. Each

@@ -294,6 +294,137 @@ def test_items_in(lst, text, items):
     assert checks.items_in(lst, blocks.parse(text)) == items
 
 
+# References (R16).
+
+SUMMARY_5 = "Two points are still tracked: question 1 on refunds, and question {}, which now has its date."
+# Each row: one edit to one document of the clean set, and the one finding it causes.
+BROKEN = [
+    (
+        "a citation in the summary of a plan list",
+        {"summary": ("question 2, which", "question 7, which")},
+        Finding(
+            "ref-broken",
+            "error",
+            "cites-question",
+            "summary",
+            5,
+            SUMMARY_5.format("7"),
+            'matched "question 7", captured "7", lands on no item of "questions"',
+        ),
+    ),
+    (
+        "a suffixed id is not the item it starts with",
+        {"summary": ("question 2, which", "question 2.1, which")},
+        Finding(
+            "ref-broken",
+            "error",
+            "cites-question",
+            "summary",
+            5,
+            SUMMARY_5.format("2.1"),
+            'matched "question 2.1", captured "2.1", lands on no item of "questions"',
+        ),
+    ),
+    (
+        "a citation in the list's home document",
+        {"plan": ("see question 1.", "see question 3.")},
+        Finding(
+            "ref-broken",
+            "error",
+            "cites-question",
+            "plan",
+            22,
+            "The provider may deliver one event twice. Refunds are affected first, see question 3.",
+            'matched "question 3", captured "3", lands on no item of "questions"',
+        ),
+    ),
+]
+
+
+@pytest.mark.parametrize("edits, finding", [row[1:] for row in BROKEN], ids=[row[0] for row in BROKEN])
+def test_citation_of_no_item_is_broken(edits, finding):
+    assert checks.check(prepared(), docs(**edits)) == [finding]
+
+
+def with_reference(**table):
+    # The clean register and one more reference: the clean set cites no keyed list and has no rival pattern.
+    reg = prepared()
+    reg["reference"].append(dict(table, rx=register.compile_pattern(table, reg)))
+    return reg
+
+
+def cited(code, text, note):
+    return Finding(code, "error", "cites-decision", "summary", 5, SUMMARY_5.format("2") + text, note)
+
+
+# Each row: a sentence added to the summary that cites a keyed list by key phrase, and the findings it causes.
+ONE_KEY = " See the decision on one payment provider."
+NO_KEY = " See the decision on refunds."
+TWO_KEYS = " See the decision on one payment provider and the launch to ten percent."
+KEYED = [
+    ("exactly one key phrase lands", ONE_KEY, []),
+    (
+        "no key phrase",
+        NO_KEY,
+        [
+            cited(
+                "ref-broken",
+                NO_KEY,
+                'matched "decision on refunds", captured "refunds", lands on no item of "decisions"',
+            )
+        ],
+    ),
+    (
+        "two key phrases",
+        TWO_KEYS,
+        [
+            cited(
+                "ref-ambiguous",
+                TWO_KEYS,
+                'matched "decision on one payment provider and the launch to ten percent", '
+                'captured "one payment provider and the launch to ten percent", '
+                'lands on 2 items of "decisions": single-provider, soft-launch',
+            )
+        ],
+    ),
+]
+
+
+@pytest.mark.parametrize("text, findings", [row[1:] for row in KEYED], ids=[row[0] for row in KEYED])
+def test_citation_of_a_keyed_item(text, findings):
+    reg = with_reference(id="cites-decision", list="decisions", regex=r"decision on ([^.]+)")
+    assert checks.check(reg, docs(summary=("its date.", "its date." + text))) == findings
+
+
+def test_span_matched_by_patterns_bound_to_two_lists_is_ambiguous_for_both():
+    reg = with_reference(id="cites-finding", list="findings", regex=r"question (\d) on refunds")
+    note = 'captured "1", patterns bound to other lists match it too'
+    assert checks.check(reg, docs()) == [
+        Finding(
+            "ref-ambiguous",
+            "error",
+            "cites-question",
+            "summary",
+            5,
+            SUMMARY_5.format("2"),
+            f'matched "question 1", {note}: findings',
+        ),
+        Finding(
+            "ref-ambiguous",
+            "error",
+            "cites-finding",
+            "summary",
+            5,
+            SUMMARY_5.format("2"),
+            f'matched "question 1 on refunds", {note}: questions',
+        ),
+    ]
+
+
+def test_copy_is_never_scanned_for_citations():
+    assert checks.check_refs(prepared(), docs(ticket=("the 14th.", "the 14th, see question 9."))) == []
+
+
 def patterns(*tables):
     return [dict(table, rx=register.compile_pattern(table, {})) for table in tables]
 

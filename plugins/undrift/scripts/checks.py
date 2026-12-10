@@ -16,6 +16,7 @@ def check(reg, docs):
     found = [
         *check_sections(reg, docs),
         *check_ids(reg, docs),
+        *check_refs(reg, docs),
         *check_facts(reg, docs),
     ]
     return sorted(found, key=lambda finding: (SEVERITIES.index(finding.severity), finding.doc, finding.line or 0))
@@ -116,6 +117,38 @@ def check_ids(reg, docs):
             entry = lst["id"] if local is None else f"{lst['id']}.{local}"
             severity = "config" if code == "key-ambiguous" else "error"
             found.append(Finding(code, severity, entry, alias, block and block.line, block and block.text, note))
+    return found
+
+
+def check_refs(reg, docs):
+    found = []
+    for alias in reg.get("documents", []):  # citations are read in documents only, never in a copy
+        hits = _matches(reg.get("reference", []), docs[alias])
+        for hit in hits:
+            ref = hit.pattern
+            lst = next(lst for lst in reg["list"] if lst["id"] == ref["list"])
+            home = _items(reg, docs, lst)
+            if not home:
+                continue
+            ids = {item.id for item in home[1]}
+            if lst["kind"] == "keyed":
+                held = [entry for entry in lst["items"] if entry["rx"].search(hit.captured)]
+                targets = [str(entry["id"]) for entry in held if _local(lst, entry["id"], reg) in ids]
+            else:
+                cited = register.capture(ref, hit.captured, reg)
+                targets = sorted(local for local in ids if register.capture(ref, local, reg) == cited)
+            # Overlapping spans are one citation, so patterns bound to two lists cannot both be right about it.
+            over = [each for each in hits if each.index == hit.index and each.start < hit.end and hit.start < each.end]
+            rivals = sorted({each.pattern["list"] for each in over} - {lst["id"]})
+            if rivals:
+                code, note = "ref-ambiguous", f"patterns bound to other lists match it too: {', '.join(rivals)}"
+            elif not targets:
+                code, note = "ref-broken", f'lands on no item of "{lst["id"]}"'
+            elif len(targets) > 1:
+                code, note = "ref-ambiguous", f'lands on {len(targets)} items of "{lst["id"]}": {", ".join(targets)}'
+            else:
+                continue
+            found.append(_error(code, ref, alias, docs[alias][hit.index], hit, f', captured "{hit.captured}", {note}'))
     return found
 
 
