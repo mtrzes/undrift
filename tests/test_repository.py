@@ -1,0 +1,47 @@
+"""Checks of the repository's own files. Each reads exact structure (JSON, an ast, a Markdown link), never wording."""
+
+import ast
+import json
+
+import pytest
+from support import ROOT, SCRIPTS
+
+PLUGIN = ROOT / "plugins" / "undrift"
+SKILL = PLUGIN / "skills" / "undrift" / "SKILL.md"
+# ARCHITECTURE section 2: all a pure module may import, besides the other pure modules.
+ALLOWED = {"re", "difflib", "collections", "unicodedata"}
+PURE = sorted(path for path in SCRIPTS.glob("*.py") if path.name != "undrift.py")
+
+
+def test_both_manifests_and_the_engine_name_one_version():
+    manifests = [PLUGIN / folder / "plugin.json" for folder in (".claude-plugin", ".codex-plugin")]
+    versions = [json.loads(path.read_text(encoding="utf-8"))["version"] for path in manifests]
+    # Read from the source: the entry script is never imported.
+    tree = ast.parse((SCRIPTS / "undrift.py").read_text(encoding="utf-8"))
+    versions += [
+        ast.literal_eval(node.value)
+        for node in tree.body
+        if isinstance(node, ast.Assign) and [ast.unparse(target) for target in node.targets] == ["VERSION"]
+    ]
+    assert len(versions) == 3, versions
+    assert len(set(versions)) == 1, versions
+
+
+@pytest.mark.parametrize("path", PURE, ids=[path.stem for path in PURE])
+def test_a_pure_module_imports_only_the_allowed_modules_and_its_pure_siblings(path):
+    imported = set()
+    for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+        if isinstance(node, ast.Import):
+            imported.update(alias.name.partition(".")[0] for alias in node.names)
+        elif isinstance(node, ast.ImportFrom):
+            # A relative import is named ".", which the allowed set never holds.
+            imported.add(node.module.partition(".")[0] if node.level == 0 else ".")
+    assert imported <= ALLOWED | {sibling.stem for sibling in PURE}
+
+
+def test_every_reference_the_skill_links_to_exists():
+    # A link target is what stands between "](" and the next ")".
+    targets = [part.partition(")")[0] for part in SKILL.read_text(encoding="utf-8").split("](")[1:]]
+    linked = [target for target in targets if target.startswith("references/")]
+    assert linked, "SKILL.md links to no reference, so nothing was checked"
+    assert [target for target in linked if not (SKILL.parent / target).is_file()] == []
