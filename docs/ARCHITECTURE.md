@@ -348,11 +348,14 @@ section did not resolve is skipped by the other checks, so a missing section is 
   occurrence whose normalized capture differs from the value is `fact-mismatch`. A count below a document's minimum
   is `fact-thin`, and its note lists the lines that did match. A retired fact has no value and a maximum of zero: any
   occurrence is `retired-back`. Copies are not scanned.
-- **Copies.** Source blocks are the whole document or one section, heading included. Both sides become lists of
-  `canon(block)` strings with the copy's rules applied in order, and `difflib.SequenceMatcher(None, source, copy,
-  autojunk=False)` aligns them. `autojunk` stays off because on 200 or more blocks it drops strings that repeat
-  often (empty table rows, "TBD" items) from the alignment and misreports the blocks around them. Every
-  block outside an equal run is one `copy-stale` finding whose note is "only in the copy" or "only in the source".
+- **Copies.** Source blocks are the whole document or one section, heading included. On both sides the copy's
+  rules are substituted in order in each block's `text`, and only then does `canon(block)` add the kind, so a rule
+  never reaches the kind and `^` is the start of the block's text, as in the rule's examples. The two lists of
+  canon strings are aligned by `difflib.SequenceMatcher(None, source, copy, autojunk=False)`. `autojunk` stays
+  off because on 200 or more blocks it drops strings that repeat often (empty table rows, "TBD" items) from the
+  alignment and misreports the blocks around them. Every block outside an equal run is one `copy-stale` finding
+  whose note is "only in the copy" or "only in the source" and the block's kind in brackets, as in "only in the
+  copy (item)", so a block whose kind alone changed does not print two identical findings.
   Both name the copy's alias as their document: a copy-side block gives its line and `text`, and a source-side block
   its `text` and no line, because its line belongs to the source's file. The rules change only what is compared, so
   the `text` shown is the block as written.

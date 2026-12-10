@@ -145,10 +145,10 @@ def test_stale_copy_exits_1_and_prints_both_sides(tmp_path):
         "register.toml: schema 1, 2 documents, 1 copy\n"
         "\n"
         "error   copy-stale      ticket             ticket\n"
-        "    only in the source\n"
+        "    only in the source (item)\n"
         "    | When is the cut-over date? Answered 2026-11-03: the weekend of the 14th.\n"
         "error   copy-stale      ticket             ticket:4\n"
-        "    only in the copy\n"
+        "    only in the copy (item)\n"
         "    | When is the cut-over date? Answered 2026-11-03: the weekend of the 21st.\n"
         "\n"
         "2 errors, 0 warnings, 0 configuration errors\n",

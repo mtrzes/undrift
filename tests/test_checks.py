@@ -181,17 +181,25 @@ STALE = [
     (
         "a block edited in the copy is a pair",
         {"ticket": ("the weekend of the 14th.", "the weekend of the 21st.")},
-        [stale("only in the source", CUT_OVER.format("14th")), stale("only in the copy", CUT_OVER.format("21st"), 4)],
+        [
+            stale("only in the source (item)", CUT_OVER.format("14th")),
+            stale("only in the copy (item)", CUT_OVER.format("21st"), 4),
+        ],
     ),
     (
         "a block removed from the copy",
         {"ticket": ("1. What is the refund window for billing\\_v2 customers?\n", "")},
-        [stale("only in the source", "What is the refund window for billing_v2 customers?")],
+        [stale("only in the source (item)", "What is the refund window for billing_v2 customers?")],
+    ),
+    (
+        "a block appended to the copy",
+        {"ticket": ("the weekend of the 14th.\n", "the weekend of the 14th.\n3. Is the sandbox account shared?\n")},
+        [stale("only in the copy (item)", "Is the sandbox account shared?", 6)],
     ),
     (
         "an item inserted in the source leaves the items after it equal",
         {"plan": ("1. What is the refund window", "1. Who owns the rollback plan?\n2. What is the refund window")},
-        [stale("only in the source", "Who owns the rollback plan?")],
+        [stale("only in the source (item)", "Who owns the rollback plan?")],
     ),
     ("an edit outside the copied section", {"plan": ("within 30 days of receipt", "within 14 days of receipt")}, []),
     ("a copy whose section is missing is skipped", {"plan": ("## Open questions", "## Questions")}, []),
@@ -208,8 +216,8 @@ def test_without_its_rule_the_escaped_block_differs():
     reg = prepared()
     del reg["copy"][0]["rule"]
     assert checks.check_copies(reg, docs()) == [
-        stale("only in the source", "What is the refund window for billing_v2 customers?"),
-        stale("only in the copy", "What is the refund window for billing\\_v2 customers?", 3),
+        stale("only in the source (item)", "What is the refund window for billing_v2 customers?"),
+        stale("only in the copy (item)", "What is the refund window for billing\\_v2 customers?", 3),
     ]
 
 
@@ -225,7 +233,7 @@ WHOLE = [
         "# Terms\n\nInvoices are paid within 30 days.\n\n| Term | Days |\n|---|---|\n| Net | 30 |\n",
         "# Terms\n\nInvoices are paid\nwithin 30 days.\n\n| Term | Days |\n|---|---|\n| Net | 14 |\n",
         [],
-        [stale("only in the source", "Net | 30"), stale("only in the copy", "Net | 14", 8)],
+        [stale("only in the source (row)", "Net | 30"), stale("only in the copy (row)", "Net | 14", 8)],
     ),
     (
         "a changed link destination",
@@ -233,8 +241,8 @@ WHOLE = [
         "See the [runbook](https://b.example/run).\n",
         [],
         [
-            stale("only in the source", "See the [runbook](https://a.example/run)."),
-            stale("only in the copy", "See the [runbook](https://b.example/run).", 1),
+            stale("only in the source (para)", "See the [runbook](https://a.example/run)."),
+            stale("only in the copy (para)", "See the [runbook](https://b.example/run).", 1),
         ],
     ),
     (
@@ -243,6 +251,23 @@ WHOLE = [
         "Refunds are capped at 50 euros.\n",
         [{"regex": "EUR", "replace": "€"}, {"regex": "€", "replace": "euros"}],
         [],
+    ),
+    (
+        "a rule anchored at the start reads the block's text, as its examples did",
+        "#1 priority is refunds.\n",
+        "\\#1 priority is refunds.\n",
+        [{"regex": r"^\\#", "replace": "#"}],
+        [],
+    ),
+    (
+        "a rule cannot reach the kind, so an item never equals a paragraph of the same text",
+        "- Refunds are capped.\n",
+        "Refunds are capped.\n",
+        [{"regex": "^[A-Za-z]+: ", "replace": ""}],
+        [
+            stale("only in the source (item)", "Refunds are capped."),
+            stale("only in the copy (para)", "Refunds are capped.", 1),
+        ],
     ),
 ]
 
@@ -257,8 +282,8 @@ def test_one_changed_block_among_many_repeated_ones_is_one_pair():
     # report every block after the heading.
     rest = "\n" + "- TBD\n" * 250
     assert copy_findings("# Risks\n\nStatus: draft\n" + rest, "# Risks\n\nStatus: final\n" + rest) == [
-        stale("only in the source", "Status: draft"),
-        stale("only in the copy", "Status: final", 3),
+        stale("only in the source (para)", "Status: draft"),
+        stale("only in the copy (para)", "Status: final", 3),
     ]
 
 

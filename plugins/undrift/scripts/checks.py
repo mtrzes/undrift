@@ -87,8 +87,8 @@ def check_copies(reg, docs):
         for tag, i, i_end, j, j_end in difflib.SequenceMatcher(None, *canons, autojunk=False).get_opcodes():
             if tag != "equal":
                 # A source block has no line in the copy's file, so its finding carries the text alone.
-                stale = [(None, block.text, "only in the source") for block in source[i:i_end]]
-                stale += [(block.line, block.text, "only in the copy") for block in held[j:j_end]]
+                stale = [(None, block.text, f"only in the source ({block.kind})") for block in source[i:i_end]]
+                stale += [(block.line, block.text, f"only in the copy ({block.kind})") for block in held[j:j_end]]
                 found += [Finding("copy-stale", "error", copy["id"], copy["id"], *each) for each in stale]
     return found
 
@@ -122,7 +122,8 @@ def _source(reg, copy, source):
 
 
 def _canon(copy, block):
-    text = blocks.canon(block)
+    # The rules run on the block's text, as their examples did, and never on the kind that canon adds.
+    text = block.text
     for rule in copy.get("rule", []):
         text = rule["rx"].sub(rule["replace"], text)
-    return text
+    return blocks.canon(block._replace(text=text))
