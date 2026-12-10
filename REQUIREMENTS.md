@@ -1,9 +1,9 @@
 # undrift: requirements
 
-Status: settled 2026-12-08, revised after two independent reviews, trimmed and split into engine and procedure on
-2026-12-10; nothing built yet. Ids (R, P, N, D, Q) never change, a new entry takes the next free number in its
-series, and a dropped entry stays in place marked "Withdrawn:". Entries are grouped by part, so ids are not in
-order.
+Status: settled 2026-12-08, revised after two independent reviews, trimmed, split and signed off on 2026-12-10, then
+amended with the architecture decisions in docs/ARCHITECTURE.md; nothing built yet. Ids (R, P, N, D, Q) never change, a
+new entry takes the next free number in its series, and a dropped entry stays in place marked "Withdrawn:". Entries are
+grouped by part, so ids are not in order.
 
 ## Problem
 
@@ -76,8 +76,10 @@ What the code enforces. Each requirement here is code with tests, and grows the 
 - R10. The register is a TOML file in the user's project folder, with a `schema_version`. It is never stored in the
   undrift repository.
 - R11. Agents write the register's patterns, not people. A pattern is a literal phrase where one is enough, matched on
-  word boundaries, and a regex only where needed. A literal phrase marks the part it captures with `{value}`, `{id}` or
-  `{date}`; a regex uses one capture group.
+  word boundaries, and a regex only where needed. A literal phrase marks the part it captures with one of three
+  placeholders: `{id}`, `{value}`, or `{date}`, which covers ISO dates, numeric dates and day, month word and year, with
+  month words for other languages taken from the register. Anything else is a regex with one capture group. Phrases and
+  key phrases match regardless of case, and any run of whitespace matches any other; a regex matches exactly as written.
 - R12. Every pattern carries examples, which the engine tests each time it loads the register; a failing example stops
   the run with a configuration error. A fact pattern needs a positive example with the value it must capture. A regex
   pattern also needs at least one negative example that must not match. A status marker needs presence examples, and one
@@ -93,21 +95,22 @@ What the code enforces. Each requirement here is code with tests, and grows the 
 - R15. Ids. Numbered, headed or key-phrase-only items (open questions, numbered findings, bullets in an assumptions
   list) keep their identity. An item's local id is its position in an ordered list, the label the list's id pattern
   captures for labelled items (such as "F3."), or its register id for key-phrase-only items. Each item has a key phrase
-  that must stay in it; a key phrase that matches two items is a configuration error, and the order of key-phrase-only
-  items is not checked. An item list may register a status marker (such as answered), optionally capturing a value such
-  as a date. A renumbered or reworded list, a missing item, an unregistered item, a marker whose presence differs from
-  the register's status, or a captured value that differs from the register's, is an error. A named section that is
-  missing is one configuration error, not one error per item.
+  that must stay in it; a key phrase that matches two items is a configuration error found while checking, and the order
+  of key-phrase-only items is not checked. An item list may register a status marker (such as answered), optionally
+  capturing a value such as a date. A renumbered or reworded list, a missing item, an unregistered item, a marker whose
+  presence differs from the register's status, or a captured value that differs from the register's, is an error. A
+  named section that is missing is one configuration error, not one error per item.
 - R16. References. Every citation of an item, within a document or across documents, lands on an existing item, or it is
-  an error. Citing an answered item as open (D9) and references that don't name their target (D10) are deferred.
+  an error. A citation of a key-phrase-only item lands when the reference pattern's capture contains exactly one item's
+  key phrase. Citing an answered item as open (D9) and references that don't name their target (D10) are deferred.
 - R17. Withdrawn: suspect references are deferred (D4).
 - R18. Repeated facts. Every match of a fact's registered patterns captures a value equal to the fact's canonical value,
-  compared after normalizing whitespace and digit grouping, or it is an error. A fact names the documents it must appear
-  in, each with a minimum number of occurrences; other documents have none. Occurrences are counted as distinct matched
-  spans: overlapping matches from different patterns count once, and two statements in one paragraph count twice. Copies
-  never count. Fewer occurrences than the minimum is a warning that the wording slipped past the patterns. (The
-  prototype counted one hit per pattern match, so two patterns matching the same sentence counted it twice and could
-  hide a missing occurrence.)
+  compared after removing whitespace (so space-grouped digits compare equal; commas and dots are left alone, since their
+  meaning depends on language), or it is an error. A fact names the documents it must appear in, each with a minimum
+  number of occurrences; other documents have none. Occurrences are counted as distinct matched spans: overlapping
+  matches from different patterns count once, and two statements in one paragraph count twice. Copies never count. Fewer
+  occurrences than the minimum is a warning that the wording slipped past the patterns. (The prototype counted one hit
+  per pattern match, so two patterns matching the same sentence counted it twice and could hide a missing occurrence.)
 - R19. Decisions are an item list (R15) of key-phrase-only items, whose status marker is decided and captures a date;
   working means the marker is absent. They add no check of their own. Where a decision's date repeats elsewhere, it is
   registered as a fact (R18). Checking labels where a decision is mentioned outside its home list is deferred (D15).
@@ -117,10 +120,10 @@ What the code enforces. Each requirement here is code with tests, and grows the 
   exist (D6), a legitimate historical mention is handled by narrowing the pattern, under R40.
 - R22. Withdrawn: historical sections are deferred (D6).
 - R23. Copies. Each copy has its own normalization rules in the register, for what the destination rewrites (escaping,
-  autolinks, list markers). A rule is an ordered regex substitution, a pattern and a replacement applied in order to
-  both sides, tested by examples as in R12, and nothing more. `render` prints the source text a copy should hold, the
-  whole document or one section, unnormalized. A check compares that text with the fetched copy block by block (R41),
-  after normalization. Two kinds are compared in v1:
+  autolinks). A rule is an ordered regex substitution, a pattern and a replacement applied in order to both sides,
+  tested by examples as in R12, and nothing more. `render` prints the source text a copy should hold, the whole document
+  or one section with its heading line, unnormalized. A check compares that text with the fetched copy block by block
+  (R41), after normalization. Two kinds are compared in v1:
   - whole document;
   - one section, named by its section id (R43).
   Sent snapshots are deferred (D5). A rewritten summary is not a copy: it is registered as an ordinary document whose
@@ -135,11 +138,13 @@ What the code enforces. Each requirement here is code with tests, and grows the 
 - R28. Commands: `check`, `render` (the payload for a copy) and `selftest`.
 - R29. Output is human-readable and opens with the engine version. Each finding shows its code, severity, register id
   and document alias, plus evidence: the paragraph and its line number, or for a finding about something absent, the
-  expected id, the count against the minimum, or the side of the diff. Each match shows its matched text and captured
-  value. Machine-readable output is deferred (D8).
+  expected id, the count against the minimum, or the side of the diff. Each finding shows the matches that caused it,
+  with matched text and captured value, and a warning about too few occurrences lists the ones found. Machine-readable
+  output is deferred (D8).
 - R30. Exit codes: 0 when the check completed with no errors, 1 when it found errors, 2 when the register or the inputs
   are invalid or the run was incomplete. A configuration error found while loading the register stops the run. One found
   while checking, such as a missing named section, is reported with the other findings, and the exit code is 2.
+  `selftest` exits 0 when every plant was caught, 1 when any was missed, and 2 on a configuration error.
 
 ## Part B: the procedure
 
@@ -185,8 +190,9 @@ adds no engine code beyond the commands Part A already names.
 ## Part C: packaging and distribution
 
 - R31. undrift ships as one plugin: a Claude Code manifest and a Codex manifest over the same skill and the same engine.
-  The engine is one standard-library Python script for Python 3.11 or later, run through uv. The plugin's version pins
-  the engine, so findings don't change between rounds unless the plugin is updated.
+  The engine is one standard-library Python entry script for Python 3.11 or later, run through uv, with pure sibling
+  modules it imports; only the entry script reads files, prints or exits. The plugin's version pins the engine, so
+  findings don't change between rounds unless the plugin is updated.
 - R32. The round procedure lives once, in the plugin's `SKILL.md`, which Claude Code and Codex install natively. An
   agent without plugin support reads the same file from a checkout; an `AGENTS.md` or editor rule holds only a one-line
   pointer to it.
@@ -210,16 +216,18 @@ adds no engine code beyond the commands Part A already names.
 - R48. CI runs on pull requests and pushes to `main`: ruff check, ruff format check, pytest, and `selftest` plus a clean
   `check` on `examples/` (R33), on Linux with Python 3.11 and the newest Python. The engine touches only files, so no
   other platform is tested until a user reports a platform-only break.
-- R49. The first build step is the R41 parser, run on real exports from the platforms at hand (kept privately under R4),
-  starting with those easiest to reach. No check is built until the block model holds on them.
+- R49. The first build step is the R41 parser, run on real exports (kept privately under R4) from Google Docs' Markdown
+  export and hand-written Markdown first; other platforms follow as exports become easy to reach. Synthetic documents
+  written for the purpose and exported from those platforms are committed as public fixtures. No check is built until
+  the block model holds on them.
 
 ## Proof before the public release
 
-- R36. Mutation selftest (engine): `undrift selftest` plants one drift per register entry into temporary copies of the
-  real exports, with one simplest mutation per kind (item, fact, copy), and fails unless each plant produces a new
-  finding naming that entry's register id, over whatever findings already exist. Entries where no mutation applies are
-  listed separately. It proves each entry is live and not swallowed by normalization; it does not prove a pattern is
-  broad enough, which is the limit R27 states.
+- R36. Mutation selftest (engine): `undrift selftest` plants one drift per register entry into an in-memory copy of the
+  parsed real exports (nothing is written to disk), with one simplest mutation per kind (item, fact, copy), and fails
+  unless each plant produces a new finding naming that entry's register id, over whatever findings already exist.
+  Entries where no mutation applies, including reference patterns, are listed as skipped. It proves each entry is live
+  and not swallowed by normalization; it does not prove a pattern is broad enough, which is the limit R27 states.
 - R37. A fixture suite over a small synthetic document set, one test per check, running in CI on the public repository.
 - R38. An agent-level eval on a seeded round: Claude Code and Codex each follow the procedure once, and one agent runs
   the same round once without the engine as a baseline. Each run is scored by hand against a checklist of the planted
