@@ -64,16 +64,18 @@ Deliberate divergences:
 ## 2. Engine modules
 
 Functional core, imperative shell, as reweigh's ADR 0005. Four pure modules take text and dicts and return values.
-They import only `re`, `difflib`, `collections` and each other, which `test_repository` checks. `undrift.py` alone
-reads files, parses arguments, prints and exits.
+They import only `re`, `difflib`, `collections`, `unicodedata` and each other; `test_repository` checks that exact list.
+A module joins the list only by an edit to this sentence, and only if it reaches no file, clock, environment or
+process. `undrift.py` alone reads files, parses arguments, prints and exits.
 
 Data types:
 
 - **Blocks, findings, matches, items, plants: `collections.namedtuple`.** They are immutable, compare and hash by
   value (the selftest needs set difference over findings), print readably in a failing test, and `_replace` is the
   whole mutation mechanism. Dataclasses would add annotations to untyped code for nothing.
-- **The register: the dict `tomllib` returns.** `prepare` validates it and returns a copy in which every pattern
-  table has gained a compiled `rx`. No class mirrors the schema, because a mirror is a second schema that drifts.
+- **The register: the dict `tomllib` returns.** `prepare` validates the dict and returns it, changed in place: each
+  pattern table, and each item's key phrase, gains a compiled `rx`. No class mirrors the schema, because a mirror is a
+  second schema that drifts.
 - **Documents: `{alias: [Block]}`**, documents and copies alike. The register says which alias is which.
 
 Pipeline for `check`:
@@ -99,8 +101,9 @@ def canon(block)                   # -> the one-line form two copies are compare
 
 # register.py
 class ConfigError(Exception)
-def prepare(raw)                   # -> reg; raises ConfigError naming the entry id and the failing example
-def compile_pattern(table)         # -> re.Pattern, from {phrase=...} or {regex=...}
+def prepare(reg)                   # -> reg in place; raises ConfigError naming the entry id and the failing example
+def compile_pattern(table, reg)    # -> re.Pattern, from {phrase=...} or {regex=...}; reg gives {date} its forms
+def capture(table, text, reg)      # -> the form both sides compare in: norm_date or {value} edge trim, then norm_value
 def norm_value(value)              # -> value with all whitespace removed (R18)
 def norm_date(text, reg)           # -> a {date} capture as YYYY-MM-DD, by the register's date_order and months (R11)
 
@@ -295,13 +298,15 @@ Pattern semantics, fixed in `compile_pattern` and documented in `register-schema
 
 - A `phrase` is literal text, case-insensitive, with any run of whitespace matching any run of whitespace, bounded
   by `(?<!\w)` and `(?!\w)` so it holds on word boundaries even when the phrase ends in punctuation.
-- A phrase holds at most one placeholder: `{id}` is `[\w.-]*\w`, `{value}` is one token plus space-grouped digit
-  triplets (`1 000`), `{date}` is an ISO date, a numeric date (`3.11.2026`, `3/11/2026`) when `date_order` is set,
-  or day, month word, four-digit year when `months` is set. Years always have four digits.
+- A phrase holds at most one placeholder: `{id}` is `[\w.-]*\w`, `{value}` is a token holding a word character plus
+  space-grouped digit triplets (`1 000`), `{date}` is an ISO date, a numeric date (`3.11.2026`, `3/11/2026`) when
+  `date_order` is set, or day, month word, four-digit year when `months` is set. Years always have four digits.
 - A `{date}` capture goes through `norm_date` before any comparison: numeric dates are read in `date_order`, month
   words are looked up in `months` regardless of case, and the result is `YYYY-MM-DD`. A register `value` compared
   with a `{date}` capture must itself be an ISO date, or `prepare` raises `ConfigError`. A date that does not exist
   (`31.02.2026`) is compared as written and so mismatches.
+- A `{value}` capture's edge brackets, quotes and punctuation (Unicode categories Ps, Pe, Pi, Pf and Po, except
+  characters named "... SIGN", so `%` stays) are trimmed, on the captured and on the expected side alike.
 - A `regex` is used as written and has exactly one capture group, or none for retired wording and plain markers. Its
   capture is compared through `norm_value` only, never `norm_date`.
 - `match` entries must match, and capture `captures` where given. `reject` entries must not match, and a regex
@@ -311,6 +316,7 @@ Pattern semantics, fixed in `compile_pattern` and documented in `register-schema
 ## 5. The checks and the selftest
 
 `check(reg, docs)` concatenates five functions of the same two arguments. None of them reads the others' output.
+Every capture is compared through `register.capture`, and the expected side through the same helper, never raw.
 `check_ids` and `check_refs` both call `items_in`; documents are small, so nothing is cached. A list or copy whose
 section did not resolve is skipped by the other checks, so a missing section is reported once.
 
@@ -329,8 +335,8 @@ section did not resolve is skipped by the other checks, so a missing section is 
   lacks the key phrase is `item-moved`, with a note saying which item holds the phrase now, or that none does. An
   item found in the document with no register entry is `item-unregistered`. In an ordered or labelled list, a local
   id held by two or more blocks is one `item-duplicate` per extra block, and the first block in document order is the
-  item the other checks use. Marker presence against `status` is `item-status`; a captured value against `value`
-  (both through `norm_value`, and `norm_date` for a `{date}` capture) is `item-value`. R19 adds no code.
+  item the other checks use. Marker presence against `status` is `item-status`; a captured value against `value` is
+  `item-value`. R19 adds no code.
 - **References.** The capture resolves against the bound list's items as found in the document. For ordered and
   labelled lists it must equal a local id. For a keyed list it must contain exactly one item's key phrase. No target
   is `ref-broken`; more than one is `ref-ambiguous`, as is one span matched by patterns bound to different lists.
@@ -450,11 +456,11 @@ A `v*` tag only checks that it names the plugin's version, as in reweigh.
 | Module | Lines | Holds |
 |---|---|---|
 | `blocks.py` | 145 | `parse` and its line classifiers, inline `plain`, `sections`, `extent`, `canon` |
-| `register.py` | 160 | schema and id checks, `compile_pattern`, example runs, `norm_value`, `norm_date` |
+| `register.py` | 180 | schema and id checks, `compile_pattern`, example runs, `capture`, `norm_value`, `norm_date` |
 | `checks.py` | 255 | sections 20, ids 95, references 35, facts 50, copies and `render` 55 |
 | `selftest.py` | 80 | four mutators, the value bump, the plant loop |
 | `undrift.py` | 90 | arguments, `load`, `report`, `exit_code`, `main` |
-| **Total** | **730** | over the soft cap of about 700 (R45), flagged: see owner decision 14 |
+| **Total** | **750** | over the soft cap of about 700 (R45), flagged: see owner decision 14 |
 
 Two requirements are expected to pass the 100-line flag of R44, and the owner pre-approved both: R41 (about 140) and
 R15 (about 110 with its share of `check_sections`).
@@ -516,7 +522,7 @@ Settled on 2026-12-10, and reflected in REQUIREMENTS.md where they change it.
    year, with month words from the register; a captured date is compared in ISO, see 14). Everything else is a regex
    (R11).
 6. Phrases and key phrases match regardless of case, with flexible whitespace; regexes match as written (R11).
-7. Value normalization removes whitespace only; commas and dots are left alone (R18).
+7. Value normalization removes whitespace only; commas and dots are left alone (R18). Amended by 14: `{value}` edges.
 8. A citation of a key-phrase-only item lands when the capture contains exactly one item's key phrase (R16).
 9. Reversed by 14: reference patterns get a selftest mutator, and only one that matches no citation is skipped (R36).
 10. Matches are printed inside the findings they cause, and a thin-fact warning lists the occurrences found (R29).
@@ -524,11 +530,14 @@ Settled on 2026-12-10, and reflected in REQUIREMENTS.md where they change it.
 12. `selftest` exits 0 when every plant was caught, 1 when any was missed, 2 on a configuration error (R30).
 13. R41 (about 140 lines) and R15 (about 110) are pre-approved over the 100-line flag of R44. Further overruns are
     still flagged.
-14. Five review fixes, settled later on 2026-12-10, about 40 lines in all, which take the plan to about 730 lines,
-    over the R45 soft cap. Flagged here; the owner decides at the first module that overruns its row in section 8.
+14. Review fixes, settled later on 2026-12-10, which take the plan over the R45 soft cap (section 8 holds the
+    current total). Flagged here; the owner decides at the first module that overruns its row in section 8.
     - `{date}` captures are converted to ISO before comparison; numeric dates need `date_order`, month-word dates
       need `months`, and register dates are ISO (R11, R18).
     - Ordered lists number as CommonMark does: the first item's number, then position (R41).
     - Reference patterns get a selftest mutator that plants a citation of an id no item holds (R36).
     - Copies are aligned with `autojunk=False`.
     - A local id held by two blocks is `item-duplicate` (R15).
+    - `{value}` captures and expected values are both edge-trimmed of brackets, quotes and punctuation.
+
+    register.py's row was raised after step 2's review fixes.

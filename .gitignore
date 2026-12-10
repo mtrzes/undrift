@@ -2,3 +2,4 @@ TODO.md
 __pycache__/
 *.pyc
 .venv/
+.claude/worktrees/

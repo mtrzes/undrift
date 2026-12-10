@@ -20,7 +20,7 @@ Run `uv run ruff check`, `uv run ruff format --check` and `uv run pytest` before
 - Deterministic code reads exact tokens and structure; judgement about language goes to a model or the owner.
 - Each commit body names the requirement ids it builds and the net production and test lines (R44). About 100 net
   production lines for one requirement stops for the owner, with the count and what the lines buy. The engine has a
-  soft cap of about 700 production lines (R45); the plan in ARCHITECTURE section 8 is about 730.
+  soft cap of about 700 production lines (R45); the plan and its overrun are in ARCHITECTURE section 8.
 - A new function, parameter or constant needs a non-test caller; a parameter only a test passes is refused (R46).
 - Only `plugins/undrift/` ships, and its engine is standard library only (R31). Ruff and pytest are dev-only (R47).
 - `TODO.md` is local only: it is gitignored and never committed.
