@@ -33,7 +33,6 @@ kind = "keyed"
 shape = "item"
 items = [
   { id = "single-provider", key = "one payment provider", status = "decided", value = "2026-12-01" },
-  { id = "soft-launch", key = "launch to ten percent" },
 ]
 [list.marker]
 status = "decided"

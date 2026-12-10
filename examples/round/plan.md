@@ -5,13 +5,11 @@ place with "Answered YYYY-MM-DD:" before its answer. Cite one by its number, as 
 
 ## Overview
 
-Invoicing moves to the new provider in one cut-over. Invoices are paid within 30 days, as today. The cut-over date is
-settled (question 2); the refund window is still open (question 1).
+Invoicing moves to the new provider in one cut-over. Invoices are paid within 30 days, as today.
 
 ## Decisions
 
 - One payment provider only (decided 2026-12-01).
-- Launch to ten percent of customers first.
 
 ## Open questions
 
