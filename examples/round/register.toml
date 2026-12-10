@@ -1,0 +1,75 @@
+# The register of the example round: what plan.md and summary.md cannot say about themselves.
+schema_version = 1
+documents = ["plan", "summary"]                 # plan.md and summary.md, beside this file
+
+[[section]]                                     # everything else names a section by its id
+id = "open-questions"
+doc = "plan"
+heading = "Open questions"
+
+[[section]]
+id = "decision-log"
+doc = "plan"
+heading = "Decisions"
+
+[[list]]                                        # an ordered list: an item's id is its number
+id = "questions"
+section = "open-questions"
+kind = "ordered"
+items = [
+  { id = 1, key = "refund window" },
+  { id = 2, key = "cut-over date", status = "answered", value = "2026-11-03" },
+  { id = 3, key = "webhook_secret" },
+]
+[list.marker]                                   # must be on question 2 with that date, and on no other
+status = "answered"
+phrase = "Answered {date}:"
+match = [{ text = "Answered 2026-11-03: the 14th.", captures = "2026-11-03" }]
+
+[[list]]                                        # decisions: a keyed list, an item's id is its register id
+id = "decisions"
+section = "decision-log"
+kind = "keyed"
+shape = "item"
+items = [
+  { id = "single-provider", key = "one payment provider", status = "decided", value = "2026-12-01" },
+  { id = "soft-launch", key = "launch to ten percent" },
+]
+[list.marker]
+status = "decided"
+phrase = "(decided {date})"
+match = [{ text = "One payment provider only (decided 2026-12-01).", captures = "2026-12-01" }]
+
+[[reference]]                                   # every "question N", in any document, must land on a question
+id = "cites-question"
+list = "questions"
+phrase = "question {id}"
+match = [{ text = "see question 2 above", captures = "2" }]
+
+[[fact]]                                        # one value, two wordings, both documents
+id = "payment-deadline"
+value = "30"
+in = { plan = 2, summary = 1 }                  # the fewest occurrences each document must hold
+[[fact.pattern]]
+phrase = "within {value} days"
+match = [{ text = "Invoices are paid within 30 days.", captures = "30" }]
+[[fact.pattern]]
+regex = 'deadline of (\d+) days'
+match = [{ text = "a deadline of 30 days", captures = "30" }]
+reject = ["a deadline of several days"]
+
+[[fact]]                                        # retired wording: the old provider's name must not come back
+id = "old-provider-name"
+retired = true
+[[fact.pattern]]
+phrase = "Acme Pay"
+match = [{ text = "through the Acme Pay gateway" }]
+
+[[copy]]                                        # ticket.md: one section of plan, as fetched from the ticket
+id = "ticket"
+of = "plan"
+section = "open-questions"
+[[copy.rule]]                                   # the ticket system escapes underscores; applied to both sides
+regex = '\\([_*#])'
+replace = '\1'
+match = [{ text = 'webhook\_secret', gives = "webhook_secret" }]
