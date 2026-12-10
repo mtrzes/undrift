@@ -353,8 +353,14 @@ section did not resolve is skipped by the other checks, so a missing section is 
   autojunk=False)` aligns them. `autojunk` stays off because on 200 or more blocks it drops strings that repeat
   often (empty table rows, "TBD" items) from the alignment and misreports the blocks around them. Every
   block outside an equal run is one `copy-stale` finding whose note is "only in the copy" or "only in the source".
+  Both name the copy's alias as their document: a copy-side block gives its line and `text`, and a source-side block
+  its `text` and no line, because its line belongs to the source's file. The rules change only what is compared, so
+  the `text` shown is the block as written.
   `canon` writes a kind prefix and the `text`, never `n`, so one inserted item does not make the rest differ.
-  `render` cuts the raw lines of the same source range from the text, unnormalized.
+  `render` cuts the raw lines of the same source range from the text, unnormalized: a whole document is its text as
+  read, and a section runs from its heading's line to the line before the next block, its closing blank lines
+  replaced by one newline. `render` raises `ConfigError` for an id that is no copy, and for a section that does not
+  resolve to exactly one.
 
 **Selftest (R36)** is `check` run again on mutated inputs. No file is written: the copies are in-memory values.
 

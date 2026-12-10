@@ -115,3 +115,42 @@ def test_register_of_the_wrong_shape_exits_2(tmp_path, text):
     code, out, err = run("check", "register.toml", cwd=tmp_path)
     assert (code, out, err.count("\n")) == (2, "undrift 0.1.0\n", 1)
     assert err.startswith("undrift: register.toml has the wrong shape: ")
+
+
+def test_render_prints_only_the_payload(tmp_path):
+    write(tmp_path / "docs")
+    write(tmp_path / "kept", aliases=())
+    assert run("render", "kept/register.toml", "ticket", "--dir", "docs", cwd=tmp_path) == (
+        0,
+        "## Open questions\n"
+        "\n"
+        "1. What is the refund window for billing_v2 customers?\n"
+        "2. When is the cut-over date?\n"
+        "   Answered 2026-11-03: the weekend of the 14th.\n",
+        "",
+    )
+
+
+def test_render_of_an_unknown_copy_exits_2_with_one_message(tmp_path):
+    write(tmp_path)
+    assert run("render", "register.toml", "plan", cwd=tmp_path) == (2, "", 'undrift: "plan" is not a registered copy\n')
+
+
+def test_stale_copy_exits_1_and_prints_both_sides(tmp_path):
+    write(tmp_path)
+    (tmp_path / "ticket.md").write_text(TEXTS["ticket"].replace("the 14th.", "the 21st."))
+    assert run("check", "register.toml", cwd=tmp_path) == (
+        1,
+        "undrift 0.1.0\n"
+        "register.toml: schema 1, 2 documents, 1 copy\n"
+        "\n"
+        "error   copy-stale      ticket             ticket\n"
+        "    only in the source\n"
+        "    | When is the cut-over date? Answered 2026-11-03: the weekend of the 14th.\n"
+        "error   copy-stale      ticket             ticket:4\n"
+        "    only in the copy\n"
+        "    | When is the cut-over date? Answered 2026-11-03: the weekend of the 21st.\n"
+        "\n"
+        "2 errors, 0 warnings, 0 configuration errors\n",
+        "",
+    )

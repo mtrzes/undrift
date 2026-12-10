@@ -1,7 +1,9 @@
 """The checks: a prepared register and parsed documents in, findings out (R18, R21). Pure: values in, values out."""
 
+import difflib
 from collections import namedtuple
 
+import blocks
 import register
 
 Finding = namedtuple("Finding", "code severity entry doc line text note")
@@ -12,6 +14,7 @@ SEVERITIES = ("error", "warning", "config")
 
 def check(reg, docs):
     found = check_facts(reg, docs)
+    found += check_copies(reg, docs)
     return sorted(found, key=lambda finding: (SEVERITIES.index(finding.severity), finding.doc, finding.line or 0))
 
 
@@ -72,3 +75,54 @@ def _matches(patterns, blocks):
 
 def _error(code, fact, alias, block, match, value):
     return Finding(code, "error", fact["id"], alias, block.line, block.text, f'matched "{match.matched}"{value}')
+
+
+def check_copies(reg, docs):
+    found = []
+    for copy in reg.get("copy", []):
+        source, held = _source(reg, copy, docs[copy["of"]]), docs[copy["id"]]
+        if source is None:
+            continue  # check_sections reports a section that is missing or ambiguous
+        canons = [[_canon(copy, block) for block in side] for side in (source, held)]
+        for tag, i, i_end, j, j_end in difflib.SequenceMatcher(None, *canons, autojunk=False).get_opcodes():
+            if tag != "equal":
+                # A source block has no line in the copy's file, so its finding carries the text alone.
+                stale = [(None, block.text, "only in the source") for block in source[i:i_end]]
+                stale += [(block.line, block.text, "only in the copy") for block in held[j:j_end]]
+                found += [Finding("copy-stale", "error", copy["id"], copy["id"], *each) for each in stale]
+    return found
+
+
+def render(reg, texts, copy_id):
+    copy = next((copy for copy in reg.get("copy", []) if copy["id"] == copy_id), None)
+    if copy is None:
+        raise register.ConfigError(f'"{copy_id}" is not a registered copy')
+    text = texts[copy["of"]]
+    if "section" not in copy:
+        return text
+    parsed = blocks.parse(text)
+    section = _source(reg, copy, parsed)
+    if section is None:
+        raise register.ConfigError(f'{copy_id}: "{copy["of"]}" does not hold exactly one section "{copy["section"]}"')
+    # The section's lines stop before the next block's line; the blank lines that end them give way to one newline.
+    end = next((block.line - 1 for block in parsed if block.line > section[-1].line), None)
+    lines = text.split("\n")[section[0].line - 1 : end]
+    while not lines[-1].strip():
+        lines.pop()
+    return "\n".join(lines) + "\n"
+
+
+def _source(reg, copy, source):
+    # What a copy is compared with: the whole document, or its one section; None when that is not exactly one.
+    if "section" not in copy:
+        return source
+    heading = next(section["heading"] for section in reg["section"] if section["id"] == copy["section"])
+    found = blocks.sections(source, heading)
+    return found[0] if len(found) == 1 else None
+
+
+def _canon(copy, block):
+    text = blocks.canon(block)
+    for rule in copy.get("rule", []):
+        text = rule["rx"].sub(rule["replace"], text)
+    return text
