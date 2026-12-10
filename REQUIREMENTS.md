@@ -1,8 +1,9 @@
 # undrift: requirements
 
-Status: settled 2026-12-08, revised the same day after two independent reviews; nothing built yet. This document
-follows the conventions it requires (R6): ids (R, P, N, D, Q) never change, a new entry takes the next free number in
-its series, and a dropped requirement stays in place marked "Withdrawn:".
+Status: settled 2026-12-08, revised after two independent reviews, trimmed and split into engine and procedure on
+2026-12-10; nothing built yet. Ids (R, P, N, D, Q) never change, a new entry takes the next free number in its
+series, and a dropped entry stays in place marked "Withdrawn:". Entries are grouped by part, so ids are not in
+order.
 
 ## Problem
 
@@ -20,182 +21,219 @@ editing rounds on one multi-team planning document and its ticket copy.
 
 ## Principles
 
-- P1. The documents are the source of truth. undrift generates no document and never writes to one.
-- P2. A register holds only what the documents cannot say about themselves. It lists no occurrence locations: the
-  engine finds every occurrence itself, because a list of where things appear is a second copy that drifts every
-  round. The register may name documents by alias and the sections that hold item lists, sources or copies.
+- P1. The documents are the source of truth. The engine generates no document and never writes to one.
+- P2. A register holds only what the documents cannot say about themselves. It lists no occurrence locations: the engine
+  finds every occurrence itself, because a list of where things appear is a second copy that drifts every round. The
+  register may name documents by alias and the sections that hold item lists or copies.
 - P3. Findings are deterministic and self-proving. A check that cannot show it would have caught a planted drift does
   not count as a check.
-- P4. Agents do the inference and the engine does the judging. Model output enters only through the register, where it
-  is tested before it is trusted, and a register change that clears a finding needs the user's approval (R40).
+- P4. Agents do the inference and the engine does the judging. A pattern an agent writes is tested before it is trusted
+  (R12, R36), and a change to an approved register value needs the user's approval (R40).
 - P5. Small and dependency-free. Add a mechanism when real rounds show the drift it prevents.
+- P6. The engine exists to bring drift that mechanical checks can catch to the agent's attention, because a model's own
+  reading misses some of it. It need not be elaborate or complete: the agent's inference covers the rest. A simple check
+  that works beats an elaborate one that breaks.
 
 ## Non-goals
 
-- N1. Generating, rewriting or syncing documents. undrift proposes edits; a person approves them and the agent applies
-  them with whatever tools reach the source.
+- N1. Generating or rewriting documents. The agent proposes edits, a person approves them, and the agent applies them
+  with whatever tools reach the source. The engine never pushes a copy; the agent does (R2), using `render`.
 - N2. Checking whether a claim is true. undrift checks consistency, not facts about the world.
 - N3. Requirements management. It works on ordinary prose, not on a special item syntax.
 - N4. Code documentation in a repository. Tools that compare docs with code cover that.
 
-## Users and runs
+## Users
 
 - R1. The first user is the author, through coding agents. The tool is public from the start, so nothing in it may
   assume one project, language, company or document platform.
-- R2. An agent runs undrift once per editing round, in this order: fetch each copy from its destination and check it,
-  so an edit made in a copy is seen before anything overwrites it; check the documents before editing; update the
-  register in the same round as any deliberate change; check after editing; push the copies; fetch each copy back and
-  check it again.
-- R3. A copy check reads the copy fetched from its destination, never the payload that was sent: only the fetched copy
-  shows what the destination changed.
-- R4. Each round keeps, in the project beside the register: the document exports, the fetched copies, the render that
-  was pushed, the report, a copy of the register as it stood, the alias bindings and the engine version. A past round
-  can then be replayed exactly, and real documents can seed the selftest and evals. These files can hold private text
-  and never enter the undrift repository.
 
-## Sources and inputs
+## Part A: the engine
+
+What the code enforces. Each requirement here is code with tests, and grows the engine.
+
+### Inputs
 
 - R5. The engine reads Markdown only. Every source (Google Docs, ClickUp, Notion, Confluence, local files) is exported
-  to Markdown before a check, preferably with the platform's own Markdown export. The skill tells the agent how to
-  export each common source with the tools at hand.
-- R6. undrift may require a few conventions in the documents it checks: ids that never change (new items go at the
-  end, and an answered item stays in place with a marker), and references that name their target. Bootstrap proposes a
-  short convention note for each document, added only on approval.
+  to Markdown before a check, preferably with the platform's own Markdown export. v1 claims only the platforms whose
+  real exports passed the parser gate (R49), starting with those easiest to reach; the rest are listed as untested.
 - R7. Withdrawn: the Google Docs JSON converter is deferred (D3).
-- R8. Documents and copies are named by an alias in the register and located at invocation (for example
-  `--doc plan=plan.md --copy ticket=ticket.md`), so the register holds no paths or URLs that differ between machines.
-  A registered document or copy that is not supplied is a configuration error.
+- R8. Documents and copies are named by an alias in the register, and alias `plan` is read from `plan.md` in the
+  register's folder, or in the folder `--dir` names. A run is `undrift check register.toml`, where `undrift` means the
+  plugin's engine script run through uv (R31). A registered document or copy whose file is missing is a configuration
+  error.
+- R41. The engine's Markdown model is defined and documented: the blocks it reads (headings, paragraphs, ordered and
+  unordered lists, links, and pipe tables parsed as rows of cells, each row one block), list numbering taken from
+  position rather than from the digits an exporter wrote, and paragraphs compared after reflowing line breaks, with link
+  destinations kept. Any other block, such as a code block, is kept as a plain-text block that is still matched and
+  compared. Fixtures cover a reflowed paragraph that keeps its identity, a changed link destination that is still
+  detected, and a drifted value in a table.
 
-## The register
+### The register
 
-- R9. One register covers a set of documents. References between documents are checked like references within one.
-  An item's identity is its document alias, its item list and its local id. Each item list has one home document, and
-  each reference pattern is bound to one item list. A reference that could land on more than one item is an error.
+- R9. One register covers a set of documents. References between documents are checked like references within one. An
+  item's identity is its document alias, its item list and its local id. Each item list has one home document, and each
+  reference pattern is bound to one item list. A reference that could land on more than one item is an error.
 - R10. The register is a TOML file in the user's project folder, with a `schema_version`. It is never stored in the
   undrift repository.
 - R11. Agents write the register's patterns, not people. A pattern is a literal phrase where one is enough, matched on
-  word boundaries, and a regex only where needed.
+  word boundaries, and a regex only where needed. A literal phrase marks the part it captures with `{value}`, `{id}` or
+  `{date}`; a regex uses one capture group.
 - R12. Every pattern carries examples, which the engine tests each time it loads the register; a failing example stops
-  the run with a configuration error. A fact pattern needs positive examples with the value each must capture,
-  including two that capture different values, so a pattern that ignores the value fails. Every pattern needs at least
-  one negative example that must not match. A marker pattern (answered, decided, working, open) needs presence
-  examples only.
-- R13. All language-specific wording lives in the register: reference phrasings, answered markers, decision and
-  working labels, and the phrases that cite an item as still open. Documents in any language work.
-- R14. Bootstrap: the agent reads the documents and proposes register entries, grouped by kind (item lists, facts,
-  decisions, sources, retired wording, copies). The user confirms each group and can remove single entries. The
-  selftest then proves the register fires on the real documents.
+  the run with a configuration error. A fact pattern needs a positive example with the value it must capture. A regex
+  pattern also needs at least one negative example that must not match. A status marker needs presence examples, and one
+  that captures a value (such as a decided date) also needs a positive example with the value it must capture.
+- R13. All language-specific wording lives in the register: reference phrasings and status markers. Documents in any
+  language work.
+- R43. Every section the register names (item lists and copied sections) gets a register id plus its current heading
+  text. Everything else in the register refers to the section by id, so renaming a heading is one register edit and
+  every copy or list bound to it stays bound.
 
-## Checks in v1
+### Checks
 
-- R15. Ids. Numbered or headed items (open questions, numbered findings) keep their identity. Each item has a key phrase
-  that must stay in it. A renumbered or reworded list, a missing item, an unregistered item, or a status in the document
-  that differs from the register (open or answered) is an error. A named section that is missing is one configuration
-  error, not one error per item.
-- R16. References. Every citation of an item, within a document or across documents, lands on an existing item, or it
-  is an error. A citation of an answered item in a sentence that also contains one of the register's open phrases is an
-  error. A reference that does not name its target is a warning.
+- R15. Ids. Numbered, headed or key-phrase-only items (open questions, numbered findings, bullets in an assumptions
+  list) keep their identity. An item's local id is its position in an ordered list, the label the list's id pattern
+  captures for labelled items (such as "F3."), or its register id for key-phrase-only items. Each item has a key phrase
+  that must stay in it; a key phrase that matches two items is a configuration error, and the order of key-phrase-only
+  items is not checked. An item list may register a status marker (such as answered), optionally capturing a value such
+  as a date. A renumbered or reworded list, a missing item, an unregistered item, a marker whose presence differs from
+  the register's status, or a captured value that differs from the register's, is an error. A named section that is
+  missing is one configuration error, not one error per item.
+- R16. References. Every citation of an item, within a document or across documents, lands on an existing item, or it is
+  an error. Citing an answered item as open (D9) and references that don't name their target (D10) are deferred.
 - R17. Withdrawn: suspect references are deferred (D4).
-- R18. Repeated facts. Every match of a fact's registered patterns captures a value equal to the fact's canonical
-  value, compared after normalizing whitespace and digit grouping, or it is an error. Each fact has a minimum number of
-  occurrences per document, counted as distinct matched spans: overlapping matches from different patterns count once,
-  and two statements in one paragraph count twice. Copies never count. Fewer occurrences than the minimum is a warning
-  that the wording slipped past the patterns. (The prototype counted one hit per pattern match, so two patterns
-  matching the same sentence counted it twice and could hide a missing occurrence.)
-- R19. Decisions. Each decision has a status (decided or working) and an owner in the register; a decided one also has
-  a date. A decided-label date that differs from the register is an error. These are warnings: a decided item mentioned
-  in a section the register marks as holding working assumptions without the decided label, a decided item called
-  working, and a working item given the decided label.
-- R20. Sources. The register names each document's sources section; several documents may share one. A cited or linked
-  source that the relevant sources section does not list is a warning. The register can exempt link prefixes, such as
-  links into the documents themselves.
-- R21. Retired wording. A phrase removed in an earlier round must not come back; its return is an error.
+- R18. Repeated facts. Every match of a fact's registered patterns captures a value equal to the fact's canonical value,
+  compared after normalizing whitespace and digit grouping, or it is an error. A fact names the documents it must appear
+  in, each with a minimum number of occurrences; other documents have none. Occurrences are counted as distinct matched
+  spans: overlapping matches from different patterns count once, and two statements in one paragraph count twice. Copies
+  never count. Fewer occurrences than the minimum is a warning that the wording slipped past the patterns. (The
+  prototype counted one hit per pattern match, so two patterns matching the same sentence counted it twice and could
+  hide a missing occurrence.)
+- R19. Decisions are an item list (R15) of key-phrase-only items, whose status marker is decided and captures a date;
+  working means the marker is absent. They add no check of their own. Where a decision's date repeats elsewhere, it is
+  registered as a fact (R18). Checking labels where a decision is mentioned outside its home list is deferred (D15).
+- R20. Withdrawn: sources are deferred (D11).
+- R21. Retired wording. A phrase removed in an earlier round must not come back. It is registered as a fact (R18) with
+  no capture and no occurrences allowed, and its return is an error with its own finding code. Until historical sections
+  exist (D6), a legitimate historical mention is handled by narrowing the pattern, under R40.
 - R22. Withdrawn: historical sections are deferred (D6).
-- R23. Copies. Each copy has its own normalization rules in the register (escaping, autolinks, list markers the
-  destination rewrites), tested by examples as in R12. Three kinds in v1:
-  - whole document: compared line by line with a fresh render of its source, after normalization;
-  - one section: compared line by line with that section of its source, named by its section id (R43);
-  - sent snapshot: withdrawn, deferred (D5);
-  - rewritten summary: not compared line by line. It is registered as an ordinary document whose facts, decisions and
-    references are checked. A summary cites items; it never defines them, so an item it leaves out is not missing.
-  Only whole-document and section copies can be stale.
-- R24. The source wins. A difference makes the copy stale. Lines are compared three ways against the last pushed render
-  kept under R4: a line only in the copy and not in that render is reported as "edited in the copy", so it can be
-  brought back into the source; a line only in the copy that is in that render is reported as "removed from the source
-  since the last push". With no kept render, a line only in the copy is reported as "present only in the copy", with
-  no direction.
+- R23. Copies. Each copy has its own normalization rules in the register, for what the destination rewrites (escaping,
+  autolinks, list markers). A rule is an ordered regex substitution, a pattern and a replacement applied in order to
+  both sides, tested by examples as in R12, and nothing more. `render` prints the source text a copy should hold, the
+  whole document or one section, unnormalized. A check compares that text with the fetched copy block by block (R41),
+  after normalization. Two kinds are compared in v1:
+  - whole document;
+  - one section, named by its section id (R43).
+  Sent snapshots are deferred (D5). A rewritten summary is not a copy: it is registered as an ordinary document whose
+  facts, decisions and references are checked. A summary cites items; it never defines them, so an item it leaves out
+  is not missing.
+- R24. The source wins. A difference makes the copy stale, and each differing block is reported as "only in the copy" or
+  "only in the source", so the agent can judge whether a copy-only block is an edit worth bringing back. Telling an edit
+  in the copy from a removal in the source is deferred (D12).
 
-## The agent's role
+### CLI
 
-- R25. The agent proposes anchored edits in a findings note, in a format the engine defines and `anchors` verifies.
-  Each edit names its document alias, and its anchor must match exactly one paragraph of a fresh export. Edits are
-  applied only on the user's approval, per item. A finding that calls for a register change goes in as a register
-  proposal under R40, not as an edit.
-- R26. No free-reading model pass in v1. When a fact runs below its minimum occurrences, the agent looks for the
-  reworded occurrence and proposes a new pattern with examples for the register; R12 and the selftest then prove it.
-  Anything else the agent notices that a pattern can express also goes in as a proposed register entry, not as a
-  finding.
-- R27. The README states the limit plainly: a paraphrase that triggers no warning goes uncaught.
-
-## CLI
-
-- R28. Commands: `check`, `render` (the payload for a copy), `refs` (every reference and the item it lands on),
-  `anchors` (verify a findings note's anchors), `selftest`, and `guide` (print the skill, or install its stub; R32).
-- R29. Human-readable output by default. `--json` prints versioned JSON on stdout with, for each finding: code,
-  severity, register id and document alias, plus evidence: the paragraph and its line number, or for a finding about
-  something absent, the expected id, the count against the minimum, or the side of the diff. Each match shows its
-  matched text and captured value.
+- R28. Commands: `check`, `render` (the payload for a copy) and `selftest`.
+- R29. Output is human-readable and opens with the engine version. Each finding shows its code, severity, register id
+  and document alias, plus evidence: the paragraph and its line number, or for a finding about something absent, the
+  expected id, the count against the minimum, or the side of the diff. Each match shows its matched text and captured
+  value. Machine-readable output is deferred (D8).
 - R30. Exit codes: 0 when the check completed with no errors, 1 when it found errors, 2 when the register or the inputs
-  are invalid or the run was incomplete.
+  are invalid or the run was incomplete. A configuration error found while loading the register stops the run. One found
+  while checking, such as a missing named section, is reported with the other findings, and the exit code is 2.
 
-## Packaging and distribution
+## Part B: the procedure
 
-- R31. A standalone Python CLI, standard library only, Python 3.11 or later, published on PyPI and run with `uvx`. The
-  skill pins the version it was written for (`uvx undrift@<version>`), so findings don't change between rounds because
-  a new release came out.
-- R32. The round procedure lives once, in the package. `undrift guide` prints it. `undrift guide --install DIR` writes
-  a stub `SKILL.md` in the open Agent Skills format into an agent's skills folder (for example `.claude/skills/undrift/`
-  or `.agents/skills/undrift/`): frontmatter plus the instruction to run `uvx undrift@<version> guide`. The stub holds
-  no procedure, so there is no second copy to drift. An `AGENTS.md` or editor rule holds only a one-line pointer.
-- R33. The register schema reference and the export instructions ship in the package beside the procedure and are
-  printed by `undrift guide <topic>`. A small runnable example with two documents and one copy lives in `examples/`.
+What the skill asks of the agent. Each requirement here is SKILL.md text, proved by the agent-level eval (R38), and
+adds no engine code beyond the commands Part A already names.
+
+- R2. An agent runs undrift once per editing round, in this order: fetch each copy from its destination and check it, so
+  an edit made in a copy is seen before anything overwrites it; check the documents before editing; update the register
+  in the same round as any deliberate change; check after editing; push the copies; fetch each copy back and check it
+  again.
+- R3. A copy check reads the copy fetched from its destination, never the payload that was sent: only the fetched copy
+  shows what the destination changed.
+- R4. The engine's output is the check report. The agent's note to the user, holding findings, proposed edits, register
+  proposals and unproven observations, is the findings note. Each round keeps, in a folder of its own in the project:
+  the document exports, the fetched copies, the check reports, the findings note, and a copy of the register as it
+  stood. The folder then replays as it is (R8), and real documents can seed the selftest and evals. These files can hold
+  private text and never enter the undrift repository.
+- R6. undrift may require a few conventions in the documents it checks: ids that never change (new items go at the end,
+  and an answered item stays in place with a marker), and references that name their target. Bootstrap proposes a short
+  convention note for each document, added only on approval.
+- R14. Bootstrap: the agent reads the documents and proposes register entries, grouped by kind (item lists, facts,
+  decisions, retired wording, copies). The user confirms each group and can remove single entries. The selftest then
+  proves the register fires on the real documents.
+- R25. The agent proposes anchored edits in the findings note, each naming its document alias, quoting the whole
+  paragraph it changes, and naming an anchor: a plain-text substring of that paragraph, without Markdown syntax. Before
+  applying, the agent confirms by plain text search, ignoring case, that the anchor occurs exactly once in a fresh
+  export. After applying, it diffs the new export against the previous one and confirms only the approved paragraphs
+  changed. Edits are applied on the user's approval, per item. A finding that calls for a register change goes in as a
+  register proposal under R40, not as an edit. An engine command that verifies anchors is deferred (D14).
+- R26. The engine runs no model pass. When a fact runs below its minimum occurrences, the agent looks for the reworded
+  occurrence and proposes a new pattern with examples for the register; R12 and the selftest then prove it. Anything
+  else the agent notices that a pattern can express goes in as a proposed register entry, and the rest of its own
+  reading goes in the unproven-observations section (R42).
+- R40. Register entries are the last approved expectations. After bootstrap, adding an entry, or a pattern with its
+  examples, needs no separate approval, but every addition is listed in the findings note. Any other change after
+  bootstrap (a value, status, date, key phrase, minimum, normalization rule, a narrowed or replaced pattern, or a
+  removal) is shown as before and after, with the document text that prompted it and the occurrences that disagree, and
+  applied only on the user's approval. The findings note includes a diff of the register against the previous round's
+  kept copy (R4).
+- R42. Observations the agent cannot express as a pattern go in a separate "unproven observations" section of the
+  findings note. They have no severity, never block a round, and are never mixed with the engine's findings.
+
+## Part C: packaging and distribution
+
+- R31. undrift ships as one plugin: a Claude Code manifest and a Codex manifest over the same skill and the same engine.
+  The engine is one standard-library Python script for Python 3.11 or later, run through uv. The plugin's version pins
+  the engine, so findings don't change between rounds unless the plugin is updated.
+- R32. The round procedure lives once, in the plugin's `SKILL.md`, which Claude Code and Codex install natively. An
+  agent without plugin support reads the same file from a checkout; an `AGENTS.md` or editor rule holds only a one-line
+  pointer to it.
+- R33. The register schema reference and the instructions for exporting common sources to Markdown (R5) sit beside
+  `SKILL.md` as references. A small runnable example with two documents and one copy lives in `examples/`.
 - R34. Licensed under Apache-2.0. Public on GitHub under mtrzes.
-- R35. A company plugin marketplace follows public releases and never gates them: a thin Claude Code plugin carrying
-  the same stub, pinned to a released version. An upgrade is one reviewed change of the pin.
+- R27. The README states the limit plainly: a paraphrase that triggers no warning goes uncaught.
+- R35. Withdrawn.
+
+## Part D: building
+
+- R44. Each commit names the requirement ids it builds. When a requirement is done, its net production and test lines
+  are reported. One requirement taking more than about 100 net production lines is flagged to the owner, with the count
+  and what the lines buy, and the owner decides.
+- R45. The engine, selftest included, has a soft cap of about 700 production lines. It steers agents away from bloat and
+  never blocks what the architecture needs to do its work. Crossing it is a warning: the agent says why the lines are
+  needed or proposes a simpler design, and the owner decides whether to go over.
+- R46. A new function, parameter or constant needs a non-test caller; a parameter only a test passes is refused.
+- R47. Development uses pytest and ruff (check and format) as dev-only tools. The shipped engine stays standard library
+  only (R31). The code is untyped, and there are no pre-commit hooks: the agent runs ruff and pytest before each commit.
+- R48. CI runs on pull requests and pushes to `main`: ruff check, ruff format check, pytest, and `selftest` plus a clean
+  `check` on `examples/` (R33), on Linux with Python 3.11 and the newest Python. The engine touches only files, so no
+  other platform is tested until a user reports a platform-only break.
+- R49. The first build step is the R41 parser, run on real exports from the platforms at hand (kept privately under R4),
+  starting with those easiest to reach. No check is built until the block model holds on them.
 
 ## Proof before the public release
 
-- R36. Mutation selftest: `undrift selftest` plants one drift per register entry (each item, fact, decision, source,
-  retired phrase and copy) into temporary copies of the real exports, and fails unless each plant produces a new
-  finding at the planted spot. Entries where no mutation applies are listed separately.
+- R36. Mutation selftest (engine): `undrift selftest` plants one drift per register entry into temporary copies of the
+  real exports, with one simplest mutation per kind (item, fact, copy), and fails unless each plant produces a new
+  finding naming that entry's register id, over whatever findings already exist. Entries where no mutation applies are
+  listed separately. It proves each entry is live and not swallowed by normalization; it does not prove a pattern is
+  broad enough, which is the limit R27 states.
 - R37. A fixture suite over a small synthetic document set, one test per check, running in CI on the public repository.
-- R38. An agent-level eval on Claude Code and Codex: an agent following the procedure on a seeded document set catches
-  the planted drift and proposes correct anchored edits. Scored pass or fail per plant.
-- R39. Before release, the engine reproduces the prototype's findings on a kept round whose register is known, except
-  for differences recorded with the test (Markdown input instead of the prototype's structured export, and R18's
-  counting).
-
-## Added in review
-
-- R40. Register values, statuses and patterns are the last approved expectations. An agent may propose any register
-  change, but one that makes a finding disappear is applied only on the user's explicit approval, shown as a
-  before and after diff.
-- R41. The engine's Markdown model is defined and documented: the blocks it reads (headings, paragraphs, ordered and
-  unordered lists, links), list numbering taken from position rather than from the digits an exporter wrote, and
-  paragraphs compared after reflowing line breaks, with link destinations kept. Fixtures cover a reflowed paragraph
-  that keeps its identity and a changed link destination that is still detected.
-- R42. Observations the agent cannot express as a pattern go in a separate "unproven observations" section of the
-  findings note. They have no severity, never block a round, and are never mixed with the engine's findings.
-- R43. Every section the register names (item lists, sources, copied sections) gets a register id plus its current
-  heading text. Everything else in the register refers to the section by id, so renaming a heading is one register
-  edit and every copy or list bound to it stays bound.
+- R38. An agent-level eval on a seeded round: Claude Code and Codex each follow the procedure once, and one agent runs
+  the same round once without the engine as a baseline. Each run is scored by hand against a checklist of the planted
+  drift and the edits it should propose, against a pass threshold written down before the runs. An automated harness is
+  deferred (D13).
+- R39. Withdrawn: replay parity with the prototype is dropped. The selftest on real documents (R36) and the fixtures
+  (R37) prove the checks.
 
 ## Deferred
 
 - D1. An MCP server: worth it only when a client without shell access needs undrift.
 - D2. A free-reading paraphrase pass: added when replays of kept rounds show paraphrase drift that slipped past both the
   patterns and the minimum-occurrence warning, at more than about one real case per few rounds, and a trial pass finds
-  mostly true candidates on both agents.
+  mostly true candidates on Claude Code and Codex.
 - D3. A Google Docs JSON converter: added if a kept round shows the platform's own Markdown export getting numbering or
   structure wrong.
 - D4. Suspect references (formerly R17): a stored hash of each item's text flags citations of an item whose text
@@ -203,10 +241,27 @@ editing rounds on one multi-team planning document and its ticket copy.
   ignores the answered marker, and a confirmation flow that is not a rubber stamp.
 - D5. Sent snapshots: a dated copy sent outside and never updated, whose items must keep meaning what was sent. Needs
   keys frozen at send time, so a deliberate rewording does not fail the snapshot for good.
-- D6. Historical sections (formerly R22): sections exempt from facts, decision labels, retired wording and
-  open-citation checks, because they legitimately quote old values. Added when a document with a decision log or round
-  notes raises false errors.
+- D6. Historical sections (formerly R22): sections exempt from facts and retired wording (and from decision labels and
+  open citations, once D15 and D9 exist), because they legitimately quote old values. Added when a document with a
+  decision log or round notes raises false errors.
 - D7. Converters for other platforms.
+- D8. Machine-readable output (formerly part of R29): added when a consumer such as CI or the eval needs more than exit
+  codes and finding codes.
+- D9. Answered items cited as open (formerly part of R16): needs a defined scope for "cited as open" that works across
+  languages. Added when the agent's own reading keeps missing such citations.
+- D10. References that don't name their target (formerly part of R16): needs a pattern kind for bare references.
+- D11. Sources (formerly R20): every cited or linked source appears in a sources section. Comes back for links first,
+  which are exact tokens.
+- D12. Telling an edit in a copy from a removal in its source (formerly part of R24): a three-way comparison against the
+  last pushed render. Added when a copy-only line is misjudged in a real round.
+- D13. An automated eval harness on Claude Code and Codex (formerly part of R38): added when the procedure text
+  regresses in a way a hand-scored run missed.
+- D14. An engine command that verifies a findings note's anchors (formerly in R25): added when an edit lands on the
+  wrong paragraph despite the search before and the diff after.
+- D15. Checking decision labels at mentions outside a decision's home list (formerly part of R19): added when the
+  agent's own search for a decision's key phrase misses a contradicting label in a real round.
+- D16. A PyPI release (formerly R31's distribution): `uvx undrift` for CI, plain use and agents without plugins.
+  Prepared separately; it never blocks a plugin release.
 
 ## Prior art
 
@@ -225,5 +280,6 @@ A survey on 2026-12-08 found no tool doing this whole job. The closest:
 ## Open design questions
 
 - Q1. How Markdown exports differ between platforms (list numbering, nested lists, line breaks in a paragraph), and
-  whether the model in R41 survives all of them. The fixtures decide.
+  whether the model in R41 survives all of them. The parser gate (R49) decides on real exports, and the fixtures keep
+  the answer.
 - Q2. Resolved: a section copy names its section by a register id (R43).
