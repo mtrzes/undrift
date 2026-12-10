@@ -4,7 +4,8 @@ Checks hand-edited Markdown documents against a small register in your project a
 with it or with each other. Your coding agent runs the check once per editing round and proposes the fixes; nothing is
 generated or rewritten.
 
-**Not released yet.** The install commands below work once the first release is tagged.
+**Not released yet.** The install commands below follow this repository's two marketplace files and have not been
+run against it yet.
 
 ## Requirements
 
@@ -33,20 +34,21 @@ Restart the app to load the skill.
 The skill runs the engine as
 
 ```sh
-uv run --no-project --no-config --script <plugin>/scripts/undrift.py check|render|selftest REGISTER [--dir DIR]
+uv run --no-project --no-config --script <plugin>/scripts/undrift.py check REGISTER [--dir DIR]
+uv run --no-project --no-config --script <plugin>/scripts/undrift.py render REGISTER COPY_ID [--dir DIR]
+uv run --no-project --no-config --script <plugin>/scripts/undrift.py selftest REGISTER [--dir DIR]
 ```
 
 - `check` reports every finding in the documents the register names.
 - `render` prints the source text a copy should hold, to push to its destination.
-- `selftest` plants a drift for each register entry and fails if no finding appears.
+- `selftest` plants a drift for each item, fact, reference and copy in the register, and fails when one of them
+  raises no new error.
 
 `--dir` names the folder holding the exports when it is not the register's folder.
 
-| Exit code | `check` | `selftest` | `render` |
-|---|---|---|---|
-| 0 | completed, no errors | no plant was missed | printed |
-| 1 | found errors | a plant was missed | never |
-| 2 | register or inputs invalid, or run incomplete | the same | the same |
+`check` and `selftest` exit 0 when clean and 1 on an error or a missed plant. Every command exits 2 when the register
+or an input is invalid or the run was incomplete. [HOW-IT-WORKS.md](HOW-IT-WORKS.md) has the exit codes in full, the
+report's layout, every finding code and the known limits.
 
 ## What it does not catch
 
@@ -54,6 +56,7 @@ A paraphrase that triggers no warning goes uncaught. The engine matches exact va
 
 ## References
 
+- [SKILL.md](skills/undrift/SKILL.md), the round an agent runs
 - [register-schema.md](skills/undrift/references/register-schema.md)
 - [markdown-model.md](skills/undrift/references/markdown-model.md)
 - [exporting.md](skills/undrift/references/exporting.md), how to export each source to Markdown

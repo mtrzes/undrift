@@ -14,7 +14,7 @@ import checks  # noqa: E402
 import register  # noqa: E402
 import selftest  # noqa: E402
 
-# A register that prepare accepts: the example of ARCHITECTURE section 4, with its omitted section filled in.
+# A register that prepare accepts: the complete register that references/register-schema.md prints.
 REGISTER = r"""
 schema_version = 1
 documents = ["plan", "summary"]

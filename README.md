@@ -9,11 +9,14 @@ The documents stay the source of truth: nothing is generated or rewritten. A sma
 the documents can't say about themselves (which items exist, which facts repeat and their value, which decisions are
 made, which wording is retired, which copies exist elsewhere). A deterministic engine reads Markdown exports and reports
 every place where the documents disagree with the register or with each other. Every check proves itself: the
-selftest plants a drift for each register entry and fails if no finding appears.
+selftest plants a drift for each item, fact, reference and copy the register names, and fails when one of them raises
+no new error.
 
-**Status:** requirements only; nothing is built yet. See [REQUIREMENTS.md](REQUIREMENTS.md).
+**Status:** the engine is built at version 0.1.0 and not released. Still open before the first release: installing
+the plugin in Claude Code and Codex, and the hand-scored agent eval. Only hand-written Markdown is tested so far; no
+platform's export is.
 
-Apache-2.0
+[Apache-2.0](LICENSE) · [Changelog](CHANGELOG.md)
 
 ## How a round works
 
@@ -42,7 +45,26 @@ it in the register. What the agent notices but can't prove goes in a separate li
 undrift checks consistency, not truth. A paraphrase that matches no pattern and triggers no warning goes uncaught; the
 agent's own reading covers the rest.
 
+The engine's own limits, such as what its Markdown parser does not read, are listed under "Known limits" in
+[HOW-IT-WORKS.md](plugins/undrift/HOW-IT-WORKS.md).
+
 ## Install
 
-Not released yet. It will ship as one plugin for Claude Code and Codex, with the engine run through
-[`uv`](https://docs.astral.sh/uv/) on Python 3.11 or later.
+Not released yet. undrift is one plugin for Claude Code and Codex, in [plugins/undrift/](plugins/undrift/README.md);
+its README has the install commands, which have not been run against this repository yet. The engine runs through
+[`uv`](https://docs.astral.sh/uv/) on Python 3.11 or later and has no other dependency.
+
+From a checkout, the engine runs on the example round today:
+
+```sh
+uv run --no-project --no-config --script plugins/undrift/scripts/undrift.py check examples/round/register.toml
+```
+
+## Documentation
+
+- [plugins/undrift/README.md](plugins/undrift/README.md): install and commands.
+- [SKILL.md](plugins/undrift/skills/undrift/SKILL.md): the round an agent runs, step by step.
+- [HOW-IT-WORKS.md](plugins/undrift/HOW-IT-WORKS.md): what the engine does, every finding code and the known limits.
+- [REQUIREMENTS.md](REQUIREMENTS.md): the contract, with what is deferred and why.
+- [docs/adr/](docs/adr/): the design decisions.
+- [examples/round/](examples/round/): two documents, one copy and their register.

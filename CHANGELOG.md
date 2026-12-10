@@ -18,3 +18,5 @@
   `undrift.py render`, which prints the text a copy should hold.
 - Mutation selftest (`selftest.py`, `undrift.py selftest`): drift planted in memory per item, fact pattern, reference
   and fresh copy block, each entry reported `caught`, `missed` or `skipped` with its reason; exit 1 when one is missed.
+- `HOW-IT-WORKS.md` in the plugin: the commands, the report, every finding code, the selftest and the known limits.
+  The design decisions are in `docs/adr/`.
