@@ -106,18 +106,19 @@ list need different ids. A finding names an item `<list id>.<item id>`. `doc`, `
 
 ## Patterns
 
-A label, a marker, a reference, a fact pattern and a copy rule are patterns: each holds a `phrase` or a `regex`, never
-both, and its examples. A `key` is a phrase with no placeholder and no examples. A pattern is matched against one
-block's `plain` text at a time ([markdown-model.md](markdown-model.md)).
+A label, a marker, a reference and a fact pattern are patterns: each holds a `phrase` or a `regex`, never both, and
+its examples. A `key` is a phrase with no placeholder and no examples. Each is matched against one block's `plain`
+text at a time ([markdown-model.md](markdown-model.md)). A copy rule is not a matcher: it is always a `regex` with a
+`replace` (with a `phrase` alone it is refused: `missing regex`), substituted in the `kind: text` line each side is
+compared by, where markup and backslash escapes are kept.
 
 - **`phrase`**: literal text. Case is ignored and any run of whitespace matches any other. It starts and ends on a word
   edge, so `Acme Pay` does not match in `Acme Payments`. It holds at most one placeholder, which is its capture.
 - **`regex`**: Python `re`, matched exactly as written: case counts, and there is no word edge unless you write `\b`
   (`of (\d+)` matches inside `proof 12`). It holds one capture group; write any other group as `(?:...)`. Its capture
-  is compared after removing whitespace and is never read as a date. Use one only where a phrase cannot say it.
-- **`{id}`** matches word characters, dots and hyphens, ending in a word character (`2`, `F3`, `2.1`), compared as
-  written. That is any word: `question {id}` reads "question remains" as a citation of an item `remains` and reports
-  it broken. Where the documents use the word in prose, write a regex with the id's shape: `(?i)\bquestion (\d+)`.
+  is compared after removing whitespace and is never read as a date. In a pattern, use one only where a phrase cannot
+  say it; a copy rule has no other form.
+- **`{id}`** matches a number such as `2`; any other id shape, such as `F3`, needs a regex.
 - **`{value}`** matches one token that holds a word character, and digit triplets after it (`1 000`). Brackets, quotes
   and punctuation are trimmed from the edges of the capture and of the register's `value`; a sign (`%`, `#`, a
   currency) stays. Whitespace is removed, so `1 000` equals `1000`; commas and dots stay, so `1,000` does not.

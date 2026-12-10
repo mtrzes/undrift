@@ -25,16 +25,20 @@ uv run --no-project --no-config --script ../../scripts/undrift.py selftest REGIS
 - `render` prints the text a copy should hold and nothing else: the payload to push.
 - `selftest` plants one drift per register entry, in memory, and reports each entry `caught`, `missed` or `skipped`.
 
-Every document and copy is read from `<alias>.md` in the register's folder, or in DIR. A copy's alias is its id.
+Every document and copy is read from `<alias>.md` in DIR, or beside the register without it; a copy's alias is its id.
+Name `--dir` in every run of a round, so that none reads an older export.
 
 | Exit | `check` | `selftest` | What you do |
 |---|---|---|---|
 | 0 | no errors | every plant caught | Go on. Read each warning. Report each `skipped` entry as unproven. |
 | 1 | errors | a plant missed | Put each error in the findings note. A missed entry cannot report drift: fix it. |
-| 2 | invalid register or input, or a `config` finding | the same | The run proves nothing: fix the cause, rerun. |
+| 2 | one message, nothing checked | the same | The register or an input is invalid: fix it and rerun. |
+| 2 | a report with `config` findings | the same | The other findings still count. See below. |
 
-A `missed` entry is usually a pattern that can match only its registered value, a reference pattern too narrow to
-match another id, or a copy rule that swallows the difference.
+A `config` finding (`section-missing`, `section-ambiguous`, `key-ambiguous`) means a registered heading or key phrase
+could not be placed in the document. Its fix is a document edit or a change of the register's `heading` or `key`, and
+either needs approval. A `missed` entry is usually a pattern that can match only its registered value, a reference
+pattern too narrow to match another id, or a copy rule that swallows the difference.
 
 ## The round
 
@@ -51,63 +55,64 @@ note and, at the close, a copy of the register as `register.toml`, so `check <ro
 2. **Check the documents before editing.** The same report covers them. For each error, decide whether the document
    drifted or the change was deliberate: drift becomes a proposed edit, a deliberate change becomes a register
    proposal. Write the findings note and wait for the user's answer on each item.
-3. **Edit, and update the register in the same round as any deliberate change.** Apply the approved edits with
-   whatever tool reaches the source, then the register additions and the approved register changes. After any register
-   change run `selftest`: the changed entry must be `caught`.
+3. **Edit, and update the register in the same round as any deliberate change.** Before applying an approved edit,
+   export its document again and search the export for the anchor as plain text, ignoring case. It must occur exactly
+   once: with none or several, stop and propose the edit again. Apply the edits with whatever tool reaches the source,
+   then the register additions and the approved register changes.
 4. **Check after editing.** Export every document again into the round folder, copy the fetched copies from `before/`
-   beside them, and run `check REGISTER --dir <round>`. Every error except `copy-stale` is now gone, or listed in the
-   findings note as left open by the user. The `copy-stale` findings name the copies to push.
-5. **Push the copies.** For each stale copy the user wants updated, run `render` and write its output to the
-   destination with whatever tool reaches it.
+   beside them, and run `check REGISTER --dir <round>`. If the register changed, run `selftest REGISTER --dir <round>`:
+   each changed entry must be `caught`. Diff each new export against the previous one and report to the user any
+   paragraph that changed beyond the approved ones. Every error except `copy-stale` is now gone, or listed in the
+   findings note as left open by the user. List the copies still `copy-stale` in the note and ask which to push.
+5. **Push the copies.** For each copy the user said to push, run `render REGISTER COPY_ID --dir <round>` and write its
+   output to the destination with whatever tool reaches it.
 6. **Fetch each copy back and check it again.** Fetch every pushed copy from its destination into the round folder,
-   over the old one, and run `check` again. Check the fetched copy, never the payload you sent: only the fetched copy
-   shows what the destination changed. A `copy-stale` that remains is the destination rewriting text (escaping,
-   autolinks): propose a `[[copy.rule]]` for it as a register change. Then copy the register into the round folder.
+   over the old one, and run `check REGISTER --dir <round>`. Check the fetched copy, never the payload you sent: only
+   the fetched copy shows what the destination changed. A `copy-stale` that remains may be the destination rewriting
+   text: compare the two blocks before proposing a copy rule. Last, copy the register into the round folder.
 
 ## Bootstrap
 
-1. Export the documents, fetch the copies, and read them all.
+1. Make the first round folder, with no `before/`. Export the documents and fetch the copies into it; read them all.
 2. Propose register entries grouped by kind, in this order: item lists (with their sections and reference patterns),
    facts, decisions, retired wording, copies. Show the document text each entry comes from. Where occurrences of a fact
    disagree, show them and ask which value is canonical.
 3. The user confirms each group and can remove single entries. Write only what was confirmed.
-4. Run `check` until the register loads, then `selftest` until every entry is `caught` or its `skipped` reason is one
-   the user accepts. The selftest is the proof that the register fires on the real documents.
+4. Run `check REGISTER --dir <round>` until the register loads, then `selftest REGISTER --dir <round>` until every
+   entry is `caught` or its `skipped` reason is one the user accepts: that proves the register fires on the documents.
 5. Propose a short convention note for each document, added only on approval: ids never change, a new item goes at
    the end, an answered item stays in place with its marker, and a reference names its target.
+6. Copy the confirmed register into the round folder: the next round diffs its register against this copy.
 
 ## The findings note
 
 Your note to the user, kept in the round folder, with these sections in this order. An empty section says "none".
 
-1. **Engine findings.** Every error and warning of the check report, once each, with its code and register entry.
+1. **Engine findings.** Every error, warning and `config` finding of the check report, once each, by code and entry.
 2. **Proposed edits.** Each names its document alias, quotes the whole paragraph it changes, gives the new paragraph,
-   and names an **anchor**: a plain-text substring of that paragraph, without Markdown syntax. Before applying one,
-   search a fresh export for the anchor as plain text, ignoring case: it occurs exactly once. After applying, diff the
-   new export against the previous one: only the approved paragraphs changed.
-3. **Register additions.** Every entry, and every pattern with its examples, added this round. Additions need no
-   separate approval after bootstrap, and every one is listed here.
-4. **Register changes.** Anything else: a value, status, date, key phrase, heading, minimum, normalization rule, a
-   narrowed or replaced pattern, a removal. Show each as before and after, with the document text that prompted it and
-   the occurrences that disagree. End the section with a diff of the register against the previous round's kept copy.
-5. **Unproven observations.** What your own reading noticed and no pattern can express. They carry no severity, never
+   and names an **anchor**: a plain-text substring of that paragraph, without Markdown syntax.
+3. **Register additions.** Every entry added this round, and every label, marker, reference or fact pattern with its
+   examples. After bootstrap these need no separate approval, and every one is listed here.
+4. **Register changes, each applied only on approval.** Anything else: a value, status, date, key phrase, heading,
+   minimum, a copy rule (`[[copy.rule]]`, new or changed), a narrowed or replaced pattern, a removal. Show each as
+   before and after, with the document text that prompted it and the occurrences that disagree. End the section with
+   a diff of the register against the previous round's kept copy.
+5. **Copies to push.** Each copy still `copy-stale` after editing, pushed only on the user's go-ahead.
+6. **Unproven observations.** What your own reading noticed and no pattern can express. They carry no severity, never
    block the round, and stay out of section 1.
 
 ## `fact-thin`
 
 A `fact-thin` warning means a document holds fewer occurrences of a fact than its minimum: the wording slipped past the
-patterns, or the statement is gone. The engine runs no model pass, so the search is yours: find the reworded occurrence
-in that document; the warning lists the lines that did match. When you find it, add a `[[fact.pattern]]` with examples,
-then let `check` and `selftest` prove it. When the statement was removed on purpose, lowering the minimum is a register
-change. The same split holds for anything else you notice: what a pattern can express becomes a proposed register
-entry, and the rest is an unproven observation.
+patterns, or the statement is gone. The engine runs no model pass, so the search is yours: find the reworded
+occurrence; the warning lists the lines that did match. Add a `[[fact.pattern]]` with examples for it, and let `check`
+and `selftest` prove it. A statement removed on purpose calls for a lower minimum, which is a register change. Anything
+else you notice splits the same way: a register entry if a pattern can express it, else an unproven observation.
 
 ## Hard rules
 
 - Write to a document or a copy only after the user approved that item. The engine writes to nothing.
-- A finding that calls for a register change is a register proposal, not a document edit.
-- Never clear a mismatch by changing an approved register value on your own: show the change as a before and after and
-  wait for approval.
+- Never clear a mismatch by changing an approved register value on your own: it is a register change.
 - A clean check proves the registered expectations hold, not that the documents agree: a paraphrase that matches no
   pattern and trips no minimum goes uncaught. Say so when you report a clean round.
 
