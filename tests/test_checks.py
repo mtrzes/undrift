@@ -79,8 +79,8 @@ LIST_DRIFTS = [
         Finding("section-missing", "config", "open-questions", "plan", None, None, 'no heading "Open questions"'),
     ),
     (
-        "section-ambiguous",
-        ("has passed.\n", "has passed.\n\n### Working assumptions\n\nNone here.\n"),
+        "section-ambiguous: its list is skipped, not read in the first hit",
+        ("## Terms", "## Working assumptions\n\nNone yet.\n\n## Terms"),
         Finding(
             "section-ambiguous",
             "config",
@@ -88,7 +88,7 @@ LIST_DRIFTS = [
             "plan",
             None,
             None,
-            '2 headings "Working assumptions" (lines 13, 28)',
+            '2 headings "Working assumptions" (lines 3, 17)',
         ),
     ),
     (
@@ -101,7 +101,7 @@ LIST_DRIFTS = [
             "plan",
             None,
             None,
-            'no item "soft-launch" with key phrase "launch to ten percent"',
+            'no item "soft-launch": key phrase "launch to ten percent" is in no item',
         ),
     ),
     (
@@ -249,10 +249,10 @@ ITEMS = [
     (
         "ordered: top-level numbered items of every list in the section",
         LISTS["questions"],
-        "## Open questions\n\nNot an item.\n\n1. First question?\n   - a nested note\n2. Second question?\n\n"
+        "## Open questions\n\nNot an item.\n\n1. First question?\n   1. A numbered step.\n2. Second question?\n\n"
         "Later:\n\n1. A second list starts again.\n\n- An unordered item.\n",
         [
-            Item(1, 2, "First question?\na nested note"),
+            Item(1, 2, "First question?\nA numbered step."),
             Item(2, 4, "Second question?"),
             Item(1, 6, "A second list starts again."),
         ],
@@ -292,6 +292,64 @@ ITEMS = [
 @pytest.mark.parametrize("lst, text, items", [row[1:] for row in ITEMS], ids=[row[0] for row in ITEMS])
 def test_items_in(lst, text, items):
     assert checks.items_in(lst, blocks.parse(text)) == items
+
+
+BULLETS = "- One payment provider only (decided 2026-12-01).\n- We launch to ten percent of customers first.\n"
+TABLE = (
+    "| Decision | Status |\n|---|---|\n| One payment provider only | (decided 2026-12-01) |\n"
+    "| We launch to ten percent of customers first | working |\n"
+)
+# Each row: data rows added to the assumptions written as a table, and the findings. The header row is never an item.
+KEYED_ROWS = [
+    ("the header row is not an item", "", []),
+    (
+        "a data row with no key phrase",
+        "| Refunds stay manual | working |\n",
+        [
+            Finding(
+                "item-unregistered",
+                "error",
+                "decisions",
+                "plan",
+                19,
+                "Refunds stay manual | working",
+                "holds no registered key phrase",
+            )
+        ],
+    ),
+]
+
+
+@pytest.mark.parametrize("rows, findings", [row[1:] for row in KEYED_ROWS], ids=[row[0] for row in KEYED_ROWS])
+def test_keyed_list_of_table_rows(rows, findings):
+    reg = prepared()
+    reg["list"][2]["shape"] = "row"
+    assert checks.check(reg, docs(plan=(BULLETS, TABLE + rows))) == findings
+
+
+def test_label_group_that_took_no_part_is_an_empty_id():
+    reg = prepared()
+    reg["list"][1]["label"] = patterns({"regex": r"^(?:(F\d+)|Finding)\."})[0]
+    drifted = docs(plan=("has passed.\n", "has passed.\n\n### Finding. No number yet\n"))
+    assert checks.check(reg, drifted) == [
+        Finding(
+            "item-unregistered",
+            "error",
+            "findings.",
+            "plan",
+            28,
+            "Finding. No number yet",
+            'no register entry for item ""',
+        )
+    ]
+
+
+def test_missing_id_names_the_item_that_holds_its_key_phrase():
+    found = checks.check(prepared(), docs(plan=("### F1. Duplicate", "### F9. Duplicate")))
+    assert [(finding.code, finding.entry, finding.line, finding.note) for finding in found] == [
+        ("item-missing", "findings.F1", None, 'no item "F1": key phrase "duplicate webhook" is now in item F9'),
+        ("item-unregistered", "findings.F9", 20, 'no register entry for item "F9"'),
+    ]
 
 
 # References (R16).
@@ -353,6 +411,10 @@ def with_reference(**table):
     return reg
 
 
+def decisions_cited():
+    return with_reference(id="cites-decision", list="decisions", regex=r"decision(?: on ([^.]+))?")
+
+
 def cited(code, text, note):
     return Finding(code, "error", "cites-decision", "summary", 5, SUMMARY_5.format("2") + text, note)
 
@@ -363,6 +425,11 @@ NO_KEY = " See the decision on refunds."
 TWO_KEYS = " See the decision on one payment provider and the launch to ten percent."
 KEYED = [
     ("exactly one key phrase lands", ONE_KEY, []),
+    (
+        "a capture group that took no part is the empty id",
+        " See the decision.",
+        [cited("ref-broken", " See the decision.", 'matched "decision", captured "", lands on no item of "decisions"')],
+    ),
     (
         "no key phrase",
         NO_KEY,
@@ -392,8 +459,7 @@ KEYED = [
 
 @pytest.mark.parametrize("text, findings", [row[1:] for row in KEYED], ids=[row[0] for row in KEYED])
 def test_citation_of_a_keyed_item(text, findings):
-    reg = with_reference(id="cites-decision", list="decisions", regex=r"decision on ([^.]+)")
-    assert checks.check(reg, docs(summary=("its date.", "its date." + text))) == findings
+    assert checks.check(decisions_cited(), docs(summary=("its date.", "its date." + text))) == findings
 
 
 def test_span_matched_by_patterns_bound_to_two_lists_is_ambiguous_for_both():
@@ -423,6 +489,50 @@ def test_span_matched_by_patterns_bound_to_two_lists_is_ambiguous_for_both():
 
 def test_copy_is_never_scanned_for_citations():
     assert checks.check_refs(prepared(), docs(ticket=("the 14th.", "the 14th, see question 9."))) == []
+
+
+QUESTION_2 = "2. When is the cut-over date?\n   Answered 2026-11-03: the weekend of the 14th.\n"
+QUESTION_3 = ("the weekend of the 14th.", "the weekend of the 14th.\n3. Who signs off?")
+# Each row: a register, edits to the clean set, and the findings. A citation lands on an item as found in the document,
+# whatever the register lists. An edit to the open questions goes to the ticket too, so the copy stays current.
+AS_FOUND = [
+    (
+        "a registered item missing from the document is no target",
+        prepared,
+        {"plan": (QUESTION_2, ""), "ticket": (QUESTION_2, "")},
+        [
+            ("item-missing", "questions.2", "plan", None),
+            ("ref-broken", "cites-question", "plan", 5),
+            ("ref-broken", "cites-question", "summary", 5),
+        ],
+    ),
+    (
+        "an unregistered item in the document is a target",
+        prepared,
+        {"plan": QUESTION_3, "ticket": QUESTION_3, "summary": ("question 2, which", "question 3, which")},
+        [("item-unregistered", "questions.3", "plan", 12)],
+    ),
+    (
+        "a registered keyed item missing from the document is no target",
+        decisions_cited,
+        {
+            "plan": ("- We launch to ten percent of customers first.\n", ""),
+            "summary": ("its date.", "its date. See the decision on the launch to ten percent."),
+        },
+        [("item-missing", "decisions.soft-launch", "plan", None), ("ref-broken", "cites-decision", "summary", 5)],
+    ),
+]
+
+
+@pytest.mark.parametrize("reg, edits, findings", [row[1:] for row in AS_FOUND], ids=[row[0] for row in AS_FOUND])
+def test_citation_resolves_against_the_items_found_in_the_document(reg, edits, findings):
+    found = checks.check(reg(), docs(**edits))
+    assert [(finding.code, finding.entry, finding.doc, finding.line) for finding in found] == findings
+
+
+def test_citation_is_compared_as_its_pattern_normalizes_it():
+    reg = with_reference(id="cites-point", list="questions", phrase="point {value}")
+    assert checks.check(reg, docs(summary=("its date.", "its date. See point (2)."))) == []
 
 
 def patterns(*tables):

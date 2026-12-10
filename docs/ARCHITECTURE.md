@@ -189,7 +189,9 @@ How register concepts map onto blocks:
   a heading (`### F3. Title`), an item, a paragraph or a table row (`F3 | ...`); local id is the capture.
 - **Key-phrase item (`kind = "keyed"`).** The blocks of the list's `shape` (`item`, `heading`, `row` or `para`) at the
   shallowest level present in the section; the item is the one whose body holds the key phrase; local id is its
-  register id.
+  register id. The section's own heading is never an item, and neither is a table's first row, its header (a `row`
+  whose preceding block is not a `row`). Every other block of that shape is an item, so the section holds only the
+  list's items in that shape: an intro paragraph in a `para` list is `item-unregistered`.
 - **Status marker.** The list's marker pattern searched in the item's `body`.
 - **Reference.** A match of a reference pattern in the `plain` of any block of any document.
 - **Fact occurrence.** A merged match span in the `plain` of one block of a document (never of a copy).
@@ -217,7 +219,7 @@ months = [                                      # R11: words per month; omit and
 [[section]]                                     # R43: everything else names the section by id
 id = "open-questions"
 doc = "plan"
-heading = "Open questions"
+heading = "Open questions"                      # a string, or `prepare` raises `ConfigError`
 
 [[section]]
 id = "assumptions"
@@ -232,8 +234,8 @@ items = [
   { id = 1, key = "refund window" },
   { id = 2, key = "cut-over date", status = "answered", value = "2026-11-03" },
 ]
-[list.marker]                                   # absent on an item with no status
-status = "answered"
+[list.marker]                                   # absent on an item with no status; a `value` needs both
+status = "answered"                             # a status and a marker that captures, or `prepare` raises
 phrase = "Answered {date}:"
 match = [{ text = "Answered 2026-11-03: the 14th.", captures = "2026-11-03" }]
 
@@ -319,7 +321,8 @@ Pattern semantics, fixed in `compile_pattern` and documented in `register-schema
 ## 5. The checks and the selftest
 
 `check(reg, docs)` concatenates five functions of the same two arguments. None of them reads the others' output.
-Every capture is compared through `register.capture`, and the expected side through the same helper, never raw.
+Every capture is compared through `register.capture`, and the expected side through the same helper, never raw. The
+one exception is a citation of a keyed list: each key phrase is searched in the citation's capture, a containment test.
 `check_ids` and `check_refs` both call `items_in`; documents are small, so nothing is cached. A list or copy whose
 section did not resolve is skipped by the other checks, so a missing section is reported once.
 
@@ -337,8 +340,9 @@ section did not resolve is skipped by the other checks, so a missing section is 
   one per differing block.
 
 - **Ids.** For each registered item: no item with that local id is `item-missing`; an item at that id whose body
-  lacks the key phrase is `item-moved`, with a note saying which item holds the phrase now, or that none does. An
-  item found in the document with no register entry is `item-unregistered`. In an ordered or labelled list, a local
+  lacks the key phrase is `item-moved`; either note says which item holds the phrase now, or that none does. An
+  item found in the document with no register entry is `item-unregistered`. A label or reference group that took no
+  part in its match reads as the empty id, which no register entry holds. In an ordered or labelled list, a local
   id held by two or more blocks is one `item-duplicate` per extra block, and the first block in document order is the
   item the other checks use. A key phrase held by two items is one `key-ambiguous` per extra item, at that item. A
   keyed item is found by its key phrase, so it never moves: it is there, missing, or there twice (`key-ambiguous`),
@@ -469,7 +473,7 @@ A `v*` tag only checks that it names the plugin's version, as in reweigh.
 | Module | Lines | Holds |
 |---|---|---|
 | `blocks.py` | 145 | `parse` and its line classifiers, inline `plain`, `sections`, `extent`, `canon` |
-| `register.py` | 180 | schema and id checks, `compile_pattern`, example runs, `capture`, `norm_value`, `norm_date` |
+| `register.py` | 185 | schema and id checks, `compile_pattern`, example runs, `capture`, `norm_value`, `norm_date` |
 | `checks.py` | 255 | sections 20, ids 95, references 35, facts 50, copies and `render` 55 |
 | `selftest.py` | 80 | four mutators, the value bump, the plant loop |
 | `undrift.py` | 90 | arguments, `load`, `report`, `exit_code`, `main` |
@@ -555,5 +559,6 @@ Settled on 2026-12-10, and reflected in REQUIREMENTS.md where they change it.
     - `{id}` starts on a digit, so `question {id}` cannot read "the question is" as a citation, and a suffixed id
       such as `2.1` or `2a` is captured whole and reported as `ref-broken`, never read as item 2. An id that starts
       otherwise needs a regex (amends decision 5).
+    - register.py's row is 185: `prepare` refuses a non-string heading and an item value no marker can check.
 
     register.py's row was raised after step 2's review fixes.

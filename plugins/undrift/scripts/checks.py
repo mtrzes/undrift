@@ -89,12 +89,12 @@ def check_ids(reg, docs):
             for extra in holders[1:]:
                 note = f"{key} is also in the item at line {doc[holders[0].index].line}"
                 raised.append(("key-ambiguous", entry["id"], extra, note))
+            now = ", ".join(item.id for item in holders)
+            where = f"{key} is now in item {now}" if now else f"{key} is in no item"
             if not own:
-                raised.append(("item-missing", entry["id"], None, f'no item "{entry["id"]}" with {key}'))
+                raised.append(("item-missing", entry["id"], None, f'no item "{entry["id"]}": {where}'))
             elif own[0] not in holders:
-                now = ", ".join(item.id for item in holders)
-                note = f"{key} is now in item {now}" if now else f"{key} is in no item"
-                raised.append(("item-moved", entry["id"], own[0], note))
+                raised.append(("item-moved", entry["id"], own[0], where))
             elif marker:
                 # Read only on an item that holds its key phrase: a moved item's marker belongs to another entry.
                 hit = marker["rx"].search(own[0].body)
@@ -130,12 +130,13 @@ def check_refs(reg, docs):
             home = _items(reg, docs, lst)
             if not home:
                 continue
-            ids = {item.id for item in home[1]}
+            # A group that took no part captures nothing: read as the empty id, which lands on no item.
+            ids, captured = {item.id for item in home[1]}, hit.captured or ""
             if lst["kind"] == "keyed":
-                held = [entry for entry in lst["items"] if entry["rx"].search(hit.captured)]
+                held = [entry for entry in lst["items"] if entry["rx"].search(captured)]
                 targets = [str(entry["id"]) for entry in held if _local(lst, entry["id"], reg) in ids]
             else:
-                cited = register.capture(ref, hit.captured, reg)
+                cited = register.capture(ref, captured, reg)
                 targets = sorted(local for local in ids if register.capture(ref, local, reg) == cited)
             # Overlapping spans are one citation, so patterns bound to two lists cannot both be right about it.
             over = [each for each in hits if each.index == hit.index and each.start < hit.end and hit.start < each.end]
@@ -148,7 +149,7 @@ def check_refs(reg, docs):
                 code, note = "ref-ambiguous", f'lands on {len(targets)} items of "{lst["id"]}": {", ".join(targets)}'
             else:
                 continue
-            found.append(_error(code, ref, alias, docs[alias][hit.index], hit, f', captured "{hit.captured}", {note}'))
+            found.append(_error(code, ref, alias, docs[alias][hit.index], hit, f', captured "{captured}", {note}'))
     return found
 
 
@@ -158,12 +159,13 @@ def items_in(lst, section):
     level = min((block.level for block in section[1:] if block.kind == lst.get("shape")), default=None)
     for index, block in enumerate(section[1:], 1):
         body = "\n".join(each.plain for each in section[index : blocks.extent(section, index)])
+        header = block.kind == "row" and section[index - 1].kind != "row"  # a table's first row, never a keyed item
         if kind == "ordered":
             ids = [block.n] if block.kind == "item" and block.level == 1 and block.n is not None else []
         elif kind == "labelled":
             label = lst["label"]["rx"].search(block.plain)
-            ids = [label[1]] if label else []
-        elif block.kind == lst["shape"] and block.level == level:
+            ids = [label[1] or ""] if label else []  # a group that took no part is the empty id
+        elif block.kind == lst["shape"] and block.level == level and not header:
             # One item per registered key phrase the block holds; a block that holds none has no local id.
             ids = [entry["id"] for entry in lst["items"] if entry["rx"].search(body)] or [None]
         else:
