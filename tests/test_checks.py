@@ -344,6 +344,16 @@ def test_label_group_that_took_no_part_is_an_empty_id():
     ]
 
 
+def test_key_phrase_held_by_an_item_with_the_empty_id_is_not_in_no_item():
+    reg = prepared()
+    reg["list"][1]["label"] = patterns({"regex": r"^(?:(F\d+)|Finding)\."})[0]
+    drifted = docs(plan=("### F1. Duplicate", "### Finding. Duplicate"))
+    assert [(found.code, found.note) for found in checks.check(reg, drifted)] == [
+        ("item-missing", 'no item "F1": key phrase "duplicate webhook" is now in item '),
+        ("item-unregistered", 'no register entry for item ""'),
+    ]
+
+
 def test_missing_id_names_the_item_that_holds_its_key_phrase():
     found = checks.check(prepared(), docs(plan=("### F1. Duplicate", "### F9. Duplicate")))
     assert [(finding.code, finding.entry, finding.line, finding.note) for finding in found] == [
@@ -630,3 +640,159 @@ def test_fact_thin_note(text, note):
     assert fact_findings("30", text, minimum=3) == [
         Finding("fact-thin", "warning", "deadline", "plan", None, None, note)
     ]
+
+
+def stale(note, text, line=None):
+    return Finding("copy-stale", "error", "ticket", "ticket", line, text, note)
+
+
+def test_clean_set_has_no_copy_finding():
+    assert checks.check_copies(prepared(), docs()) == []
+
+
+CUT_OVER = "When is the cut-over date? Answered 2026-11-03: the weekend of the {}."
+# Each row: one edit to the clean set, whose ticket copies the plan's open-questions section, and the findings in the
+# order the alignment gives them: for each differing run the source's blocks, then the copy's.
+STALE = [
+    (
+        "a block edited in the copy is a pair",
+        {"ticket": ("the weekend of the 14th.", "the weekend of the 21st.")},
+        [
+            stale("only in the source (item)", CUT_OVER.format("14th")),
+            stale("only in the copy (item)", CUT_OVER.format("21st"), 4),
+        ],
+    ),
+    (
+        "a block removed from the copy",
+        {"ticket": ("1. What is the refund window for billing\\_v2 customers?\n", "")},
+        [stale("only in the source (item)", "What is the refund window for billing_v2 customers?")],
+    ),
+    (
+        "a block appended to the copy",
+        {"ticket": ("the weekend of the 14th.\n", "the weekend of the 14th.\n3. Is the sandbox account shared?\n")},
+        [stale("only in the copy (item)", "Is the sandbox account shared?", 6)],
+    ),
+    (
+        "an item inserted in the source leaves the items after it equal",
+        {"plan": ("1. What is the refund window", "1. Who owns the rollback plan?\n2. What is the refund window")},
+        [stale("only in the source (item)", "Who owns the rollback plan?")],
+    ),
+    ("an edit outside the copied section", {"plan": ("within 30 days of receipt", "within 14 days of receipt")}, []),
+    ("a copy whose section is missing is skipped", {"plan": ("## Open questions", "## Questions")}, []),
+    ("a copy whose section is ambiguous is skipped", {"plan": ("## Working assumptions", "## Open questions")}, []),
+]
+
+
+@pytest.mark.parametrize("edits, findings", [row[1:] for row in STALE], ids=[row[0] for row in STALE])
+def test_copy_of_a_section(edits, findings):
+    assert checks.check_copies(prepared(), docs(**edits)) == findings
+
+
+def test_without_its_rule_the_escaped_block_differs():
+    reg = prepared()
+    del reg["copy"][0]["rule"]
+    assert checks.check_copies(reg, docs()) == [
+        stale("only in the source (item)", "What is the refund window for billing_v2 customers?"),
+        stale("only in the copy (item)", "What is the refund window for billing\\_v2 customers?", 3),
+    ]
+
+
+def copy_findings(source, copy, *rules):
+    reg = {"documents": ["plan"], "copy": [{"id": "ticket", "of": "plan", "rule": patterns(*rules)}]}
+    return checks.check_copies(reg, {"plan": blocks.parse(source), "ticket": blocks.parse(copy)})
+
+
+# Each row: a whole document, its copy, the copy's rules, and the findings.
+WHOLE = [
+    (
+        "block by block: a reflowed paragraph is equal, a changed table row is a pair",
+        "# Terms\n\nInvoices are paid within 30 days.\n\n| Term | Days |\n|---|---|\n| Net | 30 |\n",
+        "# Terms\n\nInvoices are paid\nwithin 30 days.\n\n| Term | Days |\n|---|---|\n| Net | 14 |\n",
+        [],
+        [stale("only in the source (row)", "Net | 30"), stale("only in the copy (row)", "Net | 14", 8)],
+    ),
+    (
+        "a changed link destination",
+        "See the [runbook](https://a.example/run).\n",
+        "See the [runbook](https://b.example/run).\n",
+        [],
+        [
+            stale("only in the source (para)", "See the [runbook](https://a.example/run)."),
+            stale("only in the copy (para)", "See the [runbook](https://b.example/run).", 1),
+        ],
+    ),
+    (
+        "rules run in order, on both sides",
+        "Refunds are capped at 50 EUR.\n",
+        "Refunds are capped at 50 euros.\n",
+        [{"regex": "EUR", "replace": "€"}, {"regex": "€", "replace": "euros"}],
+        [],
+    ),
+    (
+        "a rule anchored at the start reads the block's text, as its examples did",
+        "#1 priority is refunds.\n",
+        "\\#1 priority is refunds.\n",
+        [{"regex": r"^\\#", "replace": "#"}],
+        [],
+    ),
+    (
+        "a rule cannot reach the kind, so an item never equals a paragraph of the same text",
+        "- Refunds are capped.\n",
+        "Refunds are capped.\n",
+        [{"regex": "^[A-Za-z]+: ", "replace": ""}],
+        [
+            stale("only in the source (item)", "Refunds are capped."),
+            stale("only in the copy (para)", "Refunds are capped.", 1),
+        ],
+    ),
+]
+
+
+@pytest.mark.parametrize("source, copy, rules, findings", [row[1:] for row in WHOLE], ids=[row[0] for row in WHOLE])
+def test_copy_of_a_whole_document(source, copy, rules, findings):
+    assert copy_findings(source, copy, *rules) == findings
+
+
+def test_one_changed_block_among_many_repeated_ones_is_one_pair():
+    # 252 blocks, 250 of them one repeated item: difflib's autojunk would drop that item from the alignment and
+    # report every block after the heading.
+    rest = "\n" + "- TBD\n" * 250
+    assert copy_findings("# Risks\n\nStatus: draft\n" + rest, "# Risks\n\nStatus: final\n" + rest) == [
+        stale("only in the source (para)", "Status: draft"),
+        stale("only in the copy (para)", "Status: final", 3),
+    ]
+
+
+NOTES = "# Notes\n\n## Setup\n\nRun it:\n\n```\nmake\n\n```\n\n\n## Usage\n\nCall it.\n\n\n"
+
+
+def notes_register(**copy):
+    sections = [
+        {"id": "setup", "doc": "notes", "heading": "Setup"},
+        {"id": "usage", "doc": "notes", "heading": "Usage"},
+    ]
+    return {"documents": ["notes"], "section": sections, "copy": [{"id": "mirror", "of": "notes", **copy}]}
+
+
+# Each row: what the copy is of, and the raw lines render returns.
+RENDERS = [
+    (
+        "a section runs from its heading to the line before the next block",
+        {"section": "setup"},
+        "## Setup\n\nRun it:\n\n```\nmake\n\n```\n",
+    ),
+    ("the last section ends in one newline", {"section": "usage"}, "## Usage\n\nCall it.\n"),
+    ("a whole document is its text", {}, NOTES),
+]
+
+
+@pytest.mark.parametrize("copy, payload", [row[1:] for row in RENDERS], ids=[row[0] for row in RENDERS])
+def test_render(copy, payload):
+    assert checks.render(notes_register(**copy), {"notes": NOTES}, "mirror") == payload
+
+
+@pytest.mark.parametrize("old, new", [("Setup", "Install"), ("Usage", "Setup")], ids=["missing", "ambiguous"])
+def test_render_of_a_section_that_is_not_exactly_one_is_refused(old, new):
+    texts = {"notes": NOTES.replace(f"## {old}", f"## {new}")}
+    with pytest.raises(register.ConfigError, match='mirror: "notes" does not hold exactly one section "setup"'):
+        checks.render(notes_register(section="setup"), texts, "mirror")

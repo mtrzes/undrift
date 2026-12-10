@@ -11,3 +11,8 @@
   as one occurrence; `undrift.py check` prints each finding with its match and paragraph, and exits 1 on an error.
 - The round skill (`SKILL.md`), the register schema reference, the example round in `examples/round/` and the
   repository checks (one version, engine imports, links in `SKILL.md`).
+- Section, item id and reference checks: `section-missing`, `section-ambiguous`, `item-missing`, `item-moved`,
+  `item-unregistered`, `item-duplicate`, `item-status`, `item-value`, `key-ambiguous`, `ref-broken`, `ref-ambiguous`.
+  `{id}` starts on a digit, so a suffixed id such as `2.1` is a broken reference, never item 2.
+- Copy checks (`copy-stale`, aligned block by block, ignoring heading level and list depth) and
+  `undrift.py render`, which prints the text a copy should hold.

@@ -109,8 +109,9 @@ list need different ids. A finding names an item `<list id>.<item id>`. `doc`, `
 A label, a marker, a reference and a fact pattern are patterns: each holds a `phrase` or a `regex`, never both, and
 its examples. A `key` is a phrase with no placeholder and no examples. Each is matched against one block's `plain`
 text at a time ([markdown-model.md](markdown-model.md)). A copy rule is not a matcher: it is always a `regex` with a
-`replace` (with a `phrase` alone it is refused: `missing regex`), substituted in the `kind: text` line each side is
-compared by, where markup and backslash escapes are kept.
+`replace` (with a `phrase` alone it is refused: `missing regex`), substituted in each block's `text` on both sides
+before they are compared. That text keeps inline markup and backslash escapes, and holds no heading `#`, list marker
+or outer table pipe, so `^` is the start of the block's own text.
 
 - **`phrase`**: literal text. Case is ignored and any run of whitespace matches any other. It starts and ends on a word
   edge, so `Acme Pay` does not match in `Acme Payments`. It holds at most one placeholder, which is its capture.

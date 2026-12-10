@@ -76,6 +76,7 @@ note and, at the close, a copy of the register as `register.toml`, so `check <ro
 ## Bootstrap
 
 1. Make the first round folder, with no `before/`. Export the documents and fetch the copies into it; read them all.
+   A copy not yet at its destination starts as an empty `<id>.md`, so the engine loads and `render` prints its text.
 2. Propose register entries grouped by kind, in this order: item lists (with their sections and reference patterns),
    facts, decisions, retired wording, copies. Show the document text each entry comes from. Where occurrences of a fact
    disagree, show them and ask which value is canonical.

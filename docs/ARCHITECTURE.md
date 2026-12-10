@@ -361,13 +361,24 @@ section did not resolve is skipped by the other checks, so a missing section is 
   occurrence whose normalized capture differs from the value is `fact-mismatch`. A count below a document's minimum
   is `fact-thin`, and its note lists the lines that did match. A retired fact has no value and a maximum of zero: any
   occurrence is `retired-back`. Copies are not scanned.
-- **Copies.** Source blocks are the whole document or one section, heading included. Both sides become lists of
-  `canon(block)` strings with the copy's rules applied in order, and `difflib.SequenceMatcher(None, source, copy,
-  autojunk=False)` aligns them. `autojunk` stays off because on 200 or more blocks it drops strings that repeat
-  often (empty table rows, "TBD" items) from the alignment and misreports the blocks around them. Every
-  block outside an equal run is one `copy-stale` finding whose note is "only in the copy" or "only in the source".
-  `canon` writes a kind prefix and the `text`, never `n`, so one inserted item does not make the rest differ.
-  `render` cuts the raw lines of the same source range from the text, unnormalized.
+- **Copies.** Source blocks are the whole document or one section, heading included. On both sides the copy's
+  rules are substituted in order in each block's `text`, and only then does `canon(block)` add the kind, so a rule
+  never reaches the kind and `^` is the start of the block's text, as in the rule's examples. The two lists of
+  canon strings are aligned by `difflib.SequenceMatcher(None, source, copy, autojunk=False)`. `autojunk` stays
+  off because on 200 or more blocks it drops strings that repeat often (empty table rows, "TBD" items) from the
+  alignment and misreports the blocks around them. Every block outside an equal run is one `copy-stale` finding
+  whose note is "only in the copy" or "only in the source" and the block's kind in brackets, as in "only in the
+  copy (item)", so a block whose kind alone changed does not print two identical findings.
+  Both name the copy's alias as their document: a copy-side block gives its line and `text`, and a source-side block
+  its `text` and no line, because its line belongs to the source's file. The rules change only what is compared, so
+  the `text` shown is the block as written.
+  `canon` writes a kind prefix and the `text`, never `n`, so one inserted item does not make the rest differ, and
+  never `level`, so a destination that nests the section under its own heading or flattens a list does not make
+  every block stale (owner decision 14).
+  `render` cuts the raw lines of the same source range from the text, unnormalized: a whole document is its text as
+  read, and a section runs from its heading's line to the line before the next block, its closing blank lines
+  replaced by one newline. `render` raises `ConfigError` for an id that is no copy, and for a section that does not
+  resolve to exactly one.
 
 **Selftest (R36)** is `check` run again on mutated inputs. No file is written: the copies are in-memory values.
 
@@ -412,13 +423,13 @@ register.toml: schema 1, 2 documents, 1 copy
 
 error   item-moved      questions.2        plan:18
     key phrase "cut-over date" is now in item 3
-    | 2. Who owns the rollback plan?
+    | Who owns the rollback plan?
 error   fact-mismatch   payment-deadline   plan:42
     matched "within 14 days", captured "14", register value "30"
     | Invoices are paid within 14 days of receipt.
 error   copy-stale      ticket             ticket:9
-    only in the copy
-    | 3. Is the sandbox account shared?
+    only in the copy (item)
+    | Is the sandbox account shared?
 warning fact-thin       payment-deadline   summary
     1 occurrence (line 12), minimum 2
 config  section-missing assumptions        plan
@@ -559,6 +570,7 @@ Settled on 2026-12-10, and reflected in REQUIREMENTS.md where they change it.
     - `{id}` starts on a digit, so `question {id}` cannot read "the question is" as a citation, and a suffixed id
       such as `2.1` or `2a` is captured whole and reported as `ref-broken`, never read as item 2. An id that starts
       otherwise needs a regex (amends decision 5).
+    - Copies ignore heading level and list depth: `canon` holds a block's kind and text only.
     - register.py's row is 185: `prepare` refuses a non-string heading and an item value no marker can check.
 
     register.py's row was raised after step 2's review fixes.

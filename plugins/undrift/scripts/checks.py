@@ -1,5 +1,6 @@
-"""The checks: a prepared register and parsed documents in, findings out (R18, R21). Pure: values in, values out."""
+"""The checks: a prepared register and parsed documents in, findings out (R15 to R24). Pure: values in, values out."""
 
+import difflib
 from collections import namedtuple
 
 import blocks
@@ -18,6 +19,7 @@ def check(reg, docs):
         *check_ids(reg, docs),
         *check_refs(reg, docs),
         *check_facts(reg, docs),
+        *check_copies(reg, docs),
     ]
     return sorted(found, key=lambda finding: (SEVERITIES.index(finding.severity), finding.doc, finding.line or 0))
 
@@ -90,7 +92,7 @@ def check_ids(reg, docs):
                 note = f"{key} is also in the item at line {doc[holders[0].index].line}"
                 raised.append(("key-ambiguous", entry["id"], extra, note))
             now = ", ".join(item.id for item in holders)
-            where = f"{key} is now in item {now}" if now else f"{key} is in no item"
+            where = f"{key} is now in item {now}" if holders else f"{key} is in no item"
             if not own:
                 raised.append(("item-missing", entry["id"], None, f'no item "{entry["id"]}": {where}'))
             elif own[0] not in holders:
@@ -177,16 +179,22 @@ def items_in(lst, section):
 def _items(reg, docs, lst):
     # A list's home document and its items as the checks compare them: index into the document, id through _local.
     # None when the list's section did not resolve, which check_sections reports once.
-    section = next(entry for entry in reg["section"] if entry["id"] == lst["section"])
-    doc = docs[section["doc"]]
-    hits = blocks.sections(doc, section["heading"])
-    if len(hits) != 1:
+    alias = next(entry["doc"] for entry in reg["section"] if entry["id"] == lst["section"])
+    section = _section(reg, lst["section"], docs[alias])
+    if section is None:
         return None
-    start = doc.index(hits[0][0])
-    return section["doc"], [
+    start = docs[alias].index(section[0])
+    return alias, [
         item._replace(id=None if item.id is None else _local(lst, item.id, reg), index=start + item.index)
-        for item in items_in(lst, hits[0])
+        for item in items_in(lst, section)
     ]
+
+
+def _section(reg, section_id, doc):
+    # The one run of blocks a registered section names in a parsed document; None when that is not exactly one.
+    heading = next(section["heading"] for section in reg["section"] if section["id"] == section_id)
+    found = blocks.sections(doc, heading)
+    return found[0] if len(found) == 1 else None
 
 
 def _local(lst, value, reg):
@@ -220,3 +228,48 @@ def _matches(patterns, blocks):
 
 def _error(code, fact, alias, block, match, value):
     return Finding(code, "error", fact["id"], alias, block.line, block.text, f'matched "{match.matched}"{value}')
+
+
+def check_copies(reg, docs):
+    found = []
+    for copy in reg.get("copy", []):
+        source, held = docs[copy["of"]], docs[copy["id"]]
+        if "section" in copy:
+            source = _section(reg, copy["section"], source)
+        if source is None:
+            continue  # check_sections reports a section that is missing or ambiguous
+        canons = [[_canon(copy, block) for block in side] for side in (source, held)]
+        for tag, i, i_end, j, j_end in difflib.SequenceMatcher(None, *canons, autojunk=False).get_opcodes():
+            if tag != "equal":
+                # A source block has no line in the copy's file, so its finding carries the text alone.
+                stale = [(None, block.text, f"only in the source ({block.kind})") for block in source[i:i_end]]
+                stale += [(block.line, block.text, f"only in the copy ({block.kind})") for block in held[j:j_end]]
+                found += [Finding("copy-stale", "error", copy["id"], copy["id"], *each) for each in stale]
+    return found
+
+
+def render(reg, texts, copy_id):
+    copy = next((copy for copy in reg.get("copy", []) if copy["id"] == copy_id), None)
+    if copy is None:
+        raise register.ConfigError(f'"{copy_id}" is not a registered copy')
+    text = texts[copy["of"]]
+    if "section" not in copy:
+        return text
+    parsed = blocks.parse(text)
+    section = _section(reg, copy["section"], parsed)
+    if section is None:
+        raise register.ConfigError(f'{copy_id}: "{copy["of"]}" does not hold exactly one section "{copy["section"]}"')
+    # The section's lines stop before the next block's line; the blank lines that end them give way to one newline.
+    end = next((block.line - 1 for block in parsed if block.line > section[-1].line), None)
+    lines = text.split("\n")[section[0].line - 1 : end]
+    while not lines[-1].strip():
+        lines.pop()
+    return "\n".join(lines) + "\n"
+
+
+def _canon(copy, block):
+    # The rules run on the block's text, as their examples did, and never on the kind that canon adds.
+    text = block.text
+    for rule in copy.get("rule", []):
+        text = rule["rx"].sub(rule["replace"], text)
+    return blocks.canon(block._replace(text=text))

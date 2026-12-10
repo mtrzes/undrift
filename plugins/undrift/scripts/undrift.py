@@ -48,12 +48,19 @@ def main(argv):
     parser = argparse.ArgumentParser(prog="undrift", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     check = commands.add_parser("check", help="check the documents against the register")
-    check.add_argument("register")
-    check.add_argument("--dir", help="the folder holding <alias>.md for every document and copy")
+    render = commands.add_parser("render", help="print the source text a copy should hold")
+    for command in (check, render):
+        command.add_argument("register")
+        command.add_argument("--dir", help="the folder holding <alias>.md for every document and copy")
+    render.add_argument("copy_id")
     args = parser.parse_args(argv)
-    print(f"undrift {VERSION}")
+    if args.command != "render":  # render's stdout is the payload and nothing else
+        print(f"undrift {VERSION}")
     try:
         reg, texts = load(args.register, args.dir)
+        if args.command == "render":
+            sys.stdout.write(checks.render(reg, texts, args.copy_id))
+            return 0
     except register.ConfigError as exc:
         print(f"undrift: {exc}", file=sys.stderr)
         return 2
