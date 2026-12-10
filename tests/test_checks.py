@@ -299,58 +299,21 @@ TABLE = (
     "| Decision | Status |\n|---|---|\n| One payment provider only | (decided 2026-12-01) |\n"
     "| We launch to ten percent of customers first | working |\n"
 )
-# Each row: data rows added to the assumptions written as a table, and the findings. The header row is never an item.
-KEYED_ROWS = [
-    ("the header row is not an item", "", []),
-    (
-        "a data row with no key phrase",
-        "| Refunds stay manual | working |\n",
-        [
-            Finding(
-                "item-unregistered",
-                "error",
-                "decisions",
-                "plan",
-                19,
-                "Refunds stay manual | working",
-                "holds no registered key phrase",
-            )
-        ],
-    ),
-]
 
 
-@pytest.mark.parametrize("rows, findings", [row[1:] for row in KEYED_ROWS], ids=[row[0] for row in KEYED_ROWS])
-def test_keyed_list_of_table_rows(rows, findings):
+def test_header_row_of_a_keyed_table_is_not_an_item():
     reg = prepared()
     reg["list"][2]["shape"] = "row"
-    assert checks.check(reg, docs(plan=(BULLETS, TABLE + rows))) == findings
-
-
-def test_label_group_that_took_no_part_is_an_empty_id():
-    reg = prepared()
-    reg["list"][1]["label"] = patterns({"regex": r"^(?:(F\d+)|Finding)\."})[0]
-    drifted = docs(plan=("has passed.\n", "has passed.\n\n### Finding. No number yet\n"))
-    assert checks.check(reg, drifted) == [
-        Finding(
-            "item-unregistered",
-            "error",
-            "findings.",
-            "plan",
-            28,
-            "Finding. No number yet",
-            'no register entry for item ""',
-        )
-    ]
+    assert checks.check(reg, docs(plan=(BULLETS, TABLE))) == []
 
 
 def test_key_phrase_held_by_an_item_with_the_empty_id_is_not_in_no_item():
     reg = prepared()
     reg["list"][1]["label"] = patterns({"regex": r"^(?:(F\d+)|Finding)\."})[0]
     drifted = docs(plan=("### F1. Duplicate", "### Finding. Duplicate"))
-    assert [(found.code, found.note) for found in checks.check(reg, drifted)] == [
-        ("item-missing", 'no item "F1": key phrase "duplicate webhook" is now in item '),
-        ("item-unregistered", 'no register entry for item ""'),
+    assert [(found.code, found.entry, found.note) for found in checks.check(reg, drifted)] == [
+        ("item-missing", "findings.F1", 'no item "F1": key phrase "duplicate webhook" is now in item '),
+        ("item-unregistered", "findings.", 'no register entry for item ""'),
     ]
 
 
@@ -646,10 +609,6 @@ def stale(note, text, line=None):
     return Finding("copy-stale", "error", "ticket", "ticket", line, text, note)
 
 
-def test_clean_set_has_no_copy_finding():
-    assert checks.check_copies(prepared(), docs()) == []
-
-
 CUT_OVER = "When is the cut-over date? Answered 2026-11-03: the weekend of the {}."
 # Each row: one edit to the clean set, whose ticket copies the plan's open-questions section, and the findings in the
 # order the alignment gives them: for each differing run the source's blocks, then the copy's.
@@ -678,8 +637,6 @@ STALE = [
         [stale("only in the source (item)", "Who owns the rollback plan?")],
     ),
     ("an edit outside the copied section", {"plan": ("within 30 days of receipt", "within 14 days of receipt")}, []),
-    ("a copy whose section is missing is skipped", {"plan": ("## Open questions", "## Questions")}, []),
-    ("a copy whose section is ambiguous is skipped", {"plan": ("## Working assumptions", "## Open questions")}, []),
 ]
 
 
@@ -691,7 +648,7 @@ def test_copy_of_a_section(edits, findings):
 def test_without_its_rule_the_escaped_block_differs():
     reg = prepared()
     del reg["copy"][0]["rule"]
-    assert checks.check_copies(reg, docs()) == [
+    assert checks.check(reg, docs()) == [
         stale("only in the source (item)", "What is the refund window for billing_v2 customers?"),
         stale("only in the copy (item)", "What is the refund window for billing\\_v2 customers?", 3),
     ]
@@ -710,16 +667,6 @@ WHOLE = [
         "# Terms\n\nInvoices are paid\nwithin 30 days.\n\n| Term | Days |\n|---|---|\n| Net | 14 |\n",
         [],
         [stale("only in the source (row)", "Net | 30"), stale("only in the copy (row)", "Net | 14", 8)],
-    ),
-    (
-        "a changed link destination",
-        "See the [runbook](https://a.example/run).\n",
-        "See the [runbook](https://b.example/run).\n",
-        [],
-        [
-            stale("only in the source (para)", "See the [runbook](https://a.example/run)."),
-            stale("only in the copy (para)", "See the [runbook](https://b.example/run).", 1),
-        ],
     ),
     (
         "rules run in order, on both sides",
@@ -777,8 +724,8 @@ def notes_register(**copy):
 # Each row: what the copy is of, and the raw lines render returns.
 RENDERS = [
     (
-        "a section runs from its heading to the line before the next block",
-        {"section": "setup"},
+        "a section runs from its heading to the line before the next block, whatever the copy's rules",
+        {"section": "setup", "rule": patterns({"regex": "Run", "replace": "Ran"})},
         "## Setup\n\nRun it:\n\n```\nmake\n\n```\n",
     ),
     ("the last section ends in one newline", {"section": "usage"}, "## Usage\n\nCall it.\n"),

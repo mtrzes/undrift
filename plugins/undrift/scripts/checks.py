@@ -226,8 +226,8 @@ def _matches(patterns, blocks):
     return sorted(spans, key=lambda span: span[:3])
 
 
-def _error(code, fact, alias, block, match, value):
-    return Finding(code, "error", fact["id"], alias, block.line, block.text, f'matched "{match.matched}"{value}')
+def _error(code, entry, alias, block, match, value):
+    return Finding(code, "error", entry["id"], alias, block.line, block.text, f'matched "{match.matched}"{value}')
 
 
 def check_copies(reg, docs):
