@@ -31,6 +31,11 @@ REFUSALS = [
     ),
     ("section without heading", lambda r: r["section"][0].pop("heading"), "open-questions: missing heading"),
     (
+        "section heading not a string",
+        lambda r: r["section"][0].update(heading=2026),
+        "open-questions: heading must be a string",
+    ),
+    (
         "list in a document",
         lambda r: r["list"][0].update(section="plan"),
         'questions: section "plan" is not a registered section',
@@ -66,6 +71,16 @@ REFUSALS = [
         "status the marker does not mark",
         lambda r: r["list"][0]["items"][1].update(status="closed"),
         'questions.2: status "closed" needs a [list.marker] with that status',
+    ),
+    (
+        "item value without status",
+        lambda r: r["list"][1]["items"][0].update(value="2026-11-03"),
+        'findings.F1: value "2026-11-03" needs a status and a capturing marker',
+    ),
+    (
+        "item value with a marker that captures nothing",
+        lambda r: r["list"][0]["marker"].update(phrase="Answered:", match=[{"text": "Answered: the 14th."}]),
+        'questions.2: value "2026-11-03" needs a status and a capturing marker',
     ),
     (
         "item date not ISO",

@@ -38,7 +38,8 @@ def prepare(reg):
     sections = {entry["id"]: entry for entry in reg.get("section", [])}
     for section in sections.values():
         _resolve(section, "doc", docs, "document")
-        _need(section, "heading", section["id"])
+        if not isinstance(_need(section, "heading", section["id"]), str):
+            raise ConfigError(f"{section['id']}: heading must be a string")
     for lst in reg.get("list", []):
         _check_list(lst, sections, reg)
     for ref in reg.get("reference", []):
@@ -161,6 +162,10 @@ def _check_list(lst, sections, reg):
     for key, role in (("label", "capture"), ("marker", "optional")):
         if key in lst:
             _pattern(lst[key], owner, role, reg)
+    for item in lst["items"]:
+        # A value is checked against the marker's capture, so it needs a status and a marker that captures.
+        if "value" in item and not ("status" in item and marker["rx"].groups):
+            raise ConfigError(f'{owner}.{item["id"]}: value "{item["value"]}" needs a status and a capturing marker')
 
 
 def _pattern(table, owner, role, reg):
