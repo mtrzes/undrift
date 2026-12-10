@@ -42,11 +42,11 @@ uv run --no-project --no-config --script <plugin>/scripts/undrift.py check|rende
 
 `--dir` names the folder holding the exports when it is not the register's folder.
 
-| Exit code | `check` and `render` | `selftest` |
-|---|---|---|
-| 0 | completed, no errors | every plant was caught |
-| 1 | found errors | a plant was missed |
-| 2 | register or inputs invalid, or run incomplete | configuration error |
+| Exit code | `check` | `selftest` | `render` |
+|---|---|---|---|
+| 0 | completed, no errors | every plant was caught | printed |
+| 1 | found errors | a plant was missed | never |
+| 2 | register or inputs invalid, or run incomplete | the same | the same |
 
 ## What it does not catch
 

@@ -6,3 +6,4 @@
 - Markdown block parser (`blocks.py`), the `dev/dump_blocks.py` gate tool and the block-model reference for agents.
 - Register loading (`register.py`): schema, id and cross-reference checks, pattern compilation with example runs,
   `{date}` normalization; `undrift.py check` loads a register and its documents and exits 2 on a configuration error.
+- Plugin manifests for Claude Code and Codex, both marketplaces, the plugin README and the exporting guide.
