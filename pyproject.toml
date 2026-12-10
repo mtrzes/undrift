@@ -1,0 +1,27 @@
+[project]
+name = "undrift-dev"
+version = "0.0.0"
+description = "Development tools for undrift; nothing here ships or installs."
+requires-python = ">=3.11"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "ruff",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+# ruff 0.17 also formats Python code blocks inside Markdown; the docs keep their own layout.
+extend-exclude = ["*.md"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
