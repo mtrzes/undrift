@@ -119,13 +119,16 @@ def check_refs(reg, docs)          # R16
 def check_facts(reg, docs)         # R18, R21
 def check_copies(reg, docs)        # R23, R24
 def items_in(lst, section)         # -> [Item] found below a section's heading, by the list's kind
+def home_items(reg, docs, lst)     # -> (alias, [Item]) in the list's home document; None when its section is unresolved
+def section_of(reg, section_id, doc)   # -> the one run of blocks a registered section names; None when not exactly one
+def local_id(lst, value, reg)      # -> the form local ids are compared in, a label's capture as its pattern gives it
 def occurrences(patterns, blocks)  # -> [Match], overlapping spans merged
 def render(reg, texts, copy_id)    # -> str: the raw source lines a copy should hold
 
 # selftest.py
-Plant = namedtuple("Plant", "entry kind outcome note")
+Plant = namedtuple("Plant", "entry outcome note")
 def selftest(reg, docs)            # -> [Plant]
-def plant_item(reg, docs, lst, item)   # each: -> mutated docs, or None when no mutation applies
+def plant_item(reg, docs, lst, item)   # each: -> [(mutated docs, {line or None: label})], or a string: the skip reason
 def plant_fact(reg, docs, fact)
 def plant_ref(reg, docs, ref)
 def plant_copy(reg, docs, copy)
@@ -385,26 +388,51 @@ section did not resolve is skipped by the other checks, so a missing section is 
 ```python
 def selftest(reg, docs):
     base = set(check(reg, docs))
-    for entry, kind, mutated in plants(reg, docs):            # one per item, fact, reference and copy
-        new = set(check(reg, mutated)) - base if mutated else ()
-        yield Plant(entry, kind, "skipped" if not mutated else "caught" if names(new, entry) else "missed", ...)
+    for entry, runs in plants(reg, docs):                     # one per item, fact, reference and copy
+        if isinstance(runs, str):                             # the reason no mutation applies
+            yield Plant(entry, "skipped", runs)
+            continue
+        lost = [label for mutated, wanted in runs             # a run: mutated docs and the errors it must add
+                for line, label in wanted.items() if not names(set(check(reg, mutated)) - base, entry, line)]
+        yield Plant(entry, "missed" if lost else "caught", ...)
 ```
 
-- **item.** Remove the item's head block from its document. Blocks keep the `n` the parser gave them, so only that
-  entry reports `item-missing`.
-- **fact.** In the first occurrence, change the captured text in `plain`: the last digit goes up by one, or a value
-  with no digit is reversed. A retired fact has no occurrence, so its first `match` example is appended to the first
-  document as a paragraph.
+An entry is planted in one or more runs, each a `check` of its own on documents mutated from the unmutated ones: one
+run per item, per reference and per copy, and one per pattern of a fact. A run names what must come of it: a new
+finding of severity `error` that names the entry, at any line or, for a copy, at the line of each planted block. A
+warning never fails a check, so the `fact-thin` a vanished occurrence raises catches nothing. The entry is `caught`
+only when every run gave all it must, and its note lists the codes. Otherwise it is `missed`, and its note names the
+first thing that gave no new error: this item, this reference, the fact pattern by its `phrase` or `regex` text, or
+the copy's line. A mutator returns new lists, so the caller's documents stay as parsed. The item plant removes blocks
+and the retired plant appends blocks. The other plants rewrite one field, the one their check reads: `plain` for a
+fact or a reference, `text` for a copy.
+
+- **item.** Remove the item from its document: its head block and that block's extent, because a child block left
+  behind would join the item before it. Blocks keep the `n` the parser gave them, so only that entry reports
+  `item-missing`. A `caught` item proves the list reads that item (its presence), not that its marker is live.
+- **fact.** One run per pattern that has an occurrence, so a blind pattern cannot hide behind a live one. In the
+  pattern's own first match that captured a value, in document order, change the captured text in `plain`: the last
+  digit goes up by one, or a value with no digit is reversed. A 9 goes to 0, so the value keeps its length. A pattern
+  with no such match gets no run and does not fail the fact. A retired fact has no occurrence, so each of its patterns
+  gets a run in which that pattern's first `match` example is parsed as a document would be and appended to the first
+  document. Attribution is by the fact's id: a run is also caught when another pattern of the fact reports the plant.
 - **reference.** In the first block where the pattern matches, replace the capture in `plain` with an id no item of
   the bound list holds: for ordered and labelled lists the capture with `0` appended until no local id equals it
-  (`2` becomes `20`), for a keyed list the word `undrift`. The expected finding is `ref-broken`. A pattern too narrow
-  to match the planted id (`question (\d)` against `20`) is `missed`, which shows the pattern cannot report a
-  citation outside its range.
-- **copy.** Append a marker word to the `text` of the copy's first block.
+  (`2` becomes `20`), for a keyed list the word `undrift`. At least one `0` is appended, so a citation that was
+  already broken still gives a new finding. The expected finding is `ref-broken`. A pattern too narrow to match the
+  planted id (`question (\d)` against `20`) is `missed`, which shows the pattern cannot report a citation outside its
+  range.
+- **copy.** In one run, append a marker word, `undrift`, to the `text` of every fresh block of the copy: every block
+  the unmutated check does not already report as `copy-stale` at its line (read from the finding's entry and line). A
+  block already stale proves nothing either way. Each planted block must get a new `copy-stale` at its line, so a rule
+  that swallows the difference in one block only is `missed`, and the note names the first such line.
 
-A fact with no occurrence in any document, a reference pattern with no match in any document, and an item whose
-section did not resolve are `skipped` and listed separately, each with its reason. A fact pattern that can only match
-its canonical value (the value written into the regex) is `missed`, correctly: it could never report a mismatch.
+A fact none of whose patterns has an occurrence, a fact whose captured text has no digit and reads the same reversed,
+a reference pattern with no match in any document, an item the document does not hold, a copy with no fresh block
+(empty, or stale in every block, so it cannot be proved until it is refreshed), and an item, reference or copy whose
+section did not resolve are `skipped`, each with its reason as the plant's note. They are listed with the other
+plants, in register order. A fact pattern that can only match its canonical value (the value written into the regex)
+is `missed`, correctly: it could never report a mismatch.
 
 ## 6. CLI
 
@@ -440,11 +468,23 @@ config  section-missing assumptions        plan
 
 Findings are sorted by severity, then document and line. Documents sort by alias, and a finding with no line comes
 before the lined ones of its document. Selftest prints the version line, then one line per plant (`caught`, `missed`
-or `skipped`, the entry id, and the finding code or the reason), then the three totals.
+or `skipped`, the entry id, and the finding code or the reason), then the three totals:
+
+```
+undrift 0.1.0
+caught  questions.2        item-missing
+missed  payment-deadline   no new error for pattern "deadline of (30) days"
+skipped cites-question     matches no citation in any document
+
+1 caught, 1 missed, 1 skipped
+```
+
+When the check itself has a `config` finding, selftest still prints its plants, then one line on stderr, and exits 2:
+`check` prints what did not resolve.
 
 | Exit | `check` | `selftest` | `render` |
 |---|---|---|---|
-| 0 | no errors (warnings allowed) | every plant caught | printed |
+| 0 | no errors (warnings allowed) | no plant missed (a skipped plant does not fail the run) | printed |
 | 1 | at least one error | at least one plant missed | never |
 | 2 | `ConfigError` while loading (one message, run stops), or any `config` finding | the same | the same |
 
@@ -485,8 +525,8 @@ A `v*` tag only checks that it names the plugin's version, as in reweigh.
 |---|---|---|
 | `blocks.py` | 145 | `parse` and its line classifiers, inline `plain`, `sections`, `extent`, `canon` |
 | `register.py` | 185 | schema and id checks, `compile_pattern`, example runs, `capture`, `norm_value`, `norm_date` |
-| `checks.py` | 255 | sections 20, ids 95, references 35, facts 50, copies and `render` 55 |
-| `selftest.py` | 80 | four mutators, the value bump, the plant loop |
+| `checks.py` | 235 | sections, ids, references, facts, copies and `render`; 224 as built |
+| `selftest.py` | 95 | four mutators, the value bump, the plant loop |
 | `undrift.py` | 90 | arguments, `load`, `report`, `exit_code`, `main` |
 | **Total** | **750** | over the soft cap of about 700 (R45), flagged: see owner decision 14 |
 
@@ -552,10 +592,11 @@ Settled on 2026-12-10, and reflected in REQUIREMENTS.md where they change it.
 6. Phrases and key phrases match regardless of case, with flexible whitespace; regexes match as written (R11).
 7. Value normalization removes whitespace only; commas and dots are left alone (R18). Amended by 14: `{value}` edges.
 8. A citation of a key-phrase-only item lands when the capture contains exactly one item's key phrase (R16).
-9. Reversed by 14: reference patterns get a selftest mutator, and only one that matches no citation is skipped (R36).
+9. Reversed by 14: reference patterns get a selftest mutator, and a reference is skipped only when it matches no
+   citation or its list's section did not resolve (R36).
 10. Matches are printed inside the findings they cause, and a thin-fact warning lists the occurrences found (R29).
 11. A section copy includes its heading line (R23).
-12. `selftest` exits 0 when every plant was caught, 1 when any was missed, 2 on a configuration error (R30).
+12. `selftest` exits 0 when no plant was missed, 1 when any was missed, 2 on a configuration error (R30).
 13. R41 (about 140 lines) and R15 (about 110) are pre-approved over the 100-line flag of R44. Further overruns are
     still flagged.
 14. Review fixes, settled later on 2026-12-10, which take the plan over the R45 soft cap (section 8 holds the
@@ -572,5 +613,7 @@ Settled on 2026-12-10, and reflected in REQUIREMENTS.md where they change it.
       otherwise needs a regex (amends decision 5).
     - Copies ignore heading level and list depth: `canon` holds a block's kind and text only.
     - register.py's row is 185: `prepare` refuses a non-string heading and an item value no marker can check.
+    - The selftest plants once per fact pattern and in every fresh block of a copy, and counts only a new error as
+      caught; selftest.py's row is 95, and checks.py's row is 235 now that it is built, so the rows still sum to 750.
 
     register.py's row was raised after step 2's review fixes.

@@ -71,7 +71,7 @@ def check_sections(reg, docs):
 def check_ids(reg, docs):
     found = []
     for lst in reg.get("list", []):
-        home = _items(reg, docs, lst)
+        home = home_items(reg, docs, lst)
         if not home:
             continue
         alias, items = home
@@ -85,7 +85,7 @@ def check_ids(reg, docs):
                 used.append(item)  # the first block with a local id is the item every other check reads
         for entry in lst["items"]:
             key = f'key phrase "{entry["key"]}"'
-            own = [item for item in used if item.id == _local(lst, entry["id"], reg)]
+            own = [item for item in used if item.id == local_id(lst, entry["id"], reg)]
             # A keyed item is found by its key phrase, so it cannot move: it is there, missing, or there twice.
             holders = own if keyed else [item for item in used if entry["rx"].search(item.body)]
             for extra in holders[1:]:
@@ -109,7 +109,7 @@ def check_ids(reg, docs):
                     if register.capture(marker, value, reg) != register.capture(marker, entry["value"], reg):
                         note = f'matched "{hit[0]}", captured "{value}", register value "{entry["value"]}"'
                         raised.append(("item-value", entry["id"], own[0], note))
-        registered = {_local(lst, entry["id"], reg) for entry in lst["items"]}
+        registered = {local_id(lst, entry["id"], reg) for entry in lst["items"]}
         for item in used:
             if item.id not in registered:
                 note = "holds no registered key phrase" if keyed else f'no register entry for item "{item.id}"'
@@ -129,14 +129,14 @@ def check_refs(reg, docs):
         for hit in hits:
             ref = hit.pattern
             lst = next(lst for lst in reg["list"] if lst["id"] == ref["list"])
-            home = _items(reg, docs, lst)
+            home = home_items(reg, docs, lst)
             if not home:
                 continue
             # A group that took no part captures nothing: read as the empty id, which lands on no item.
             ids, captured = {item.id for item in home[1]}, hit.captured or ""
             if lst["kind"] == "keyed":
                 held = [entry for entry in lst["items"] if entry["rx"].search(captured)]
-                targets = [str(entry["id"]) for entry in held if _local(lst, entry["id"], reg) in ids]
+                targets = [str(entry["id"]) for entry in held if local_id(lst, entry["id"], reg) in ids]
             else:
                 cited = register.capture(ref, captured, reg)
                 targets = sorted(local for local in ids if register.capture(ref, local, reg) == cited)
@@ -176,28 +176,28 @@ def items_in(lst, section):
     return found
 
 
-def _items(reg, docs, lst):
-    # A list's home document and its items as the checks compare them: index into the document, id through _local.
+def home_items(reg, docs, lst):
+    # A list's home document and its items as the checks compare them: index into the document, id through local_id.
     # None when the list's section did not resolve, which check_sections reports once.
     alias = next(entry["doc"] for entry in reg["section"] if entry["id"] == lst["section"])
-    section = _section(reg, lst["section"], docs[alias])
+    section = section_of(reg, lst["section"], docs[alias])
     if section is None:
         return None
     start = docs[alias].index(section[0])
     return alias, [
-        item._replace(id=None if item.id is None else _local(lst, item.id, reg), index=start + item.index)
+        item._replace(id=None if item.id is None else local_id(lst, item.id, reg), index=start + item.index)
         for item in items_in(lst, section)
     ]
 
 
-def _section(reg, section_id, doc):
+def section_of(reg, section_id, doc):
     # The one run of blocks a registered section names in a parsed document; None when that is not exactly one.
     heading = next(section["heading"] for section in reg["section"] if section["id"] == section_id)
     found = blocks.sections(doc, heading)
     return found[0] if len(found) == 1 else None
 
 
-def _local(lst, value, reg):
+def local_id(lst, value, reg):
     # The form local ids are compared in: a label's capture as its pattern normalizes it, any other id as a string.
     return register.capture(lst.get("label", {}), value, reg)
 
@@ -235,7 +235,7 @@ def check_copies(reg, docs):
     for copy in reg.get("copy", []):
         source, held = docs[copy["of"]], docs[copy["id"]]
         if "section" in copy:
-            source = _section(reg, copy["section"], source)
+            source = section_of(reg, copy["section"], source)
         if source is None:
             continue  # check_sections reports a section that is missing or ambiguous
         canons = [[_canon(copy, block) for block in side] for side in (source, held)]
@@ -256,7 +256,7 @@ def render(reg, texts, copy_id):
     if "section" not in copy:
         return text
     parsed = blocks.parse(text)
-    section = _section(reg, copy["section"], parsed)
+    section = section_of(reg, copy["section"], parsed)
     if section is None:
         raise register.ConfigError(f'{copy_id}: "{copy["of"]}" does not hold exactly one section "{copy["section"]}"')
     # The section's lines stop before the next block's line; the blank lines that end them give way to one newline.

@@ -44,7 +44,7 @@ uv run --no-project --no-config --script <plugin>/scripts/undrift.py check|rende
 
 | Exit code | `check` | `selftest` | `render` |
 |---|---|---|---|
-| 0 | completed, no errors | every plant was caught | printed |
+| 0 | completed, no errors | no plant was missed | printed |
 | 1 | found errors | a plant was missed | never |
 | 2 | register or inputs invalid, or run incomplete | the same | the same |
 

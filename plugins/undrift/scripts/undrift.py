@@ -15,9 +15,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import blocks  # noqa: E402
 import checks  # noqa: E402
 import register  # noqa: E402
+import selftest  # noqa: E402
 
 VERSION = "0.1.0"
 TOTALS = {"error": "error", "warning": "warning", "config": "configuration error"}
+OUTCOMES = ("caught", "missed", "skipped")
 
 
 def load(register_path, directory):
@@ -49,7 +51,8 @@ def main(argv):
     commands = parser.add_subparsers(dest="command", required=True)
     check = commands.add_parser("check", help="check the documents against the register")
     render = commands.add_parser("render", help="print the source text a copy should hold")
-    for command in (check, render):
+    planted = commands.add_parser("selftest", help="plant drift for each register entry and say which are caught")
+    for command in (check, render, planted):
         command.add_argument("register")
         command.add_argument("--dir", help="the folder holding <alias>.md for every document and copy")
     render.add_argument("copy_id")
@@ -67,7 +70,17 @@ def main(argv):
     except (TypeError, AttributeError, KeyError) as exc:  # a table where a list belongs, a number for a string
         print(f"undrift: {args.register} has the wrong shape: {type(exc).__name__}: {exc}", file=sys.stderr)
         return 2
-    found = checks.check(reg, {alias: blocks.parse(text) for alias, text in texts.items()})
+    docs = {alias: blocks.parse(text) for alias, text in texts.items()}
+    found = checks.check(reg, docs)
+    if args.command == "selftest":
+        plants = selftest.selftest(reg, docs)
+        lines = [f"{plant.outcome:<7} {plant.entry:<18} {plant.note}" for plant in plants]
+        totals = ", ".join(f"{sum(plant.outcome == outcome for plant in plants)} {outcome}" for outcome in OUTCOMES)
+        print("\n".join([*lines, "", totals] if lines else [totals]))
+        if exit_code(found) == 2:  # the plants above still count, and check prints what did not resolve
+            print("undrift: check reports a configuration error, so the selftest is incomplete", file=sys.stderr)
+            return 2
+        return int(any(plant.outcome == "missed" for plant in plants))
     documents = _count(len(reg.get("documents", [])), "document")
     copies = _count(len(reg.get("copy", [])), "copy", "copies")
     print(f"{Path(args.register).name}: schema {reg['schema_version']}, {documents}, {copies}\n")

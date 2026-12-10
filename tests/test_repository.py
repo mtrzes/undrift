@@ -1,13 +1,16 @@
-"""Checks of the repository's own files. Each reads exact structure (JSON, an ast, a Markdown link), never wording."""
+"""Checks of the repository's own files. Each reads exact structure (JSON, an ast, a link, a word), never wording."""
 
 import ast
 import json
+import subprocess
+import sys
 
 import pytest
-from support import ROOT, SCRIPTS
+from support import ROOT, SCRIPTS, UNDRIFT
 
 PLUGIN = ROOT / "plugins" / "undrift"
 SKILL = PLUGIN / "skills" / "undrift" / "SKILL.md"
+ENGINE = "../../scripts/undrift.py"  # the engine as SKILL.md's command lines name it, relative to the skill's folder
 # ARCHITECTURE section 2: all a pure module may import, besides the other pure modules.
 ALLOWED = {"re", "difflib", "collections", "unicodedata"}
 PURE = sorted(path for path in SCRIPTS.glob("*.py") if path.name != "undrift.py")
@@ -45,3 +48,17 @@ def test_every_reference_the_skill_links_to_exists():
     linked = [target for target in targets if target.startswith("references/")]
     assert linked, "SKILL.md links to no reference, so nothing was checked"
     assert [target for target in linked if not (SKILL.parent / target).is_file()] == []
+
+
+def test_every_command_the_skill_runs_is_one_the_engine_parses():
+    # A command line of the skill holds the engine's path as one whole word, and the command is the word after it.
+    lines = [line.split() for line in SKILL.read_text(encoding="utf-8").splitlines()]
+    commands = sorted({words[words.index(ENGINE) + 1] for words in lines if ENGINE in words[:-1]})
+    assert commands, "SKILL.md runs no engine command, so nothing was checked"
+    # The parser itself answers: argparse exits 0 for the help of a command it has, and 2 for any other word.
+    refused = [
+        command
+        for command in commands
+        if subprocess.run([sys.executable, UNDRIFT, command, "--help"], capture_output=True, check=False).returncode
+    ]
+    assert refused == []

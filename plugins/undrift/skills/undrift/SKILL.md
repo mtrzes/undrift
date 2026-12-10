@@ -23,14 +23,14 @@ uv run --no-project --no-config --script ../../scripts/undrift.py selftest REGIS
 - `check` prints the **check report**: each finding with its code, severity, register entry, document and line, and
   the text that caused it.
 - `render` prints the text a copy should hold and nothing else: the payload to push.
-- `selftest` plants one drift per register entry, in memory, and reports each entry `caught`, `missed` or `skipped`.
+- `selftest` plants drift for each register entry, in memory, and reports each entry `caught`, `missed` or `skipped`.
 
 Every document and copy is read from `<alias>.md` in DIR, or beside the register without it; a copy's alias is its id.
 Name `--dir` in every run of a round, so that none reads an older export.
 
 | Exit | `check` | `selftest` | What you do |
 |---|---|---|---|
-| 0 | no errors | every plant caught | Go on. Read each warning. Report each `skipped` entry as unproven. |
+| 0 | no errors | no plant missed | Go on. Read each warning. Report each `skipped` entry as unproven. |
 | 1 | errors | a plant missed | Put each error in the findings note. A missed entry cannot report drift: fix it. |
 | 2 | one message, nothing checked | the same | The register or an input is invalid: fix it and rerun. |
 | 2 | a report with `config` findings | the same | The other findings still count. See below. |

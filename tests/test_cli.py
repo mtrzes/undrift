@@ -174,3 +174,74 @@ def test_stale_copy_exits_1_and_prints_both_sides(tmp_path):
         "2 errors, 0 warnings, 0 configuration errors\n",
         "",
     )
+
+
+PLANTS = (
+    "undrift 0.1.0\n"
+    "caught  questions.1        item-missing\n"
+    "caught  questions.2        item-missing\n"
+    "caught  findings.F1        item-missing\n"
+    "caught  findings.F2        item-missing\n"
+    "{decisions}"
+    "caught  payment-deadline   fact-mismatch\n"
+    "caught  old-provider-name  retired-back\n"
+    "caught  cites-question     ref-broken\n"
+    "{ticket}"
+    "\n"
+    "{totals}\n"
+)
+DECISIONS = "caught  decisions.single-provider item-missing\ncaught  decisions.soft-launch item-missing\n"
+TICKET = "caught  ticket             copy-stale\n"
+# A copy rule that erases whatever follows the copied section's heading text, the planted word included.
+SWALLOWING = """
+[[copy.rule]]
+regex = '^(Open questions).*'
+replace = '\\1'
+match = [{ text = "Open questions (2)", gives = "Open questions" }]
+"""
+
+
+def test_selftest_prints_each_plant_and_the_totals(tmp_path):
+    write(tmp_path / "docs")
+    write(tmp_path / "kept", aliases=())
+    totals = "10 caught, 0 missed, 0 skipped"
+    assert run("selftest", "kept/register.toml", "--dir", "docs", cwd=tmp_path) == (
+        0,
+        PLANTS.format(decisions=DECISIONS, ticket=TICKET, totals=totals),
+        "",
+    )
+
+
+def test_missed_plant_exits_1(tmp_path):
+    write(tmp_path, REGISTER + SWALLOWING)
+    ticket = "missed  ticket             no new error for line 1\n"
+    assert run("selftest", "register.toml", cwd=tmp_path) == (
+        1,
+        PLANTS.format(decisions=DECISIONS, ticket=ticket, totals="9 caught, 1 missed, 0 skipped"),
+        "",
+    )
+
+
+def test_skipped_plant_alone_exits_0(tmp_path):
+    write(tmp_path)
+    (tmp_path / "ticket.md").write_text("")
+    ticket = "skipped ticket             the copy holds no block that is not already stale\n"
+    assert run("selftest", "register.toml", cwd=tmp_path) == (
+        0,
+        PLANTS.format(decisions=DECISIONS, ticket=ticket, totals="9 caught, 0 missed, 1 skipped"),
+        "",
+    )
+
+
+def test_selftest_with_a_missing_section_exits_2_after_the_plants(tmp_path):
+    write(tmp_path)
+    (tmp_path / "plan.md").write_text(TEXTS["plan"].replace("## Working assumptions", "## Assumed"))
+    decisions = (
+        "skipped decisions.single-provider the section did not resolve\n"
+        "skipped decisions.soft-launch the section did not resolve\n"
+    )
+    assert run("selftest", "register.toml", cwd=tmp_path) == (
+        2,
+        PLANTS.format(decisions=decisions, ticket=TICKET, totals="8 caught, 0 missed, 2 skipped"),
+        "undrift: check reports a configuration error, so the selftest is incomplete\n",
+    )

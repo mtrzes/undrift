@@ -12,6 +12,7 @@ sys.path.insert(0, str(SCRIPTS))
 import blocks  # noqa: E402  (the engine's modules, found through its script directory)
 import checks  # noqa: E402
 import register  # noqa: E402
+import selftest  # noqa: E402
 
 # A register that prepare accepts: the example of ARCHITECTURE section 4, with its omitted section filled in.
 REGISTER = r"""
@@ -171,4 +172,4 @@ def docs(**edits):
     return {alias: blocks.parse(text) for alias, text in texts.items()}
 
 
-__all__ = ["EXPORTS", "REGISTER", "TEXTS", "UNDRIFT", "blocks", "checks", "docs", "prepared", "register"]
+__all__ = ["EXPORTS", "REGISTER", "TEXTS", "UNDRIFT", "blocks", "checks", "docs", "prepared", "register", "selftest"]

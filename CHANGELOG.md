@@ -16,3 +16,5 @@
   `{id}` starts on a digit, so a suffixed id such as `2.1` is a broken reference, never item 2.
 - Copy checks (`copy-stale`, aligned block by block, ignoring heading level and list depth) and
   `undrift.py render`, which prints the text a copy should hold.
+- Mutation selftest (`selftest.py`, `undrift.py selftest`): drift planted in memory per item, fact pattern, reference
+  and fresh copy block, each entry reported `caught`, `missed` or `skipped` with its reason; exit 1 when one is missed.

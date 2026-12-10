@@ -153,7 +153,7 @@ What the code enforces. Each requirement here is code with tests, and grows the 
 - R30. Exit codes: 0 when the check completed with no errors, 1 when it found errors, 2 when the register or the inputs
   are invalid or the run was incomplete. A configuration error found while loading the register stops the run. One found
   while checking, such as a missing named section, is reported with the other findings, and the exit code is 2.
-  `selftest` exits 0 when every plant was caught, 1 when any was missed, and 2 on a configuration error.
+  `selftest` exits 0 when no plant was missed, 1 when any was missed, and 2 on a configuration error.
 
 ## Part B: the procedure
 
@@ -232,13 +232,15 @@ adds no engine code beyond the commands Part A already names.
 
 ## Proof before the public release
 
-- R36. Mutation selftest (engine): `undrift selftest` plants one drift per register entry into an in-memory copy of the
+- R36. Mutation selftest (engine): `undrift selftest` plants drift for each register entry into an in-memory copy of the
   parsed real exports (nothing is written to disk), with one simplest mutation per kind (item, fact, reference, copy),
-  and fails unless each plant produces a new finding naming that entry's register id, over whatever findings already
-  exist. A reference plant makes its first citation point at an item that does not exist. Entries where no mutation
-  applies, such as a reference pattern that matches no citation, are listed as skipped with the reason. It proves each
-  entry is live and not swallowed by normalization; it does not prove a pattern is broad enough, which is the limit R27
-  states.
+  planted once per list item, once per fact pattern that has an occurrence (a retired pattern from its own example),
+  once per reference, and in every block of a copy that is not already stale. It fails unless each plant produces a new
+  error naming that entry's register id, over whatever findings already exist; a fact or copy is caught only when all
+  its plants are. A reference plant makes its first citation point at an item that does not exist. Entries where no
+  mutation applies, such as a reference pattern that matches no citation, are listed as skipped with the reason. It
+  proves each entry is live and not swallowed by normalization; it does not prove a pattern is broad enough, which is
+  the limit R27 states.
 - R37. A fixture suite over a small synthetic document set, one test per check, running in CI on the public repository.
 - R38. An agent-level eval on a seeded round: Claude Code and Codex each follow the procedure once, and one agent runs
   the same round once without the engine as a baseline. Each run is scored by hand against a checklist of the planted
