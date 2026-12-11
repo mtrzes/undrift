@@ -1,10 +1,10 @@
 # undrift: requirements
 
 Status: settled 2026-12-08, revised after two independent reviews, trimmed, split and signed off on 2026-12-10, then
-amended with the architecture decisions in docs/ARCHITECTURE.md and five review fixes (dates, list numbering,
-reference selftest, diff alignment, duplicate ids); nothing built yet. Ids (R, P, N, D, Q) never change, a
-new entry takes the next free number in its series, and a dropped entry stays in place marked "Withdrawn:". Entries are
-grouped by part, so ids are not in order.
+amended with the design decisions now recorded in docs/adr/ and five review fixes (dates, list numbering, reference
+selftest, diff alignment, duplicate ids). The engine is built at version 0.1.0; plugins/undrift/HOW-IT-WORKS.md
+describes what it does. Ids (R, P, N, D, Q) never change, a new entry takes the next free number in its series, and a
+dropped entry stays in place marked "Withdrawn:". Entries are grouped by part, so ids are not in order.
 
 ## Problem
 
@@ -222,9 +222,9 @@ adds no engine code beyond the commands Part A already names.
 - R46. A new function, parameter or constant needs a non-test caller; a parameter only a test passes is refused.
 - R47. Development uses pytest and ruff (check and format) as dev-only tools. The shipped engine stays standard library
   only (R31). The code is untyped, and there are no pre-commit hooks: the agent runs ruff and pytest before each commit.
-- R48. CI runs on pull requests and pushes to `main`: ruff check, ruff format check, pytest, and `selftest` plus a clean
-  `check` on `examples/` (R33), on Linux with Python 3.11 and the newest Python. The engine touches only files, so no
-  other platform is tested until a user reports a platform-only break.
+- R48. CI runs on pull requests and pushes to `main`: ruff check, ruff format check and pytest, which runs `selftest`
+  and a clean `check` on `examples/` (R33), on Linux with Python 3.11 and the newest Python. The engine touches only
+  files, so no other platform is tested until a user reports a platform-only break.
 - R49. The first build step is the R41 parser, run on real exports (kept privately under R4) from Google Docs' Markdown
   export and hand-written Markdown first; other platforms follow as exports become easy to reach. Synthetic documents
   written for the purpose and exported from those platforms are committed as public fixtures. No check is built until
