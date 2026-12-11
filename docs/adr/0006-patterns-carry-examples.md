@@ -28,7 +28,7 @@ pattern language is kept small, and every pattern proves itself on examples from
 - A citation of a keyed item lands when its capture contains exactly one item's key phrase (R16).
 - Every pattern carries `match` examples, a capturing one at least one example with the value it captures, and a
   regex at least one `reject` example. A copy rule's examples say what each text turns into. The examples run on
-  every load, and the first failure stops the run with exit 2 (R12).
+  every load, and the first example that fails stops the run with exit 2 (R12).
 
 The forms are spelled out in
 [register-schema.md](../../plugins/undrift/skills/undrift/references/register-schema.md#patterns), and what that
@@ -40,7 +40,8 @@ then compared as written. The examples are matched as written while documents ar
 pattern that reads Markdown markers passes its examples and is dead. The selftest
 ([ADR 0005](0005-selftest-is-check-on-mutated-blocks.md)) reports such a retired pattern as missed, and a fact whose
 patterns are all such as skipped. A rewording that no pattern matches is not found at all, only counted missing where
-the fact has a minimum (R27).
+the fact has a minimum (R27). Two malformed regexes end in a traceback, not in a message; "Known limits" in
+HOW-IT-WORKS.md names them.
 
 ## Reconsider if
 Kept rounds show agents writing the same regex again and again for a shape a fourth placeholder would cover, or a

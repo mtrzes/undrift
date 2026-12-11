@@ -163,6 +163,11 @@ REFUSALS = [
         'questions: "Answered {date}:" needs a match example',
     ),
     (
+        "pattern with no capture and no examples",
+        lambda r: r["fact"][1]["pattern"][0].pop("match"),
+        'old-provider-name: "Acme Pay" needs a match example',
+    ),
+    (
         "match example that does not match",
         lambda r: r["reference"][0]["match"][0].update(text="see questions 2"),
         'cites-question: "question {id}" does not match "see questions 2"',
@@ -287,6 +292,7 @@ SEMANTICS = [
     ("{date} dotted month word without", {"phrase": "on {date}"}, DOTTED, "on 3 Nov 2026", "2026-11-03"),
     ("regex keeps case", {"regex": r"deadline of (\d+)"}, {}, "Deadline of 3", None),
     ("regex has no implicit word edges", {"regex": r"of (\d+)"}, {}, "proof 12", "12"),
+    ("regex capture keeps its edges", {"regex": r"within (\S+)"}, {}, "paid within (30).", "(30)."),
 ]
 
 

@@ -49,7 +49,7 @@ undrift.py selftest REGISTER [--dir DIR]
   reads every file, so `render` also needs the copy's own file to exist, even empty.
 - **Loading.** The register is validated and every example in it is run [R12]. The first failure prints one line,
   `undrift: <message>`, on stderr and exits 2 with nothing checked. A file that is missing, a register that is not TOML
-  and a table of the wrong shape fail the same way.
+  and a table of the wrong shape fail the same way. Two malformed regexes do not: see "Known limits".
 - **`check`** prints the version line, a summary line, each finding and the totals [R29].
 - **`selftest`** prints the version line, one line per plant and the totals [R36].
 - **`render`** prints the text a copy should hold and nothing else, with no version line [R23].
@@ -103,9 +103,10 @@ config  section-missing decision-log       plan
 ## Blocks, sections and items
 
 A document is a flat list of blocks: `heading`, `para`, `item`, `row` or `text` [R41]. Each block has the `line` it
-starts on, a `text` (markup kept) and a `plain` (markup removed). Every pattern and key phrase is matched in the
-`plain` of one block; copies are compared on `text`. [markdown-model.md](skills/undrift/references/markdown-model.md)
-defines the blocks, list numbering, sections and extent.
+starts on, a `text` (markup kept) and a `plain` (markup removed). A label, a reference and a fact pattern are each
+matched in the `plain` of one block. A key phrase and a marker are matched in an item's body, defined below. Copies
+are compared on `text`. [markdown-model.md](skills/undrift/references/markdown-model.md) defines the blocks, list
+numbering, sections and extent.
 
 A list's items are found below its section's heading, by the list's `kind` [R15]:
 
@@ -117,8 +118,10 @@ A list's items are found below its section's heading, by the list's `kind` [R15]
   own heading is never an item, and neither is a table's first row. The local id is the register id of the entry
   whose key phrase the item holds.
 
-An item is its block plus that block's extent. Key phrases and markers are searched in the `plain` of all of it, so a
-key phrase in a nested bullet belongs to the top-level item above it.
+An item is its block plus that block's extent. Its body is the `plain` of each of those blocks, one block per line.
+So a key phrase in a nested bullet belongs to the top-level item above it. A phrase's whitespace also matches the
+line break between two blocks, so a key phrase or a phrase marker split between the item's block and a child block
+still matches; a regex marker matches the body as written.
 
 ## Patterns and comparison
 
@@ -339,6 +342,12 @@ What a clean selftest does not prove:
   empty file.
 - **Unknown register keys are ignored**, and `id = 1` and `id = "1"` in one list name the same item without a
   refusal. `has the wrong shape` reports any type error met while loading, by the error's class, not by the entry.
+- **Two malformed regexes end in a Python traceback and exit 1**, not in one line and exit 2: a copy rule whose
+  `replace` names a group its regex does not have (`\g<esc>`), and a regex whose repeat count is too large for Python
+  (`\d{99999999999}`).
+- **A byte order mark stays in the text.** A file that starts with a UTF-8 byte order mark keeps it on its first
+  line, so a heading on that line is read as a paragraph. A fetched section copy that starts with one shows a
+  `copy-stale` pair on its heading.
 - **The parser reads a subset of Markdown.** A table row that does not start with `|` is paragraph text. A data row
   of dashes only is dropped as a delimiter row. An asterisk next to a non-space is taken as emphasis, so `2*3` reads
   `23` in `plain`. Backslash-escaped backticks still open a code span. A line's trailing backslash is dropped as a

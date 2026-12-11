@@ -35,8 +35,9 @@ standard library only under a line budget ([ADR 0008](0008-line-budget.md)).
   committed under `tests/fixtures/exports/`, with its expected block list in `test_blocks`.
 
 ## Consequences
-A pattern sees one block at a time, so a statement or a citation split across two blocks is not matched. What the
-parser does not model can hide drift or invent it; the cases known today are under "Known limits" in
+A label, a reference and a fact pattern see one block at a time, so a statement or a citation split across two blocks
+is not matched. A key phrase and a marker see an item's whole body, its block and the blocks that belong to it. What
+the parser does not model can hide drift or invent it; the cases known today are under "Known limits" in
 [HOW-IT-WORKS.md](../../plugins/undrift/HOW-IT-WORKS.md). Today the only fixture is hand-written Markdown, and no
 platform is claimed. A new construct costs one row in `test_blocks`.
 
