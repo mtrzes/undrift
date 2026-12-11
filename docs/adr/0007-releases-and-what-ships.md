@@ -17,8 +17,8 @@ updates the plugin (R31), so a report has to say which engine wrote it. The engi
 - Only `plugins/undrift/` ships: two manifests over one skill and one engine. Both marketplace files,
   `.claude-plugin/marketplace.json` and `.agents/plugins/marketplace.json` at the repository root, name that folder
   as the plugin's source.
-- Tests, `examples/`, `dev/` and `docs/` stay at the repository root, so an install holds the manifests, the skill
-  with its references, the engine, and the plugin's `README.md` and `HOW-IT-WORKS.md`, and nothing else.
+- Tests, `examples/`, `evals/`, `dev/` and `docs/` stay at the repository root, so an install holds the manifests, the
+  skill with its references, the engine, and the plugin's `README.md` and `HOW-IT-WORKS.md`, and nothing else.
 - The plugin has no MCP server (D1) and no lock file: the entry script declares no dependencies.
 - The register and every round folder live in the user's project, never in this repository or in the plugin (R4,
   R10).

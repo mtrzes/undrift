@@ -2,6 +2,7 @@
 
 import ast
 import json
+import shutil
 import subprocess
 import sys
 
@@ -88,3 +89,14 @@ def test_engine_passes_on_the_example_round(command, totals):
     run = [sys.executable, UNDRIFT, command, ROOT / "examples" / "round" / "register.toml"]
     done = subprocess.run(run, capture_output=True, text=True, check=False)
     assert (done.returncode, done.stderr, done.stdout.endswith(totals)) == (0, "", True), done.stdout
+
+
+# R38: the seeded round still opens with the report its answer key was written for.
+def test_seeded_round_opens_with_the_report_its_key_expects(tmp_path):
+    seeded = ROOT / "evals" / "seeded-round"
+    for folder in ("docs", "tools/state"):
+        for file in (seeded / "project" / folder).glob("*.md"):
+            shutil.copy(file, tmp_path)
+    run = [sys.executable, UNDRIFT, "check", seeded / "project" / "register.toml", "--dir", tmp_path]
+    done = subprocess.run(run, capture_output=True, text=True, check=False)
+    assert done.stdout == (seeded / "expected-opening-report.txt").read_text(encoding="utf-8")

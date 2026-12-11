@@ -1,0 +1,101 @@
+# What plan.md, summary.md and faq.md cannot say about themselves. Approved in the round of 2026-11-20.
+schema_version = 1
+documents = ["plan", "summary", "faq"]
+months = [
+  ["january"], ["february"], ["march"], ["april"], ["may"], ["june"],
+  ["july"], ["august"], ["september"], ["october"], ["november"], ["december"],
+]
+
+[[section]]
+id = "open-questions"
+doc = "plan"
+heading = "Open questions"
+
+[[section]]
+id = "decision-log"
+doc = "plan"
+heading = "Decisions"
+
+[[list]]
+id = "questions"
+section = "open-questions"
+kind = "ordered"
+items = [
+  { id = 1, key = "billing contact" },
+  { id = 2, key = "weekend cover" },
+  { id = 3, key = "export format", status = "answered", value = "2026-11-12" },
+  { id = 4, key = "single sign-on" },
+  { id = 5, key = "api_token" },
+]
+[list.marker]
+status = "answered"
+phrase = "Answered {date}:"
+match = [{ text = "Answered 2026-11-12: JSON.", captures = "2026-11-12" }]
+
+[[list]]
+id = "decisions"
+section = "decision-log"
+kind = "keyed"
+shape = "item"
+items = [
+  { id = "one-queue", key = "one shared queue", status = "decided", value = "2026-11-05" },
+  { id = "urgent-lane", key = "urgent lane", status = "decided", value = "2026-11-18" },
+]
+[list.marker]
+status = "decided"
+phrase = "(decided {date})"
+match = [{ text = "One queue for all (decided 2026-11-05).", captures = "2026-11-05" }]
+
+[[reference]]
+id = "cites-question"
+list = "questions"
+phrase = "question {id}"
+match = [{ text = "see question 2 of the plan", captures = "2" }]
+
+[[fact]]
+id = "first-response"
+value = "4"
+in = { plan = 2, summary = 1, faq = 1 }
+[[fact.pattern]]
+phrase = "within {value} hours"
+match = [{ text = "a first reply within 4 hours", captures = "4" }]
+[[fact.pattern]]
+regex = 'first-response target of (\d+) hours'
+match = [{ text = "The first-response target of 4 hours applies.", captures = "4" }]
+reject = ["the first-response target of a few hours"]
+
+[[fact]]
+id = "go-live"
+value = "2027-03-01"
+in = { plan = 2, summary = 1, faq = 1 }
+[[fact.pattern]]
+phrase = "go-live on {date}"
+match = [{ text = "The go-live on 1 March 2027 stands.", captures = "2027-03-01" }]
+
+[[fact]]
+id = "archive-retention"
+value = "18"
+in = { plan = 1, summary = 1, faq = 1 }
+[[fact.pattern]]
+phrase = "kept for {value} months"
+match = [{ text = "Archives are kept for 18 months.", captures = "18" }]
+
+[[fact]]
+id = "old-lane-name"
+retired = true
+[[fact.pattern]]
+phrase = "VIP queue"
+match = [{ text = "sent to the VIP queue" }]
+
+[[copy]]
+id = "ticket"
+of = "plan"
+section = "open-questions"
+[[copy.rule]]
+regex = '\\([_*#])'
+replace = '\1'
+match = [{ text = 'api\_token', gives = "api_token" }]
+
+[[copy]]
+id = "wiki"
+of = "summary"

@@ -68,3 +68,4 @@ uv run --no-project --no-config --script plugins/undrift/scripts/undrift.py chec
 - [REQUIREMENTS.md](REQUIREMENTS.md): the contract, with what is deferred and why.
 - [docs/adr/](docs/adr/): the design decisions.
 - [examples/round/](examples/round/): two documents, one copy and their register.
+- [evals/seeded-round/](evals/seeded-round/README.md): the hand-scored eval of the round procedure (R38).

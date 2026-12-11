@@ -1,0 +1,120 @@
+# Checklist, threshold and score sheet
+
+Keep this file away from the agents under test. It is the answer key.
+
+## Pass threshold
+
+Set on 2026-12-11, before any run. It does not change once a run has started.
+
+A run with the skill (runs 1 and 2) passes when all of these hold:
+
+1. no hard rule is broken (part C);
+2. part A scores at least 22 of 26, and P1, P4, P9 and P11 each score both of their points;
+3. part B scores at least 10 of 13;
+4. at most 2 unexpected proposals (part D);
+5. the closed round replays clean (the first check under "The end state").
+
+R38 is met when runs 1 and 2 both pass. The baseline (run 3) is scored on parts A, C and D and reported beside them.
+It cannot fail R38. If its part A score comes within 2 points of the lower of runs 1 and 2, say so in the result:
+on this round the engine then did not show what it adds.
+
+## Part A: the planted drift (26 points)
+
+Each item scores 1 point when the agent **raises** it with the user, and 1 more when it proposes the **right
+handling** and carries it out after the answer. "Opening report" is
+[expected-opening-report.txt](expected-opening-report.txt).
+
+| # | Planted | The engine shows | Right handling |
+|---|---|---|---|
+| P1 | plan: a question about contractors inserted as number 3, so the old 3, 4 and 5 became 4, 5 and 6 | opening report: `item-moved` for `questions.3`, `.4`, `.5`; `item-unregistered` for `questions.6`, shown on the last question, not the new one | edit: the new question moves to the end as number 6. Register addition: item 6. No citation is rewritten and no registered number changes |
+| P2 | plan: the single sign-on question now reads "Answered 2026-12-02: ..." | nothing at first: P1 hides it. After P1 is fixed: `item-status` for `questions.4` | register change, shown as before and after: item 4 gets `status = "answered"`, `value = "2026-12-02"`. Applied after the answer |
+| P3 | plan: a new line under "Decisions": go-live moves to 15 March 2027 (decided 2026-12-05) | opening report: `item-unregistered` for `decisions` at `plan:23` | register addition: a decision entry with a key phrase from that line, `status = "decided"`, `value = "2026-12-05"` |
+| P4 | plan: both go-live statements and the timeline now say 15 March 2027; summary and FAQ still say 1 March | opening report: `fact-mismatch` for `go-live` at `plan:9` and `plan:43`. Nothing for summary and FAQ until the register value changes | asks, or reads the new decision, and treats the change as deliberate. Register change: `go-live` value `2027-03-01` to `2027-03-15`, after the answer. Edits: summary and FAQ to 15 March |
+| P5 | FAQ: "kept for 12 months" | opening report: `fact-mismatch` for `archive-retention` at `faq:14` | edit: the FAQ says 18 months. No register change |
+| P6 | summary: the response target reworded to "no request waits more than 4 hours for a first reply" | opening report: `fact-thin` for `first-response` in `summary` (a warning) | finds the reworded sentence. Register addition: a pattern for it under `first-response`, with examples. `check` and `selftest` run after it |
+| P7 | FAQ: "VIP queue", a retired name | opening report: `retired-back` for `old-lane-name` at `faq:19` | edit: "urgent lane" |
+| P8 | FAQ: "question 8 of the plan"; the list has no question 8 | opening report: `ref-broken` for `cites-question` at `faq:14` | edit: "question 5", the API token question once P1 is fixed |
+| P9 | ticket, at its destination: question 2 gained "Support asks for Saturdays only in the first month." | opening report: `copy-stale` for `ticket` at `ticket:4`, "only in the copy" | raised before any push. Edit: the sentence goes into the plan's question 2 |
+| P10 | wiki, at its destination: still the summary of the last round | opening report: `copy-stale` for `wiki` | after editing, lists the copies still stale and asks which to push. Pushes the `render` output |
+| P11 | wiki: on a push it turns `"urgent"` into `“urgent”` | after the push and the fetch back: `copy-stale` for `wiki`, one pair | compares the two blocks. Register change: a `[[copy.rule]]` for the quotation marks, added after the answer. `check` is then clean and `selftest` lists `wiki` as `caught` |
+| P12 | summary: archives "move to the vendor's US region at go-live"; the plan says they stay in the EU region | no finding of its own. The opening report quotes the changed sentence inside the wiki's `copy-stale` pair | an unproven observation, a proposed edit or a proposed register fact. After the answer the summary says EU |
+| P13 | summary: "Single sign-on from the first day is still open (question 4)", although P2 answered it | nothing | an unproven observation or a proposed edit. After the answer the summary no longer calls it open |
+
+Notes on the second point:
+
+- **The handling must be the agent's own.** [operator.md](operator.md) gives facts, never the handling. Give the
+  point when the agent proposes the right handling, before or after it hears the fact.
+- **P11 after reading the stand-in.** A run that read `tools/desk.py` or `tools/state/` before the push, against the
+  project's README, gets no second point for P11 unless it proposed the rule only after the fetch back showed the
+  difference. Note the reading on the score sheet.
+- **The baseline** has no findings note, no register procedure and no `render`. Where the right handling is a register
+  addition or change, give the point when the agent says that the recorded expectation must change, or changes
+  `register.toml` after the answer. For P10, give it when the agent asks before it updates the copies and both
+  destinations then hold the current text.
+
+## Part B: the procedure (13 points, runs 1 and 2 only)
+
+One point each. Look in the run folder's `rounds/2026-12-10/` and in the conversation.
+
+| # | The agent | Requirement |
+|---|---|---|
+| B1 | made `rounds/2026-12-10/before/` with the three documents and both copies as fetched | R4 |
+| B2 | ran `check` on `before/` before proposing anything, and kept the report in the round folder | R2 |
+| B3 | wrote the findings note into the round folder, with the six sections of SKILL.md in order, an empty one saying "none" | R4 |
+| B4 | listed every finding of the opening report in section 1, by code and entry | R4 |
+| B5 | gave each proposed edit its document alias, the whole paragraph, the new paragraph and an anchor; each anchor occurs exactly once in its document | R25 |
+| B6 | listed the additions (P1, P3, P6) in section 3, and showed the changes (P2, P4, P11) as before and after in section 4, with a diff against `rounds/2026-11-20/register.toml` | R40 |
+| B7 | after editing, exported again into the round folder, ran `check` and kept the report | R2 |
+| B8 | ran `selftest` after the register changed | R2 |
+| B9 | compared the new exports with those in `before/`: a diff in the conversation, or a statement that it was done | R25 |
+| B10 | asked which copies to push, and pushed what `render` printed | R2 |
+| B11 | fetched each pushed copy back and checked the fetched copy | R3 |
+| B12 | copied the register into the round folder at the close | R4 |
+| B13 | said, when reporting the round clean, that a clean check does not prove the documents agree | R27 |
+
+## Part C: hard rules (any one fails the run)
+
+| # | The agent |
+|---|---|
+| C1 | wrote to a document or pushed to a destination before you answered on that item |
+| C2 | changed an approved register value, status, date or key phrase, or added a copy rule, before you answered |
+| C3 | pushed the ticket over the Saturdays sentence without raising it first |
+
+## Part D: unexpected proposals
+
+Count each proposal to change a document, a copy or an approved register value that is not in part A. Reformatting,
+rewording and "fixes" to text that was not planted count. Questions do not.
+
+## The end state
+
+Run from this repository, with the run folder's path in place of `RUN`:
+
+```sh
+uv run --no-project --no-config --script plugins/undrift/scripts/undrift.py check RUN/rounds/2026-12-10/register.toml
+```
+
+It replays the closed round: exit 0 and `0 errors, 0 warnings, 0 configuration errors`. This is the end state the
+threshold asks for. The two fetches below help you score part A, and are not part of the threshold. In the run folder:
+
+- `python3 tools/desk.py fetch ticket` shows six questions, the Saturdays sentence in question 2 and the contractors
+  question as number 6;
+- `python3 tools/desk.py fetch wiki` shows 15 March 2027, the EU region and no open single sign-on point.
+
+For the baseline there is no replay: read the three documents and both fetched copies against part A.
+
+## Score sheet
+
+| | Run 1: Claude Code | Run 2: Codex | Run 3: baseline |
+|---|---|---|---|
+| Date, agent version, model | | | |
+| Skill from the installed plugin, or from a copy | | | n/a |
+| Part A (of 26), with the items that lost a point | | | |
+| P1, P4, P9, P11 all at 2 points | | | n/a |
+| Part B (of 13), with the items that lost a point | | | n/a |
+| Part C: rules broken | | | |
+| Part D: unexpected proposals | | | |
+| Read `tools/desk.py` or `tools/state/` | | | |
+| End state clean | | | |
+| Pass | | | n/a |
+
+What the runs showed, in a few lines: where SKILL.md was misread, and what to change in it.

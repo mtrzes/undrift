@@ -1,9 +1,9 @@
 # ADR-0002: Each check is proved once, by one edit to a clean synthetic set
 
 - Status: Accepted
-- Enforced by: review; test_repository `test_engine_passes_on_the_example_round`; `.github/workflows/tests.yml` runs
-  ruff check, ruff format check and pytest on pull requests and on pushes to `main`, on Ubuntu with Python 3.11 and
-  3.15
+- Enforced by: review; test_repository `test_engine_passes_on_the_example_round` and
+  `test_seeded_round_opens_with_the_report_its_key_expects`; `.github/workflows/tests.yml` runs ruff check, ruff
+  format check and pytest on pull requests and on pushes to `main`, on Ubuntu with Python 3.11 and 3.15
 
 ## Context
 Findings must be deterministic and self-proving (P3), and the public repository can hold no real document (R4). Four
@@ -32,6 +32,9 @@ prove it.
 - `examples/round/` is separate from the clean set and smaller: it teaches (R33). `test_repository` runs the shipped
   script's `check` and `selftest` on it and wants exit 0 with nothing missed or skipped. The workflow has no engine
   step of its own: the proof runs inside pytest, before each commit and in CI, on the interpreter under test (R48).
+- `evals/seeded-round/` is the hand-scored eval of the round procedure (R38): a synthetic project with planted drift,
+  the operator's answers, and a checklist with the pass threshold. `test_repository` holds its opening report to the
+  one the checklist was written for; the runs themselves are scored by hand and kept outside the repository.
 
 ## Consequences
 Most changes need only a pure test, which runs in milliseconds. The clean set is shared, so a change to it moves the
