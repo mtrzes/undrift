@@ -12,9 +12,9 @@ every place where the documents disagree with the register or with each other. E
 selftest plants a drift for each item, fact, reference and copy the register names, and fails when one of them raises
 no new error.
 
-**Status:** the engine is built at version 0.1.0 and not released. Still open before the first release: installing
-the plugin in Claude Code and Codex, and the hand-scored agent eval. Only hand-written Markdown is tested so far; no
-platform's export is.
+**Status:** the engine is built at version 0.1.0 and not released. Still open before the first release: the
+hand-scored eval runs ([evals/seeded-round/](evals/seeded-round/README.md)). Hand-written Markdown is tested, and one
+real Google Docs export passed the parser gate on 2026-12-11; no other platform's export is tested.
 
 [Apache-2.0](LICENSE) · [Changelog](CHANGELOG.md)
 
@@ -51,7 +51,7 @@ The engine's own limits, such as what its Markdown parser does not read, are lis
 ## Install
 
 Not released yet. undrift is one plugin for Claude Code and Codex, in [plugins/undrift/](plugins/undrift/README.md);
-its README has the install commands, which have not been run against this repository yet. The engine runs through
+its README has the install commands and how they were tried on 2026-12-11. The engine runs through
 [`uv`](https://docs.astral.sh/uv/) on Python 3.11 or later and has no other dependency.
 
 From a checkout, the engine runs on the example round today:
