@@ -24,6 +24,9 @@ standard library only under a line budget ([ADR 0008](0008-line-budget.md)).
   `plain`, so emphasis cannot hide a value. Copies compare `text`, so a changed link destination is a difference.
 - An ordered item's number is counted as CommonMark counts it: the list's first number, then position, whatever
   digits later items carry.
+- A line's leading quote markers are dropped before the line is read. A quoted block is the same block as the
+  unquoted one, so a list that an export wraps in a quote is still a list of items. There is no quote kind and no
+  quote flag: like a heading's level and a list's depth, a quote is not part of what a block is.
 - Two notions are derived from the list and no others: a section and an extent.
 - Two blocks are equal copies when their kind and `text` are equal. `canon` leaves out the list number and the level,
   so one inserted item, or a destination that nests a section deeper, does not make every later block differ.

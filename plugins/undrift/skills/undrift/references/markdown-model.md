@@ -8,10 +8,15 @@ patterns against this model, not against how the document looks when rendered.
 | Kind | What it is |
 |---|---|
 | `heading` | an ATX heading, `#` to `######`; closing `#`s dropped. Setext underlines are not headings. |
-| `para` | consecutive non-blank lines, joined with one space; anything the parser does not know (quote, a rule such as `---`, HTML) |
+| `para` | consecutive non-blank lines, joined with one space; anything the parser does not know (a rule such as `---`, HTML) |
 | `item` | a line starting with `-`, `*`, `+`, `1.` or `1)`, plus the lines that continue it; a spaced rule (`* * *`, `- - -`) parses as an unordered item. Inside an open paragraph only a bullet or `1.` starts a list, so a wrapped line starting `2024. ` continues it |
 | `row` | one table row (a line starting with `\|`); cells trimmed and joined with ` \| `, delimiter row dropped |
 | `text` | a fenced code block (backticks or tildes), kept verbatim, line breaks included, fences dropped |
+
+A line's leading quote markers are dropped before the line is read: `>` and the space after it, if any, at up to
+three spaces of indent, repeated where quotes nest. So `> 1. text` is an ordered item with number 1, a line that holds
+only `>` is a blank line, and a quoted block equals the same block unquoted. A `\>` is not a marker, and neither is a
+`>` inside a code block that an unquoted fence opened.
 
 Each block has a `line` (where it starts, as findings cite it), a `level` and two strings:
 

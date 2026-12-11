@@ -8,6 +8,7 @@ Block = namedtuple("Block", "kind line level n text plain")
 HEADING = re.compile(r" {0,3}(#{1,6})(?:[ \t]+|$)(.*)")
 CLOSING_HASHES = re.compile(r"(?:^|[ \t]+)#+[ \t]*$")
 ITEM = re.compile(r"( *)([-*+]|(\d{1,9})[.)])(?:[ \t]+(.*)|$)")
+QUOTE = re.compile(r"^( {0,3})(?:> {0,3})*> ?")  # the indent stays, so a quote inside an item still belongs to it
 FENCE = re.compile(r" *(`{3,}(?!.*`)|~{3,})")  # a backtick fence's info string holds no backtick
 DELIMITER_ROW = re.compile(r"\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?")
 CELL_EDGE = re.compile(r"(?<!\\)\|")
@@ -43,10 +44,12 @@ def parse(text):
 
     for number, raw in enumerate(text.split("\n"), 1):
         line = raw.removesuffix("\r").expandtabs(4)
+        # Quote markers go before the line is read, except in a fence an unquoted line opened: there they are code.
+        line, quoted = QUOTE.subn(r"\1", line) if not fence or fence[5] else (line, 0)
         stripped = line.strip()
         indent = len(line) - len(line.lstrip())
         if fence:
-            mark, start, level, fence_indent, body = fence
+            mark, start, level, fence_indent, body = fence[:5]
             if stripped.startswith(mark) and not stripped.strip(mark[0]):
                 blocks.append(_code(start, level, body))
                 fence = None
@@ -71,7 +74,7 @@ def parse(text):
             blocks.append(_block("heading", number, len(heading[1]), None, CLOSING_HASHES.sub("", heading[2])))
         elif opener:
             close()
-            fence = [opener[1], number, depth(indent), indent, []]
+            fence = [opener[1], number, depth(indent), indent, [], quoted]
         elif item:
             close()
             del lists[outer:]

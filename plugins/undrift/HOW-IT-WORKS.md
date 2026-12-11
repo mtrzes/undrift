@@ -348,7 +348,11 @@ What a clean selftest does not prove:
 - **The parser reads a subset of Markdown.** A table row that does not start with `|` is paragraph text. A data row
   of dashes only is dropped as a delimiter row. An asterisk next to a non-space is taken as emphasis, so `2*3` reads
   `23` in `plain`. Backslash-escaped backticks still open a code span. A line's trailing backslash is dropped as a
-  hard break. [markdown-model.md](skills/undrift/references/markdown-model.md) lists what falls through as a
-  paragraph.
-- **No platform's export is tested yet.** Only hand-written Markdown is;
-  [exporting.md](skills/undrift/references/exporting.md) says what to check after an export.
+  hard break. Where a quote starts or ends is not read: a quoted line straight after a paragraph joins it, two quoted
+  lists with only a blank line between them count on as one, and a fence opened inside a quote runs to a closing
+  fence, its code lines losing a leading `>` of their own.
+  [markdown-model.md](skills/undrift/references/markdown-model.md) lists what falls through as a paragraph.
+- **One real export is tested.** A Google Docs Markdown export passed the parser gate on 2026-12-11 for headings,
+  tables, paragraphs, escapes and quoted lists. No real export with a plain top-level list or a nested list has been
+  seen yet, and no other platform is tested. [exporting.md](skills/undrift/references/exporting.md) says what to
+  check after an export.

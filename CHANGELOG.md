@@ -21,3 +21,5 @@
 - The engine's `check` and `selftest` run on the example round in the test suite, so CI proves the shipped example.
 - `HOW-IT-WORKS.md` in the plugin: the commands, the report, every finding code, the selftest and the known limits.
   The design decisions are in `docs/adr/`.
+- The parser reads through quote markers, so `> 1. text` is an ordered item: one real Google Docs export passed the
+  parser gate (R49) with every list inside a quoted run.

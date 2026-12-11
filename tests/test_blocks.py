@@ -64,8 +64,54 @@ CONSTRUCTS = [
     ),
     (
         "unknown blocks fall through as paragraphs",
-        "> quote\n\n---",
-        [B("para", 1, 0, None, "> quote", "> quote"), B("para", 3, 0, None, "---", "---")],
+        "<br>\n\n---",
+        [B("para", 1, 0, None, "<br>", "<br>"), B("para", 3, 0, None, "---", "---")],
+    ),
+    (
+        "a quoted list is read through its markers and counts on",
+        "> 3. **a**  \n> 7. b  \n> 1. c",
+        [B("item", 1, 1, 3, "**a**", "a"), B("item", 2, 1, 4, "b", "b"), B("item", 3, 1, 5, "c", "c")],
+    ),
+    (
+        "a quoted nested list keeps its depth",
+        "> * a\n>   * b\n> * c",
+        [B("item", 1, 1, None, "a", "a"), B("item", 2, 2, None, "b", "b"), B("item", 3, 1, None, "c", "c")],
+    ),
+    (
+        "quoted heading and table row",
+        "> # H\n> | a | b |",
+        [B("heading", 1, 1, None, "H", "H"), B("row", 2, 0, None, "a | b", "a | b")],
+    ),
+    (
+        "a bare quote marker is a blank line",
+        "> a\n>\n> b",
+        [B("para", 1, 0, None, "a", "a"), B("para", 3, 0, None, "b", "b")],
+    ),
+    ("nested quote markers all go", "> > a\n>> b\n>  > c", [B("para", 1, 0, None, "a b c", "a b c")]),
+    (
+        "a marker needs no space, and counts only unescaped at the line start",
+        ">5 > 4\n\n\\> c",
+        [B("para", 1, 0, None, "5 > 4", "5 > 4"), B("para", 3, 0, None, "\\> c", "> c")],
+    ),
+    (
+        "a marker after four spaces of indent is text",
+        "   > a\n\n    > b",
+        [B("para", 1, 0, None, "a", "a"), B("para", 3, 0, None, "> b", "> b")],
+    ),
+    (
+        "a quote indented into an item belongs to it",
+        "- a\n\n  > note",
+        [B("item", 1, 1, None, "a", "a"), B("para", 3, 2, None, "note", "note")],
+    ),
+    (
+        "a quote marker inside an unquoted fence is code text",
+        "```\n> code\n```\n> after",
+        [B("text", 1, 0, None, "> code", "> code"), B("para", 4, 0, None, "after", "after")],
+    ),
+    (
+        "a fence opened and closed inside a quote",
+        "> ```\n> x\n>\n>   y\n> ```\n> after",
+        [B("text", 1, 0, None, "x\n\n  y", "x\n\n  y"), B("para", 6, 0, None, "after", "after")],
     ),
     (
         "backtick line with a later backtick is not a fence",
