@@ -102,11 +102,9 @@ config  section-missing decision-log       plan
 
 ## Blocks, sections and items
 
-A document is a flat list of blocks: `heading`, `para`, `item`, `row` or `text` [R41]. Each block has the `line` it
-starts on, a `text` (markup kept) and a `plain` (markup removed). A label, a reference and a fact pattern are each
-matched in the `plain` of one block. A key phrase and a marker are matched in an item's body, defined below. Copies
-are compared on `text`. [markdown-model.md](skills/undrift/references/markdown-model.md) defines the blocks, list
-numbering, sections and extent.
+A document is a flat list of blocks [R41]. [markdown-model.md](skills/undrift/references/markdown-model.md) defines
+the kinds, each block's `line`, `text` and `plain`, list numbering, sections and extent, and
+[register-schema.md](skills/undrift/references/register-schema.md#patterns) where each kind of pattern is matched.
 
 A list's items are found below its section's heading, by the list's `kind` [R15]:
 
@@ -135,8 +133,7 @@ placeholders and the examples each pattern carries [R11, R12]. What it leaves to
   `question 2.` captures `2`, and `2.1`, `2a` and `2-3` are each captured whole and cite no item `2`.
 - **`{value}`** edges lose characters of the Unicode categories for brackets, quotes and other punctuation (Ps, Pe,
   Pi, Pf, Po), except those whose Unicode name ends in `SIGN`. So `(30%).` compares as `30%`, and `$30,` as `$30`.
-- **`{date}`** with month words reads day, month, year only: `November 3, 2026` does not match. Years have four
-  digits. A date that does not exist, such as `31.02.2026`, is compared as written, so it mismatches.
+- **`{date}`** with month words reads day, month, year only: `November 3, 2026` does not match.
 - **Word edges** of a phrase are lookarounds, not `\b`, so a phrase that starts or ends in punctuation still holds on
   word edges.
 - **Local ids** are compared as text: `id = 1` in the register names the item the parser counted as 1. A citation's

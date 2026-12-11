@@ -24,8 +24,7 @@ standard library only under a line budget ([ADR 0008](0008-line-budget.md)).
   `plain`, so emphasis cannot hide a value. Copies compare `text`, so a changed link destination is a difference.
 - An ordered item's number is counted as CommonMark counts it: the list's first number, then position, whatever
   digits later items carry.
-- Two notions are derived from the list and no others: a section (a heading and what follows it up to the next
-  heading of its level or shallower) and an extent (the blocks that belong to one block).
+- Two notions are derived from the list and no others: a section and an extent.
 - Two blocks are equal copies when their kind and `text` are equal. `canon` leaves out the list number and the level,
   so one inserted item, or a destination that nests a section deeper, does not make every later block differ.
 - The checks read blocks only. `render` alone returns raw lines, cut at the line numbers the blocks carry.

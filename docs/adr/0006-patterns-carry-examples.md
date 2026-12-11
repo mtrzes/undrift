@@ -17,8 +17,7 @@ pattern language is kept small, and every pattern proves itself on examples from
 - A phrase holds at most one placeholder: `{id}`, `{value}` or `{date}`. A regex holds exactly one capture group, or
   none for retired wording and a plain marker. Anything a phrase cannot say is a regex.
 - `{id}` starts on a digit. `question {id}` cannot read "the question is" as a citation, and a suffixed id such as
-  `2.1` or `2a` is captured whole and reported as broken, never read as item 2. An id that starts otherwise, such as
-  `F3`, needs a regex.
+  `2.1` or `2a` is captured whole and reported as broken, never read as item 2.
 - `{date}` always matches ISO dates, numeric dates only when the register sets `date_order`, and day, month word and
   year only when it lists `months`. A captured date is compared as ISO, so a register date is written in ISO.
 - Both sides of a comparison take one form. All whitespace is removed, so space-grouped digits compare equal. Commas
