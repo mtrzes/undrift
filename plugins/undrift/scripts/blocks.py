@@ -65,8 +65,9 @@ def parse(text):
             while outer and indent < lists[outer - 1][0]:
                 outer -= 1
             sibling = outer and indent < lists[outer - 1][1] and lists[outer - 1][2] == item[2][-1]
-            # CommonMark: only a bullet or "1." starts a list inside an open paragraph, so "2024. Since" continues it.
-            if para and item[3] and int(item[3]) != 1 and not sibling:
+            # CommonMark: only a bullet or "1." starts a list in an open paragraph, so "2024. Since" continues it,
+            # unless the line sits left of the open item's text: then it is outside that paragraph's item.
+            if para and item[3] and int(item[3]) != 1 and not (lists and indent < lists[-1][1]):
                 item = None
         if heading:
             close()
@@ -81,7 +82,7 @@ def parse(text):
             content = item.start(4) if item[4] is not None else item.end(2) + 1
             if sibling:
                 top = lists[-1]
-                top[:2] = indent, content
+                top[1] = content
                 if top[3] is not None:
                     top[3] += 1  # CommonMark: later items count by position, whatever digits they carry
             else:

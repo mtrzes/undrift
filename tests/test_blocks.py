@@ -132,6 +132,21 @@ CONSTRUCTS = [
         [B("item", 1, 1, 1, "See the 2. section", "See the 2. section")],
     ),
     (
+        "an item indented less than the text above it is the list's next item, and the list counts on",
+        "1. a\n2. b\n  1. c\n3. d",
+        [B("item", n, 1, n, text, text) for n, text in enumerate("abcd", 1)],
+    ),
+    (
+        "a bullet indented less than the text above it ends the list, and the next number starts one",
+        "1. a\n  - b\n2. c\n3. d",
+        [
+            B("item", 1, 1, 1, "a", "a"),
+            B("item", 2, 1, None, "b", "b"),
+            B("item", 3, 1, 2, "c", "c"),
+            B("item", 4, 1, 3, "d", "d"),
+        ],
+    ),
+    (
         "a list from 1 interrupts a paragraph and counts on",
         "intro\n1. a\n7. b",
         [B("para", 1, 0, None, "intro", "intro"), B("item", 2, 1, 1, "a", "a"), B("item", 3, 1, 2, "b", "b")],

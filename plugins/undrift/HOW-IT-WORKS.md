@@ -352,9 +352,7 @@ What a clean selftest does not prove:
   backticks still open a code span. A line's trailing backslash is dropped as a hard break. Where a quote starts or
   ends is not read: a quoted line straight after a paragraph joins it, two quoted lists with only a blank line
   between them count on as one, and a fence opened inside a quote runs to a closing fence, its code lines losing a
-  leading `>` of their own. A nested item indented less than its parent's text (two spaces under `1.`, three under
-  `10.`) is not read as nested and takes the numbered items after it into its own text: indent a nested item to its
-  parent's text. [markdown-model.md](skills/undrift/references/markdown-model.md) lists what falls
+  leading `>` of their own. [markdown-model.md](skills/undrift/references/markdown-model.md) lists what falls
   through as a paragraph.
 - **One platform's export is tested.** Google Docs' Markdown export, taken through Drive, passed the parser gate on
   2026-12-11 on one real document and on two synthetic ones that are kept as test fixtures. No other platform is tested.

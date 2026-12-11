@@ -9,7 +9,7 @@ patterns against this model, not against how the document looks when rendered.
 |---|---|
 | `heading` | an ATX heading, `#` to `######`; closing `#`s dropped. Setext underlines are not headings. |
 | `para` | consecutive non-blank lines, joined with one space; anything the parser does not know (a rule such as `---`, HTML) |
-| `item` | a line starting with `-`, `*`, `+`, `1.` or `1)`, plus the lines that continue it; a spaced rule (`* * *`, `- - -`) parses as an unordered item. Inside an open paragraph only a bullet or `1.` starts a list, so a wrapped line starting `2024. ` continues it |
+| `item` | a line starting with `-`, `*`, `+`, `1.` or `1)`, plus the lines that continue it; a spaced rule (`* * *`, `- - -`) parses as an unordered item. Inside an open paragraph only a bullet or `1.` starts a list, so a wrapped line starting `2024. ` continues it; left of an open item's text such a line is outside that item and is an item itself |
 | `row` | one table row (a line starting with `\|`); cells trimmed and joined with ` \| `, delimiter row dropped |
 | `text` | a fenced code block (backticks or tildes), kept verbatim, line breaks included, fences dropped |
 
@@ -37,6 +37,8 @@ Each block has a `line` (where it starts, as findings cite it), a `level` and tw
 - A heading, or a block at the list's depth or shallower, ends the list. The next list starts from its own first
   number, so items resumed with `4.` after a paragraph count 4, 5, ...
 - A different marker at the same depth (`1)` after `1.`, `*` after `-`) starts a new list.
+- An item is nested only when it is indented to the text of the item above it: three spaces under `1.`, four under
+  `10.`. Indented less, it is the list's next item if its marker is the same, and it starts a new list if not.
 
 ## Sections and extent
 

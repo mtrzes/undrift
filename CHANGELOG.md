@@ -23,5 +23,7 @@
   The design decisions are in `docs/adr/`.
 - The parser reads through quote markers, so `> 1. text` is an ordered item: one real Google Docs export passed the
   parser gate (R49) with every list inside a quoted run.
+- Fixed: a list item indented less than the text of the item above it no longer takes the numbered items after it
+  into its own text. It is read as CommonMark reads it, as the list's next item or the start of a new list.
 - Two synthetic Google Docs exports are parser fixtures (`tests/fixtures/exports/google-docs*.md`), which makes Google
   Docs' Markdown export the first claimed platform (R5, R49).
