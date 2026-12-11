@@ -26,7 +26,7 @@ set a budget per approved item for the same reason.
   [HOW-IT-WORKS.md](../../plugins/undrift/HOW-IT-WORKS.md), not closed in code.
 
 ## Consequences
-At version 0.1.0 the engine is 698 production lines. The parser (R41) and the id check (R15) each passed the
+At version 0.1.0 the engine is 700 production lines. The parser (R41) and the id check (R15) each passed the
 100-line flag with the owner's approval. Some drift stays with the agent's reading, and the known limits stay open
 until a round shows one of them costing more than its fix.
 

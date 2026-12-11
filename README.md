@@ -14,9 +14,9 @@ no new error.
 
 **Status:** the engine is built at version 0.1.0 and not released. Still open before the first release: the
 hand-scored eval runs ([evals/seeded-round/](evals/seeded-round/README.md)), and the Codex install by the short form
-`mtrzes/undrift`, which can be tried only once the repository is public. Hand-written Markdown is tested, and one
-real Google Docs export passed the parser gate on 2026-12-11; Google Docs is not a claimed platform yet, because its
-public synthetic fixture (R49) is still missing, and no other platform's export is tested.
+`mtrzes/undrift`, which can be tried only once the repository is public. Hand-written Markdown and Google Docs' Markdown
+export are tested: the export passed the parser gate on 2026-12-11 on one real document and on two synthetic ones that
+are kept as fixtures. No other platform's export is tested.
 
 [Apache-2.0](LICENSE) · [Changelog](CHANGELOG.md)
 

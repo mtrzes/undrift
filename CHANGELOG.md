@@ -23,3 +23,5 @@
   The design decisions are in `docs/adr/`.
 - The parser reads through quote markers, so `> 1. text` is an ordered item: one real Google Docs export passed the
   parser gate (R49) with every list inside a quoted run.
+- Two synthetic Google Docs exports are parser fixtures (`tests/fixtures/exports/google-docs*.md`), which makes Google
+  Docs' Markdown export the first claimed platform (R5, R49).
