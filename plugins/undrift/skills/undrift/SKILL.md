@@ -15,11 +15,10 @@ register. It is deterministic: you do the reading, the proposing and, on approva
 The engine is `../../scripts/undrift.py`, relative to this skill's folder. Run it through uv:
 
 ```sh
-uv run --no-project --no-config --script ../../scripts/undrift.py check REGISTER [--dir DIR]
+uv run --no-project --no-config --script ../../scripts/undrift.py check REGISTER [--dir DIR] [--no-copies]
 uv run --no-project --no-config --script ../../scripts/undrift.py render REGISTER COPY_ID [--dir DIR]
 uv run --no-project --no-config --script ../../scripts/undrift.py selftest REGISTER [--dir DIR]
 uv run --no-project --no-config --script ../../scripts/undrift.py where REGISTER TARGET [--dir DIR]
-uv run --no-project --no-config --script ../../scripts/undrift.py check REGISTER --no-copies
 ```
 
 - `check` prints the **check report**: each finding with its code, severity, register entry, document and line, and
@@ -96,7 +95,9 @@ outside one:
    with the document's alias and a line of the paragraph. It prints each fact stated there with every place that
    states it, in every document, and each list item the paragraph belongs to or cites, with every citation that lands
    on that item. When you know the entry, name it instead: `where REGISTER go-live`, `where REGISTER questions.3`.
-   `0 entries` means the register ties nothing to the paragraph.
+   `0 entries` means the register ties nothing to the paragraph. In a round, name the round's `--dir`. Outside one,
+   a document whose source has a `path` is read where it lives; if any document has none, export them all afresh into
+   a scratch folder and name it with `--dir`, here and in step 4.
 2. **Read for what the register does not know.** `where` lists registered dependencies only. Search every document
    for the same value, date, name or number said in other words, and for sentences that are true only while the old
    text stands. Each one you find is part of the edit. If a pattern can express it, add it to the register, as one
@@ -109,15 +110,16 @@ outside one:
    register's items to match. Propose the whole change at once: a change of an approved register value needs the
    user's approval, like the edit itself.
 4. **Edit, then check.** Apply the document edits and the register change together, then run `check`, and `selftest`
-   when the register changed. The check must end with no error and with no warning that was not there before.
+   when the register changed. The check must end with no error and with no warning that was not there before,
+   `copy-stale` aside: a copy that holds a place you changed is stale until a round pushes it.
 
 A single edit outside a round keeps no round folder, writes no findings note and pushes no copy. Its check is
 `check REGISTER --no-copies`, unless the copies were fetched just now. Report each copy that `where` named on a place
 you changed (`in copy ticket`): it is stale until the next round pushes it.
 
 To write a whole document anew, first read every register entry that names its alias. Write the draft as `<alias>.md`
-in a scratch folder beside copies of the other documents, run `check REGISTER --dir` on that folder, and let the
-draft replace the document only when that check is clean.
+in a scratch folder beside copies of the other documents, run `check REGISTER --no-copies --dir` on that folder, and
+let the draft replace the document only when that check is clean.
 
 ## Scope
 
