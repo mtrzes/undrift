@@ -48,6 +48,7 @@ uv run --no-project --no-config --script <plugin>/scripts/undrift.py where REGIS
 - `selftest` plants a drift for each item, fact, reference and copy in the register, and fails when one of them
   raises no new error.
 - `where` prints, before an edit, every place the register ties to a fact, an item or one paragraph.
+- `check --no-copies` checks the documents only, for an edit outside a round.
 
 `--dir` names the folder holding the exports when it is not the register's folder. A document whose `[[source]]`
 entry has a `path` is read where it lives, with no export.

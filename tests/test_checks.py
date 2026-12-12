@@ -823,6 +823,26 @@ def test_where_names_every_copy_that_holds_a_place():
     assert checks.where(reg, docs(), "questions.1")[0][3][0] == ("plan", 9, "the item, in copy ticket, mirror")
 
 
+def test_where_skips_a_keyed_block_that_holds_no_key_phrase():
+    added = docs(plan=("- We launch to ten percent", "- Nothing is decided on pricing.\n- We launch to ten percent"))
+    assert checks.where(prepared(), added, "plan:16") == []
+
+
+def test_keyed_item_is_named_by_its_register_id_as_written():
+    reg = decisions_cited()
+    reg["list"][2]["items"][0]["id"] = "single provider"
+    assert checks.where(reg, docs(summary=("its date.", "its date." + ONE_KEY)), "decisions.single provider") == [
+        (
+            "item",
+            "decisions.single provider",
+            'key "one payment provider"',
+            [("plan", 15, "the item"), ("summary", 5, 'cited: matched "decision on one payment provider"')],
+        )
+    ]
+    ambiguous = checks.check_refs(reg, docs(summary=("its date.", "its date." + TWO_KEYS)))
+    assert [finding.note.rpartition(": ")[2] for finding in ambiguous] == ["single provider, soft-launch"]
+
+
 @pytest.mark.parametrize("target", ["deadline", "questions.9", "questions", "ticket:3", "plan:x"])
 def test_where_refuses_a_target_that_names_nothing(target):
     with pytest.raises(register.ConfigError, match=f'"{target}" names no fact, no item \\(list.id\\) and no place'):

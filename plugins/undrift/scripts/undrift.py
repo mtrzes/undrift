@@ -60,13 +60,15 @@ def main(argv):
     for command in (check, render, planted, where):
         command.add_argument("register")
         command.add_argument("--dir", help="the folder holding <alias>.md for every document and copy")
+    check.add_argument("--no-copies", action="store_true", help="check the documents only and read no copy")
     render.add_argument("copy_id")
     where.add_argument("target", help="a fact's id, an item as list.id, or a place as alias:line")
     args = parser.parse_args(argv)
     if args.command != "render":  # render's stdout is the payload and nothing else
         print(f"undrift {VERSION}")
     try:
-        reg, texts = load(args.register, args.dir, args.command != "where")  # where reads the documents and no copy
+        skipped = args.command == "where" or vars(args).get("no_copies")  # both read the documents and no copy
+        reg, texts = load(args.register, args.dir, not skipped)
         if args.command == "render":
             sys.stdout.write(checks.render(reg, texts, args.copy_id))
             return 0
@@ -81,9 +83,12 @@ def main(argv):
     if args.command == "where":
         for kind, entry, note, places in tied:
             print(f"{kind:<7} {entry:<18} {note}")
-            print("\n".join(f"    {f'{alias}:{line}':<12} {text}" for alias, line, text in places))
+            for alias, line, text in places:
+                print(f"    {f'{alias}:{line}':<12} {text}")
         print(("\n" if tied else "") + _count(len(tied), "entry", "entries"))
         return 0
+    if skipped:
+        reg["copy"] = []
     found = checks.check(reg, docs)
     if args.command == "selftest":
         plants = selftest.selftest(reg, docs)
@@ -95,7 +100,7 @@ def main(argv):
             return 2
         return int(any(plant.outcome == "missed" for plant in plants))
     documents = _count(len(reg.get("documents", [])), "document")
-    copies = _count(len(reg.get("copy", [])), "copy", "copies")
+    copies = "copies not read" if skipped else _count(len(reg.get("copy", [])), "copy", "copies")
     print(f"{Path(args.register).name}: schema {reg['schema_version']}, {documents}, {copies}\n")
     print(report(found))
     return exit_code(found)

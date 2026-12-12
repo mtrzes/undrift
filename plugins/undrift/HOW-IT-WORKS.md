@@ -40,7 +40,7 @@ exits, and nothing in the engine writes a file [P1]. The engine is standard libr
 ## Commands
 
 ```text
-undrift.py check    REGISTER [--dir DIR]
+undrift.py check    REGISTER [--dir DIR] [--no-copies]
 undrift.py render   REGISTER COPY_ID [--dir DIR]
 undrift.py selftest REGISTER [--dir DIR]
 undrift.py where    REGISTER TARGET [--dir DIR]
@@ -50,8 +50,9 @@ undrift.py where    REGISTER TARGET [--dir DIR]
   `<alias>.md` in the register's folder [R8]. An alias whose `[[source]]` entry has a `path` is read from that path
   instead, relative to the register's folder, so a local document is checked where it lives [R50]. With `--dir`,
   every alias is read from `<alias>.md` in DIR, whatever its source: that is how a kept round replays. All files are
-  read as UTF-8. Every command but `where` reads every file, so `render` also needs the copy's own file to exist,
-  even empty. `where` reads the documents and no copy.
+  read as UTF-8. Every command reads every file, so `render` also needs the copy's own file to exist, even empty.
+  The two exceptions read the documents and no copy: `where`, and `check --no-copies`, which runs no copy check and
+  prints `copies not read` in its summary line [R28].
 - **Loading.** The register is validated and every example in it is run [R12]. The first failure prints one line,
   `undrift: <message>`, on stderr and exits 2 with nothing checked. A file that is missing, a register that is not TOML
   and a table of the wrong shape fail the same way. Two malformed regexes do not: see "Known limits".
@@ -298,8 +299,9 @@ item    questions.2        key "cut-over date"
 
 - A **fact** is printed with its value and minimums, or `retired`, and with every occurrence in every document, as
   the fact check counts them.
-- An **item** is printed with its key phrase, or `no register entry`, then the item's own block, then every citation
-  that lands on it, in any document. A registered item that its document does not hold prints nothing.
+- An **item** is named as a finding names it and printed with its key phrase, or `no register entry`, then the
+  item's own block, then every citation that lands on it, in any document. A registered item that its document does
+  not hold prints nothing, and neither does a block of a keyed list that holds no key phrase: it has no id.
 - A **place** is the last block that starts at or above the line, so any line of a paragraph names it. A block belongs
   to an item when it is the item's block or in its extent.
 - A place line ends with `in copy` and the copies that hold that block: a whole-document copy holds every block of
@@ -310,7 +312,8 @@ item    questions.2        key "cut-over date"
   and no place (alias:line)`.
 
 What it does not list: anything the register does not hold, a wording no pattern matches [R27], and a section whose
-registered heading the block is.
+registered heading the block is. Where two blocks hold one local id, both are printed under that name, each with
+every citation of it; `check` reports the second as `item-duplicate`.
 
 ## `selftest`
 

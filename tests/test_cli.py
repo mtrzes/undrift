@@ -313,3 +313,13 @@ def test_where_of_a_target_that_names_nothing_exits_2(tmp_path):
         "undrift 0.1.0\n",
         'undrift: "deadline" names no fact, no item (list.id) and no place (alias:line)\n',
     )
+
+
+def test_no_copies_checks_the_documents_and_reads_no_copy(tmp_path):
+    write(tmp_path, aliases=("plan", "summary"))
+    assert run("check", "register.toml", "--no-copies", cwd=tmp_path) == (
+        0,
+        "undrift 0.1.0\nregister.toml: schema 1, 2 documents, copies not read\n\n"
+        "0 errors, 0 warnings, 0 configuration errors\n",
+        "",
+    )

@@ -141,6 +141,8 @@ def check_refs(reg, docs):
             elif not targets:
                 code, note = "ref-broken", f'lands on no item of "{lst["id"]}"'
             elif len(targets) > 1:
+                if lst["kind"] == "keyed":  # a keyed item is named by its register id, as written
+                    targets = [str(e["id"]) for e in lst["items"] if local_id(lst, e["id"], reg) in targets]
                 code, note = "ref-ambiguous", f'lands on {len(targets)} items of "{lst["id"]}": {", ".join(targets)}'
             else:
                 continue
@@ -164,9 +166,14 @@ def where(reg, docs, target):
     # (alias, line, text). A fact's places are its occurrences; an item's are the item and the citations landing on it.
     aliases, facts, lists = reg.get("documents", []), reg.get("fact", []), reg.get("list", [])
     stated = {(fact["id"], alias): occurrences(fact["pattern"], docs[alias]) for fact in facts for alias in aliases}
-    homes = {lst["id"]: home_items(reg, docs, lst) or (None, []) for lst in lists}
     cites = [(alias, hit) for alias in aliases for hit in _matches(reg.get("reference", []), docs[alias])]
-    registered = {f"{lst['id']}.{local_id(lst, entry['id'], reg)}": entry for lst in lists for entry in lst["items"]}
+    held = []  # each item a document holds under an id: its name as a finding gives it, its list, home, item, entry
+    for lst in lists:
+        home, items = home_items(reg, docs, lst) or (None, [])
+        entries = {local_id(lst, entry["id"], reg): entry for entry in lst["items"]}
+        for item in (item for item in items if item.id is not None):  # a keyed block with no key phrase has no id
+            entry = entries.get(item.id)
+            held.append((f"{lst['id']}.{entry['id'] if entry else item.id}", lst, home, item, entry))
 
     def lands(lst, item, hit):
         return hit.pattern["list"] == lst["id"] and item.id in landed(reg, lst, {item.id}, hit)
@@ -185,15 +192,15 @@ def where(reg, docs, target):
         # A place is the block that holds the line: the facts stated in it, the items it belongs to or cites.
         at = max((i for i, block in enumerate(docs[alias]) if block.line <= int(line)), default=-1)
         wanted = {fact for (fact, doc), hits in stated.items() if doc == alias and any(hit.index == at for hit in hits)}
-        for lst in lists:
-            home, items = homes[lst["id"]]
-            wanted |= {
-                f"{lst['id']}.{item.id}"
-                for item in items
-                if (home == alias and item.index <= at < blocks.extent(docs[alias], item.index))
-                or any(lands(lst, item, hit) for doc, hit in cites if doc == alias and hit.index == at)
-            }
-    elif target not in registered and target not in [fact["id"] for fact in facts]:
+        wanted |= {
+            name
+            for name, lst, home, item, _ in held
+            if (home == alias and item.index <= at < blocks.extent(docs[alias], item.index))
+            or any(lands(lst, item, hit) for doc, hit in cites if doc == alias and hit.index == at)
+        }
+    elif target not in [fact["id"] for fact in facts] + [
+        f"{lst['id']}.{e['id']}" for lst in lists for e in lst["items"]
+    ]:
         raise register.ConfigError(f'"{target}" names no fact, no item (list.id) and no place (alias:line)')
     found = []
     for fact in (fact for fact in facts if fact["id"] in wanted):
@@ -203,15 +210,12 @@ def where(reg, docs, target):
         found.append(
             ("fact", fact["id"], note, [place(alias, hit.index, f'matched "{hit.matched}"') for alias, hit in hits])
         )
-    for lst in lists:
-        home, items = homes[lst["id"]]
-        for item in (item for item in items if f"{lst['id']}.{item.id}" in wanted):
-            name = f"{lst['id']}.{item.id}"
-            note = f'key "{registered[name]["key"]}"' if name in registered else "no register entry"
-            cited = [
-                place(doc, hit.index, f'cited: matched "{hit.matched}"') for doc, hit in cites if lands(lst, item, hit)
-            ]
-            found.append(("item", name, note, [place(home, item.index, "the item"), *cited]))
+    for name, lst, home, item, entry in (each for each in held if each[0] in wanted):
+        note = f'key "{entry["key"]}"' if entry else "no register entry"
+        cited = [
+            place(doc, hit.index, f'cited: matched "{hit.matched}"') for doc, hit in cites if lands(lst, item, hit)
+        ]
+        found.append(("item", name, note, [place(home, item.index, "the item"), *cited]))
     return found
 
 

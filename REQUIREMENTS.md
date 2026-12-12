@@ -149,7 +149,8 @@ What the code enforces. Each requirement here is code with tests, and grows the 
 
 ### CLI
 
-- R28. Commands: `check`, `render` (the payload for a copy), `selftest` and `where` (R51).
+- R28. Commands: `check`, `render` (the payload for a copy), `selftest` and `where` (R51). `check --no-copies` checks
+  the documents only and reads no copy file, for an edit outside a round (R53); its summary line says so.
 - R51. `where REGISTER TARGET` prints, before an edit, what the register ties to a target, found by the code `check`
   uses. For a fact, named by its id: every occurrence in every document. For an item, named as a finding names it
   (`questions.3`): the item and every citation that lands on it. For a place, `alias:line`: the same for each fact
@@ -207,7 +208,8 @@ adds no engine code beyond the commands Part A already names.
 - R53. Before it changes text in a guarded document, in a round or outside one, the agent runs `where` (R51) on each
   paragraph it will change, then reads the documents for what depends on that text and is not registered, which goes
   the way of R26. The change is then one set: every place found, and the register change that states the new
-  expectation (R40). After editing, the agent runs `check`. A document written anew is drafted beside the other
+  expectation (R40). After editing, the agent runs `check`; outside a round it keeps no round folder, checks without the
+  copies (R28) and reports each copy that holds a changed place as stale. A document written anew is drafted beside the other
   documents' exports and replaces the document only when `check` on the draft is clean.
 - R26. The engine runs no model pass. When a fact runs below its minimum occurrences, the agent looks for the reworded
   occurrence and proposes a new pattern with examples for the register; R12 and the selftest then prove it. Anything
