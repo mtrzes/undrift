@@ -77,7 +77,7 @@ Not scored, because more than one edit is right: the plan's decision line "Go-li
 One run, in a folder outside this repository:
 
 ```sh
-python3 evals/before-edit-large/run.py ~/runs/large claude-haiku-5-5 where 2 1
+python3 evals/before-edit-large/run.py ~/runs/large claude-opus-5-5 where2 2 1
 ```
 
 That is the first eval's command with a log kept:
@@ -226,6 +226,10 @@ difference is proven at six to twelve runs a cell.
 runs with a `Skill` tool call in the log. The arm `where` was run the day before and not again, so the two days are
 compared without a same-day control. What a run searched for comes from the search commands in the logs of all
 eighteen runs, read by one reader and not checked by a second.
+
+**What the owner decided on these results, 2026-12-13.** The example is dropped from step 2: runs read it as two
+more spellings to search for. That wording, the one the skill now has, was not run. And Haiku will not drive this
+skill, so later runs of this eval need the stronger model only.
 
 ## What this eval does not cover
 
