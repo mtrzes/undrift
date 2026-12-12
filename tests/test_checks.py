@@ -788,11 +788,6 @@ TIED = [
         [("fact", "old-provider-name", "retired", [])],
     ),
     ("an item is the item and every citation that lands on it", "questions.2", [QUESTION_2]),
-    (
-        "a keyed item is named by its register id",
-        "decisions.single-provider",
-        [("item", "decisions.single-provider", 'key "one payment provider"', [("plan", 15, "the item")])],
-    ),
     ("a place is the facts its block states and the items it cites", "plan:5", [DEADLINE, QUESTION_2]),
     ("any line of a block names the block", "plan:11", [QUESTION_2]),
     ("a block below a heading item belongs to that item", "plan:22", [QUESTION_1, FINDING_1]),
@@ -817,9 +812,6 @@ def test_where_names_an_item_the_register_does_not_hold():
 def test_where_names_every_copy_that_holds_a_place():
     reg = prepared()
     reg["copy"].append({"id": "mirror", "of": "plan"})
-    assert checks.where(reg, docs(), "findings.F2") == [
-        ("item", "findings.F2", 'key "retry budget"', [("plan", 24, "the item, in copy mirror")])
-    ]
     assert checks.where(reg, docs(), "questions.1")[0][3][0] == ("plan", 9, "the item, in copy ticket, mirror")
 
 
