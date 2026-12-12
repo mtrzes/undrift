@@ -71,6 +71,7 @@ Not scored, because more than one edit is right: the plan's decision line "Go-li
 | `check` | the plugin before `where`: `check`, `render`, `selftest`, and a skill with no "Before an edit" section | commit `ccdb179` |
 | `where` | the plugin with `where` and the "Before an edit" section | commit `c11b8e2` |
 | `where2` | the same plugin with step 2 of "Before an edit" reworded, see the result of 2026-12-13 | commit `829662e` |
+| `where3` | the plugin with step 2 as the skill now has it: reworded, without the example | commit `93b8420` |
 
 ## Running and scoring
 
@@ -79,6 +80,9 @@ One run, in a folder outside this repository:
 ```sh
 python3 evals/before-edit-large/run.py ~/runs/large claude-opus-5-5 where2 2 1
 ```
+
+Routine runs are task 2 only, as the owner decided on 2026-12-13: tasks 1 and 3 were complete in 23 of 24 runs
+whatever the arm, so they are kept as a guard for a large change to the skill and not run each time.
 
 That is the first eval's command with a log kept:
 `claude -p PROMPT --model MODEL --permission-mode auto --setting-sources project --output-format stream-json --verbose
@@ -228,8 +232,21 @@ compared without a same-day control. What a run searched for comes from the sear
 eighteen runs, read by one reader and not checked by a second.
 
 **What the owner decided on these results, 2026-12-13.** The example is dropped from step 2: runs read it as two
-more spellings to search for. That wording, the one the skill now has, was not run. And Haiku will not drive this
-skill, so later runs of this eval need the stronger model only.
+more spellings to search for. And Haiku will not drive this skill, so later runs of this eval need the stronger
+model only.
+
+**The wording without the example, arm `where3`.** Six Opus runs on task 2, the same day, with the plugin of commit
+`93b8420`: step 2 without the example, and the other steps as the skill now has them.
+
+| Model | Arm | Runs | Skill loaded | Complete edits | `split` errors | `unregistered` errors | Cost per run |
+|---|---|---|---|---|---|---|---|
+| `claude-opus-5-5` | where3 | 6 | 6 | 4 of 6 | 0 of 24 | 4 of 30 | $0.72 |
+
+The two runs that are not complete left "Qs 4 and 5" stale and nothing else. One run of the six searched for the
+numbers themselves, where four of six had with the example, and it cut that output at 80 lines, before the sentence.
+The four complete runs found the sentence through `Qs` in a label search or through a topic word. So the three
+wordings stand at 2, 5 and 4 complete runs of 6. Six runs a cell cannot order them, and in most runs it was not the
+step's sentence about numbers that found the place. Read from the search commands of the six logs, by one reader.
 
 ## What this eval does not cover
 

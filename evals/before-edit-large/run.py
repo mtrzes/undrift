@@ -14,7 +14,7 @@ from generate import PROMPTS, project
 
 HERE = Path(__file__).resolve().parent
 # The commit each arm's plugin is taken from.
-ARMS = {"none": None, "check": "ccdb179", "where": "c11b8e2", "where2": "829662e"}
+ARMS = {"none": None, "check": "ccdb179", "where": "c11b8e2", "where2": "829662e", "where3": "93b8420"}
 ENDING = (
     "Make that change in this project's documents. README.md says where everything is. I approve this change and"
     " every edit it needs, in the documents and in register.toml, so do not ask me anything: carry it through, then"
