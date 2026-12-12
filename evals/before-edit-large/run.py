@@ -1,17 +1,16 @@
 """Start one run of the large before-edit eval (R53): python3 evals/before-edit-large/run.py RUNS MODEL ARM TASK N
 
-It makes RUNS/MODEL_ARM_taskTASK_rN, which must be outside this repository, copies the project into it as `helpdesk/`,
+It makes RUNS/MODEL_ARM_taskTASK_rN, which must be outside this repository, writes the project into it as `helpdesk/`,
 and starts the agent there, headless, with the arm's plugin and nothing else of this repository in reach. The arm's
 engine copy appends its command word to `calls.log` on every call, so the calls are counted from what the engine
 received and not from what a shell line looks like. The agent's log is kept as `log.jsonl`.
 """
 
-import shutil
 import subprocess
 import sys
 from pathlib import Path
 
-from generate import PROMPTS
+from generate import PROMPTS, project
 
 HERE = Path(__file__).resolve().parent
 ARMS = {"none": None, "check": "ccdb179", "where": "c11b8e2"}  # the commit each arm's plugin is taken from
@@ -26,7 +25,7 @@ PARSED = "    args = parser.parse_args(argv)\n"
 def main(runs, model, arm, task, n):
     run = Path(runs).resolve() / f"{model}_{arm}_task{task}_r{n}"
     run.mkdir(parents=True)
-    shutil.copytree(HERE / "project", run / "helpdesk")
+    project(run / "helpdesk")
     command = ["claude", "-p", f"Today is 2026-12-14. {PROMPTS[int(task)]} {ENDING}", "--model", model]
     command += ["--permission-mode", "auto", "--setting-sources", "project", "--output-format", "stream-json"]
     command += ["--verbose", "--max-budget-usd", "8"]

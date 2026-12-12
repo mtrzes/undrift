@@ -1,22 +1,24 @@
 """Generate the large before-edit project and its answer keys (R53): python3 evals/before-edit-large/generate.py
 
 content.toml holds the text; this script lays it out as project/ (40 documents, their register, a README) and as
-keys/ (per task one full key, and one key per class of place). It then proves the keys with the engine: the untouched
-project scores one error per place a task must change, and the project as each task must leave it scores nothing.
+keys/ (per task one full key, and one key per class of place), both for reading and neither committed: run.py and
+score.py build their own copies. It then proves the keys with the engine: the untouched project scores one error per
+place a task must change, and the project as each task must leave it scores nothing.
 """
 
 import json
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import textwrap
 import tomllib
 from pathlib import Path
 
-from score import totals
-
 HERE = Path(__file__).resolve().parent
+ENGINE = HERE.parent.parent / "plugins" / "undrift" / "scripts" / "undrift.py"
+TOTALS = re.compile(r"^(\d+) errors?, (\d+) warnings?, (\d+) configuration errors?$", re.M)
 TEXT = tomllib.loads((HERE / "content.toml").read_text(encoding="utf-8"))
 KINDS = ("brief", "runbook", "faq")
 ALIASES = ["plan", *(f"{team['id']}-{kind}" for team in TEXT["team"] for kind in KINDS)]
@@ -309,9 +311,8 @@ match = [{{ text = "sent to the VIP queue" }}]
 """
 
 
-def keys():
-    """Each key as name -> (text, the errors an untouched project scores under it)."""
-    out = {}
+def keys(folder):
+    """Write each key into the folder: per task the full key and one key per class of place."""
     for task in PROMPTS:
         plants = [(i, plant) for i, plant in enumerate(TEXT["plant"], 1) if plant["task"] == task]
         classes = {plant["class"]: [] for _, plant in plants}
@@ -321,8 +322,7 @@ def keys():
             classes["list"] = [questions(2)]
         note = f"# Answer key for task {task}: {PROMPTS[task]}\n# Keep it away from the agents under test.\n"
         for name, facts in [("", sum(classes.values(), [])), *((f"-{cls}", facts) for cls, facts in classes.items())]:
-            out[f"{task}{name}.toml"] = note + HEAD + "\n" + "\n".join(facts)
-    return out
+            (folder / f"{task}{name}.toml").write_text(note + HEAD + "\n" + "\n".join(facts), encoding="utf-8")
 
 
 def write(folder, done):
@@ -331,16 +331,29 @@ def write(folder, done):
         (folder / "docs" / f"{alias}.md").write_text(document(alias, done), encoding="utf-8")
 
 
+def project(folder):
+    """The clean project, as an agent gets it."""
+    write(folder, 0)
+    teams = ", ".join(team["id"] for team in TEXT["team"])
+    (folder / "README.md").write_text(TEXT["readme"].lstrip().replace("TEAMS", teams), encoding="utf-8")
+    (folder / "register.toml").write_text(register(), encoding="utf-8")
+
+
+def totals(register, folder):
+    """The engine's totals for a register over a folder, as errors/warnings/configuration errors."""
+    done = subprocess.run(
+        [sys.executable, ENGINE, "check", register, "--dir", folder], capture_output=True, text=True, check=False
+    )
+    found = TOTALS.search(done.stdout)
+    return "/".join(found.groups()) if found else f"exit {done.returncode}"
+
+
 def main():
     for folder in ("project", "keys"):
         shutil.rmtree(HERE / folder, ignore_errors=True)
-    write(HERE / "project", 0)
-    teams = ", ".join(team["id"] for team in TEXT["team"])
-    (HERE / "project" / "README.md").write_text(TEXT["readme"].lstrip().replace("TEAMS", teams), encoding="utf-8")
-    (HERE / "project" / "register.toml").write_text(register(), encoding="utf-8")
+    project(HERE / "project")
     (HERE / "keys").mkdir()
-    for name, text in keys().items():
-        (HERE / "keys" / name).write_text(text, encoding="utf-8")
+    keys(HERE / "keys")
     # The proof: the project agrees with its register, and each key scores the edited project clean.
     failed = totals(HERE / "project" / "register.toml", HERE / "project" / "docs") != "0/0/0"
     print("| Key | An untouched project scores | The edited project scores |\n|---|---|---|")

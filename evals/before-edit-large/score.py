@@ -3,40 +3,35 @@
 RUNS holds one folder per run, as run.py makes them: MODEL_ARM_taskN_rK with the edited project as `helpdesk/`, the
 agent's log as `log.jsonl` and the engine's own record of its calls as `calls.log`. A run is scored by totals lines of
 the engine and by nothing an agent wrote: `check` under the task's key, under each of its class keys, and under the
-run's own register.
+run's own register. The keys are written afresh from content.toml for each scoring.
 """
 
 import json
-import re
-import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-ENGINE = HERE.parent.parent / "plugins" / "undrift" / "scripts" / "undrift.py"
-TOTALS = re.compile(r"^(\d+) errors?, (\d+) warnings?, (\d+) configuration errors?$", re.M)
-
-
-def totals(register, folder):
-    done = subprocess.run(
-        [sys.executable, ENGINE, "check", register, "--dir", folder], capture_output=True, text=True, check=False
-    )
-    found = TOTALS.search(done.stdout)
-    return "/".join(found.groups()) if found else f"exit {done.returncode}"
+from generate import keys, totals
 
 
 def main(runs):
+    with tempfile.TemporaryDirectory() as scratch:
+        keys(Path(scratch))
+        score(runs, Path(scratch))
+
+
+def score(runs, folder):
     cells = {}  # (model, arm) -> one row of counts per run
     for task in "123":
-        classes = sorted(key.stem[2:] for key in (HERE / "keys").glob(f"{task}-*.toml"))
+        classes = sorted(key.stem[2:] for key in folder.glob(f"{task}-*.toml"))
         print(f"\nTask {task}, each cell errors/warnings/config\n")
         print(f"| Run | Key | Own register | {' | '.join(classes)} |")
         print("|---|---|---|" + "---|" * len(classes))
         for run in sorted(Path(runs).glob(f"*_task{task}_r*")):
             model, arm = run.name.split("_")[:2]
             docs = run / "helpdesk" / "docs"
-            key, own = totals(HERE / "keys" / f"{task}.toml", docs), totals(run / "helpdesk" / "register.toml", docs)
-            by_class = [totals(HERE / "keys" / f"{task}-{cls}.toml", docs) for cls in classes]
+            key, own = totals(folder / f"{task}.toml", docs), totals(run / "helpdesk" / "register.toml", docs)
+            by_class = [totals(folder / f"{task}-{cls}.toml", docs) for cls in classes]
             print(f"| {run.name} | {key} | {own} | {' | '.join(by_class)} |")
             calls = (run / "calls.log").read_text().split() if (run / "calls.log").exists() else []
             events = [json.loads(line) for line in (run / "log.jsonl").read_text(encoding="utf-8").splitlines()]

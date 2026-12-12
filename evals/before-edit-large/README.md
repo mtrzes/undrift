@@ -11,15 +11,17 @@ across a line break. It is scored by the engine alone.
 |---|---|---|
 | [content.toml](content.toml) | the text of the project, and every place a task must change or keep | you |
 | [generate.py](generate.py) | lays the text out as `project/` and `keys/`, then proves the keys with the engine | you |
-| [project/](project/README.md) | the clean project: forty documents and their register, `check` reports nothing | the agent |
-| [keys/](keys/) | per task one full key and one key per class of place | you |
-| [run.py](run.py) | starts one run: a copy of the project, the arm's plugin, the agent headless | you |
+| `project/` | the clean project: forty documents and their register, `check` reports nothing | the agent |
+| `keys/` | per task one full key and one key per class of place | you |
+| [run.py](run.py) | starts one run: the project written afresh, the arm's plugin, the agent headless | you |
 | [score.py](score.py) | the scoring rule | you |
 
-`project/` and `keys/` are generated and committed. Change `content.toml`, then run
-`python3 evals/before-edit-large/generate.py`: it rewrites both and exits 1 unless the project agrees with its own
-register and, under every key, the untouched project scores only errors and the project as the task must leave it
-scores nothing.
+`project/` and `keys/` are generated and not committed: `run.py` writes the project into each run folder and
+`score.py` writes the keys for each scoring, both from `content.toml` as it stands. To read them, or after a change
+to `content.toml`, run `python3 evals/before-edit-large/generate.py`: it writes both folders here and exits 1 unless
+the project agrees with its own register and, under every key, the untouched project scores only errors and the
+project as the task must leave it scores nothing. A result is tied to the commit its project was generated at, named
+with the result.
 
 ## The project
 
@@ -79,7 +81,7 @@ python3 evals/before-edit-large/run.py ~/runs/large claude-haiku-5-5 where 2 1
 
 That is the first eval's command with a log kept:
 `claude -p PROMPT --model MODEL --permission-mode auto --setting-sources project --output-format stream-json --verbose
---max-budget-usd 8 --plugin-dir PLUGIN < /dev/null`, started in the copy of the project. A run that reaches the
+--max-budget-usd 8 --plugin-dir PLUGIN < /dev/null`, started in the run's project. A run that reaches the
 budget stops where it is and is scored as it stands. Then score every run:
 
 ```sh
@@ -158,7 +160,8 @@ and without it the weaker model often did, behind a clean `check`. The stronger 
 `where` did not make an edit complete: what the register does not read was still missed in 21 of the 36 task 2
 runs, with the engine or without.
 
-**How this was measured.** The tables are `score.py` on the run folders. The sentences about what a run searched for
+**How this was measured.** The tables are `score.py` on the run folders. The project and the keys are those
+`generate.py` writes at commit `536fa74`. The sentences about what a run searched for
 and said come from reading logs of the first 36 runs: the three Haiku runs with five or more errors or with `kept`
 errors, and the commands of the twelve runs with no plugin. They are not part of the score, and no log of the 24
 later runs was read. In every task 2 run the plan's list was renumbered 1 to 9 in the text, checked by looking. No
