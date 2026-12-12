@@ -55,7 +55,10 @@ note and, at the close, a copy of the register as `register.toml`, so `check <ro
    copy" may be an edit someone made there. Propose bringing it into the source, because step 5 overwrites it.
 2. **Check the documents before editing.** The same report covers them. For each error, decide whether the document
    drifted or the change was deliberate: drift becomes a proposed edit, a deliberate change becomes a register
-   proposal. Write the findings note and wait for the user's answer on each item.
+   proposal. An `item-moved` whose note says the key phrase "is now in item" another number means the list was
+   renumbered: propose restoring the numbers. Renumbering the register instead is a register change (section 4),
+   offered only with this warning: every citation of an old number, in the documents and outside them, then names
+   another item, and no check reports it. Write the findings note and wait for the user's answer on each item.
 3. **Edit, and update the register in the same round as any deliberate change.** Before applying an approved edit,
    export its document again to a scratch file outside the round folder and search it for the anchor as plain text,
    ignoring case. The scratch export serves only this search and is not kept. The anchor must occur exactly once: with
@@ -71,8 +74,9 @@ note and, at the close, a copy of the register as `register.toml`, so `check <ro
 6. **Fetch each copy back and check it again.** Fetch every pushed copy from its destination into the round folder,
    over the old one, and run `check REGISTER --dir <round>`. Check the fetched copy, never the payload you sent: only
    the fetched copy shows what the destination changed. A `copy-stale` that remains may be the destination rewriting
-   text: compare the two blocks before proposing a copy rule. After adding an approved copy rule, run `check` and
-   `selftest` again with `--dir <round>`: the copy must come out `caught`. Last, copy the register into the folder.
+   text: compare the two blocks before proposing a copy rule. After applying a register change approved at this
+   step, make the register diff in section 4 of the note again and run `check` and `selftest` again with
+   `--dir <round>`: a copy that got a rule must come out `caught`. Last, copy the register into the folder.
 
 ## Bootstrap
 
@@ -94,14 +98,16 @@ Your note to the user, kept in the round folder, with these sections in this ord
 
 1. **Engine findings.** Every error, warning and `config` finding of the check report, once each, by code and entry.
 2. **Proposed edits.** Each names its document alias, quotes the whole paragraph it changes, gives the new paragraph,
-   and names an **anchor**: a plain-text substring of that paragraph, without Markdown syntax.
+   and names an **anchor**: a plain-text substring of that paragraph, without Markdown syntax. The new paragraph
+   changes only what the finding needs: any other rewording is a proposal of its own.
 3. **Register additions.** Every entry added this round, and every label, marker, reference or fact pattern with its
    examples. After bootstrap these need no separate approval, and every one is listed here.
 4. **Register changes, each applied only on approval.** Anything else: a value, status, date, key phrase, heading,
    minimum, a copy rule (`[[copy.rule]]`, new or changed), a narrowed or replaced pattern, a removal. Show each as
    before and after, with the document text that prompted it and the occurrences that disagree. End the section with
    a diff of the register against the previous round's kept copy.
-5. **Copies to push.** Each copy still `copy-stale` after editing, pushed only on the user's go-ahead.
+5. **Copies to push.** Filled in at step 4 of the round, and saying "after the check that follows the edits" until
+   then. Each copy still `copy-stale` after editing, pushed only on the user's go-ahead.
 6. **Unproven observations.** What your own reading noticed and no pattern can express. They carry no severity, never
    block the round, and stay out of section 1.
 

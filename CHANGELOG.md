@@ -27,3 +27,7 @@
   into its own text. It is read as CommonMark reads it, as the list's next item or the start of a new list.
 - Two synthetic Google Docs exports are parser fixtures (`tests/fixtures/exports/google-docs*.md`), which makes Google
   Docs' Markdown export the first claimed platform (R5, R49).
+- The seeded-round eval ran on Claude Code and Codex and both passed (R38). After it, `SKILL.md` says four things more
+  plainly: a renumbered list is restored and renumbering the register is offered only with a warning, an edit changes
+  only what its finding needs, the go-ahead to push is asked after the edits, and the register diff in the findings
+  note is made again after a late register change.

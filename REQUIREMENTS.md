@@ -173,16 +173,19 @@ adds no engine code beyond the commands Part A already names.
   private text and never enter the undrift repository.
 - R6. undrift may require a few conventions in the documents it checks: ids that never change (new items go at the end,
   and an answered item stays in place with a marker), and references that name their target. Bootstrap proposes a short
-  convention note for each document, added only on approval.
+  convention note for each document, added only on approval. For a renumbered list the agent proposes restoring the
+  registered numbers. Renumbering the register instead is a change under R40, offered only with a warning about the
+  citations it breaks.
 - R14. Bootstrap: the agent reads the documents and proposes register entries, grouped by kind (item lists, facts,
   decisions, retired wording, copies). The user confirms each group and can remove single entries. The selftest then
   proves the register fires on the real documents.
 - R25. The agent proposes anchored edits in the findings note, each naming its document alias, quoting the whole
-  paragraph it changes, and naming an anchor: a plain-text substring of that paragraph, without Markdown syntax. Before
-  applying, the agent confirms by plain text search, ignoring case, that the anchor occurs exactly once in a fresh
-  export. After applying, it diffs the new export against the previous one and confirms only the approved paragraphs
-  changed. Edits are applied on the user's approval, per item. A finding that calls for a register change goes in as a
-  register proposal under R40, not as an edit. An engine command that verifies anchors is deferred (D14).
+  paragraph it changes, and naming an anchor: a plain-text substring of that paragraph, without Markdown syntax. An
+  edit changes only what its finding needs: any other rewording is a proposal of its own. Before applying, the agent
+  confirms by plain text search, ignoring case, that the anchor occurs exactly once in a fresh export. After applying,
+  it diffs the new export against the previous one and confirms only the approved paragraphs changed. Edits are applied
+  on the user's approval, per item. A finding that calls for a register change goes in as a register proposal under
+  R40, not as an edit. An engine command that verifies anchors is deferred (D14).
 - R26. The engine runs no model pass. When a fact runs below its minimum occurrences, the agent looks for the reworded
   occurrence and proposes a new pattern with examples for the register; R12 and the selftest then prove it. Anything
   else the agent notices that a pattern can express goes in as a proposed register entry, and the rest of its own

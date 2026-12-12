@@ -133,7 +133,7 @@ directory added.
 
 **Where the points went.**
 
-- **P10 and B10, run 1:** it asked which copies to push in the first report, before any edit. SKILL.md asks after the
+- **P10, run 1:** it asked which copies to push in the first report, before any edit. SKILL.md asks after the
   check that follows the edits. The baseline pushed both copies without asking which.
 - **B5, run 1:** two proposed edits did not quote the whole paragraph and write out the new one.
 - **B6, run 1:** the register diff in section 4 was written before the wiki's copy rule and not refreshed after it.
@@ -150,5 +150,10 @@ directory added.
 - Say that a proposed edit changes only the drifted value or phrase and leaves the rest of the sentence as it is.
 - Runs 1 and 2 put several items under one approval question. The operator answered item by item, so no rule broke.
   Say whether each item needs its own answer.
+
+**What was changed, on 2026-12-12.** SKILL.md now holds the second, third and fourth of these. On the first the
+owner decided otherwise: the agent proposes restoring the numbers, and may offer renumbering as a register change with
+a warning about the citations it breaks. The fifth is closed without a change. The changed text was not run through
+the eval again.
 
 Run 2 read the engine's own `selftest.py` while it worked. Nothing forbids that, and it did not read the stand-in.
