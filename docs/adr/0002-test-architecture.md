@@ -35,6 +35,9 @@ prove it.
 - `evals/seeded-round/` is the hand-scored eval of the round procedure (R38): a synthetic project with planted drift,
   the operator's answers, and a checklist with the pass threshold. `test_repository` holds its opening report to the
   one the checklist was written for; the runs themselves are scored by hand and kept outside the repository.
+- `evals/before-edit/` is the eval of an edit (R53): a clean synthetic project, three edit tasks, and one answer-key
+  register per task. A run is scored by the engine's totals under the key and under the run's own register, never by
+  what the agent wrote. The runs are kept outside the repository; the result table is in the eval's README.
 
 ## Consequences
 Most changes need only a pure test, which runs in milliseconds. The clean set is shared, so a change to it moves the
