@@ -2,9 +2,10 @@
 
 Status: settled 2026-12-08, revised after two independent reviews, trimmed, split and signed off on 2026-12-10, then
 amended with the design decisions now recorded in docs/adr/ and five review fixes (dates, list numbering, reference
-selftest, diff alignment, duplicate ids), and on 2026-12-12 with the scope record and the lookup before an edit (R50
-to R53). The engine is built at version 0.1.0; plugins/undrift/HOW-IT-WORKS.md describes what it does. Ids (R, P, N, D, Q) never change, a new entry takes the next free number in its series, and a
-dropped entry stays in place marked "Withdrawn:". Entries are grouped by part, so ids are not in order.
+selftest, diff alignment, duplicate ids), and on 2026-12-12 with the scope record and the lookup before an edit (R50 to
+R53). The engine is built at version 0.1.0; plugins/undrift/HOW-IT-WORKS.md describes what it does. Ids (R, P, N, D, Q)
+never change, a new entry takes the next free number in its series, and a dropped entry stays in place marked
+"Withdrawn:". Entries are grouped by part, so ids are not in order.
 
 ## Problem
 

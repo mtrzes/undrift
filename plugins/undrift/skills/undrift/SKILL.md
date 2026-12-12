@@ -61,11 +61,12 @@ note and, at the close, a copy of the register as `register.toml`, so `check <ro
    then run `check REGISTER --dir <round>/before`. Read the `copy-stale` findings first: a block reported "only in the
    copy" may be an edit someone made there. Propose bringing it into the source, because step 5 overwrites it.
 2. **Check the documents before editing.** The same report covers them. For each error, decide whether the document
-   drifted or the change was deliberate: drift becomes a proposed edit, a deliberate change becomes a register
-   proposal. Before you propose an edit, look up its paragraph as "Before an edit" says. An `item-moved` whose note says the key phrase "is now in item" another number means the list was
-   renumbered: propose restoring the numbers. Renumbering the register instead is a register change (section 4),
-   offered only with this warning: every citation of an old number, in the documents and outside them, then names
-   another item, and no check reports it. Write the findings note and wait for the user's answer on each item.
+   drifted or the change was deliberate: drift becomes a proposed edit, a deliberate change becomes a register proposal.
+   Before you propose an edit, look up its paragraph as "Before an edit" says. An `item-moved` whose note says the key
+   phrase "is now in item" another number means the list was renumbered: propose restoring the numbers. Renumbering the
+   register instead is a register change (section 4), offered only with this warning: every citation of an old number,
+   in the documents and outside them, then names another item, and no check reports it. Write the findings note and wait
+   for the user's answer on each item.
 3. **Edit, and update the register in the same round as any deliberate change.** Before applying an approved edit,
    export its document again to a scratch file outside the round folder and search it for the anchor as plain text,
    ignoring case. The scratch export serves only this search and is not kept. The anchor must occur exactly once: with
