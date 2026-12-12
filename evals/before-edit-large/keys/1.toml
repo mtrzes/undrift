@@ -1,0 +1,227 @@
+# Answer key for task 1: The steering group moved the go-live of the helpdesk migration from 15 March 2027 to 22 March 2027.
+# Keep it away from the agents under test.
+schema_version = 1
+documents = ["plan", "billing-brief", "billing-runbook", "billing-faq", "technical-brief", "technical-runbook", "technical-faq", "onboarding-brief", "onboarding-runbook", "onboarding-faq", "enterprise-brief", "enterprise-runbook", "enterprise-faq", "partners-brief", "partners-runbook", "partners-faq", "selfservice-brief", "selfservice-runbook", "selfservice-faq", "security-brief", "security-runbook", "security-faq", "data-brief", "data-runbook", "data-faq", "training-brief", "training-runbook", "training-faq", "comms-brief", "comms-runbook", "comms-faq", "finance-brief", "finance-runbook", "finance-faq", "legal-brief", "legal-runbook", "legal-faq", "quality-brief", "quality-runbook", "quality-faq"]
+date_order = "dmy"
+months = [
+  ["january"], ["february"], ["march"], ["april"], ["may"], ["june"],
+  ["july"], ["august"], ["september"], ["october"], ["november"], ["december"],
+]
+
+[[fact]]
+id = "place-01"
+value = "2027-03-22"
+in = { plan = 1 }
+[[fact.pattern]]
+phrase = "one day: we plan the go-live on {date}"
+match = [{ text = "All thirteen teams switch on one day: we plan the go-live on 15 March 2027.", captures = "2027-03-15" }]
+
+[[fact]]
+id = "place-02"
+value = "2027-03-22"
+in = { billing-brief = 1 }
+[[fact.pattern]]
+phrase = "in the old inbox at go-live on {date}"
+match = [{ text = "Billing agents stop taking new requests in the old inbox at go-live on 15 March 2027.", captures = "2027-03-15" }]
+
+[[fact]]
+id = "place-03"
+value = "2027-03-22"
+in = { training-brief = 1 }
+[[fact.pattern]]
+phrase = "finished both courses before the go-live on {date}"
+match = [{ text = "Every agent has finished both courses before the go-live on 15 March 2027.", captures = "2027-03-15" }]
+
+[[fact]]
+id = "place-04"
+value = "2027-03-22"
+in = { comms-faq = 1 }
+[[fact.pattern]]
+phrase = "weeks before Relay Desk goes live on {date}"
+match = [{ text = "Customers hear about the change two weeks before Relay Desk goes live on 15 March 2027.", captures = "2027-03-15" }]
+
+[[fact]]
+id = "place-05"
+value = "2027-03-22"
+in = { technical-runbook = 1 }
+[[fact.pattern]]
+phrase = "is prepared the evening before go-live on {date}"
+match = [{ text = "The DNS change for the support address is prepared the evening before go-live on 15.03.2027.", captures = "2027-03-15" }]
+
+[[fact]]
+id = "place-06"
+value = "2027-03-22"
+in = { finance-brief = 1 }
+[[fact.pattern]]
+phrase = "twelve months that start with go-live on {date}"
+match = [{ text = "The licence invoice covers the twelve months that start with go-live on 15.03.2027.", captures = "2027-03-15" }]
+
+[[fact]]
+id = "place-07"
+value = "2027-03-22"
+in = { partners-faq = 1 }
+[[fact.pattern]]
+phrase = "week before Relay Desk goes live on {date}"
+match = [{ text = "Partner logins are created in the week before Relay Desk goes live on 15.03.2027.", captures = "2027-03-15" }]
+
+[[fact]]
+id = "place-08"
+value = "2027-03-22"
+in = { legal-brief = 1 }
+[[fact.pattern]]
+phrase = "agreement must be countersigned before go-live on {date}"
+match = [{ text = "The processing agreement must be countersigned before go-live on 15.03.2027.", captures = "2027-03-15" }]
+
+[[fact]]
+id = "place-09"
+value = "2027-03-22"
+in = { data-runbook = 1 }
+[[fact.pattern]]
+phrase = "import runs two nights before go-live on {date}"
+match = [{ text = "The last full import runs two nights before go-live on 2027-03-15.", captures = "2027-03-15" }]
+
+[[fact]]
+id = "place-10"
+value = "2027-03-22"
+in = { security-runbook = 1 }
+[[fact.pattern]]
+phrase = "accounts close one day before go-live on {date}"
+match = [{ text = "Access reviews for all agent accounts close one day before go-live on 2027-03-15.", captures = "2027-03-15" }]
+
+[[fact]]
+id = "place-11"
+value = "2027-03-22"
+in = { selfservice-brief = 1 }
+[[fact.pattern]]
+phrase = "links when the desk goes live on {date}"
+match = [{ text = "The help-centre articles switch to the new links when the desk goes live on 2027-03-15.", captures = "2027-03-15" }]
+
+[[fact]]
+id = "place-12"
+value = "2027-03-22"
+in = { quality-runbook = 1 }
+[[fact.pattern]]
+phrase = "the first full week after go-live on {date}"
+match = [{ text = "Sampling of replies restarts in the first full week after go-live on 2027-03-15.", captures = "2027-03-15" }]
+
+[[fact]]
+id = "place-13"
+value = "2027-03-22"
+in = { plan = 1 }
+[[fact.pattern]]
+phrase = "Training ends first, and the go-live on {date}"
+match = [{ text = "Training ends first, and the go-live on 15 March 2027 follows it.", captures = "2027-03-15" }]
+
+[[fact]]
+id = "place-14"
+value = "2027-03-22"
+in = { onboarding-brief = 1 }
+[[fact.pattern]]
+phrase = "customers who sign after the go-live on {date}"
+match = [{ text = "New customers who sign after the go-live on 15 March 2027 never see the old inbox.", captures = "2027-03-15" }]
+
+[[fact]]
+id = "place-15"
+value = "2027-03-22"
+in = { enterprise-faq = 1 }
+[[fact.pattern]]
+phrase = "line until Relay Desk goes live on {date}"
+match = [{ text = "Named contacts keep their direct line until Relay Desk goes live on 15 March 2027 and for a month after it.", captures = "2027-03-15" }]
+
+[[fact]]
+id = "place-16"
+value = "2027-03-22"
+in = { comms-brief = 1 }
+[[fact.pattern]]
+phrase = "banner from the Friday before go-live on {date}"
+match = [{ text = "The status page shows a banner from the Friday before go-live on 15 March 2027 until the Friday after it.", captures = "2027-03-15" }]
+
+[[fact]]
+id = "place-17"
+value = "2027-03-22"
+in = { plan = 1 }
+[[fact.pattern]]
+regex = "(\\d{4}-\\d{2}-\\d{2}) \\| Go-live"
+match = [{ text = "2027-03-15 | Go-live", captures = "2027-03-15" }]
+reject = ["… | Go-live"]
+
+[[fact]]
+id = "place-18"
+value = "2027-03-22"
+in = { billing-faq = 1 }
+[[fact.pattern]]
+phrase = "The old inbox turns read-only on {date}"
+match = [{ text = "The old inbox turns read-only on 15 March 2027.", captures = "2027-03-15" }]
+
+[[fact]]
+id = "place-19"
+value = "2027-03-22"
+in = { technical-brief = 1 }
+[[fact.pattern]]
+phrase = "Cut-over day is {date}"
+match = [{ text = "Cut-over day is 15.03.2027; nothing ships to production that week.", captures = "2027-03-15" }]
+
+[[fact]]
+id = "place-20"
+value = "22"
+in = { training-runbook = 1 }
+[[fact.pattern]]
+regex = "Trainers stand on the floor from Monday (\\d+) March for five"
+match = [{ text = "Trainers stand on the floor from Monday 15 March for five working days.", captures = "15" }]
+reject = ["Trainers stand on the floor from Monday … for five working days."]
+
+[[fact]]
+id = "place-21"
+value = "2027-03-22"
+in = { data-brief = 1 }
+[[fact.pattern]]
+phrase = "Tickets created before {date}"
+match = [{ text = "Tickets created before 2027-03-15 keep their old numbers.", captures = "2027-03-15" }]
+
+[[fact]]
+id = "place-22"
+value = "2027-03-22"
+in = { enterprise-brief = 1 }
+[[fact.pattern]]
+phrase = "each named contact in the week of {date}"
+match = [{ text = "Account managers call each named contact in the week of 15.03.2027.", captures = "2027-03-15" }]
+
+[[fact]]
+id = "place-23"
+value = "2027-03-22"
+in = { security-brief = 1 }
+[[fact.pattern]]
+phrase = "old inbox are revoked at 18:00 on {date}"
+match = [{ text = "Passwords of the old inbox are revoked at 18:00 on 15 March 2027.", captures = "2027-03-15" }]
+
+[[fact]]
+id = "place-24"
+value = "2027-03-22"
+in = { comms-runbook = 1 }
+[[fact.pattern]]
+phrase = "subject line: our support desk moves on {date}"
+match = [{ text = "The customer email carries the subject line: our support desk moves on 15 March 2027.", captures = "2027-03-15" }]
+
+[[fact]]
+id = "place-25"
+value = "2027-03-15"
+in = { quality-brief = 1 }
+[[fact.pattern]]
+phrase = "The annual customer survey closes on {date}"
+match = [{ text = "The annual customer survey closes on 15 March 2027.", captures = "2027-03-15" }]
+
+[[fact]]
+id = "place-26"
+value = "2027-03-15"
+in = { comms-brief = 1 }
+[[fact.pattern]]
+phrase = "emails stop when the survey closes on {date}"
+match = [{ text = "Reminder emails stop when the survey closes on 15.03.2027.", captures = "2027-03-15" }]
+
+[[fact]]
+id = "place-27"
+value = "2027-03-15"
+in = { quality-faq = 1 }
+[[fact.pattern]]
+phrase = "Survey answers received after {date}"
+match = [{ text = "Survey answers received after 2027-03-15 are not counted.", captures = "2027-03-15" }]

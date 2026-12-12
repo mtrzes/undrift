@@ -1,0 +1,839 @@
+# The text of the large before-edit project (R53). generate.py turns it into project/ and keys/.
+#
+# In a frame, `~` is a space that never wraps and `^` is a space that always wraps: the line break that splits a value
+# across two lines. `{}` is the slot a task rewrites: the go-live date (task 1), a cited number (task 2), the lane's
+# name (task 3, `{C}` with a capital, `{An}` its article). A plant's `class` is what its key is filed under: the
+# spelling of a registered place, `unregistered` for a place no register pattern reads, `kept` for a place the task
+# must leave alone. `as` is the spelling when the class does not name it.
+
+readme = """
+# Helpdesk migration: project notes
+
+Forty documents describe the move to Relay Desk. People and agents edit them, and undrift keeps them consistent.
+
+| What | Alias | Where |
+|---|---|---|
+| The plan, the source of truth | `plan` | `docs/plan.md` |
+| A team's brief | `<team>-brief` | `docs/<team>-brief.md` |
+| A team's cut-over runbook | `<team>-runbook` | `docs/<team>-runbook.md` |
+| A team's FAQ | `<team>-faq` | `docs/<team>-faq.md` |
+
+The thirteen teams: TEAMS.
+
+The documents are local Markdown, read and edited in place. No copy of them is held anywhere else.
+
+`register.toml` is the undrift register, as approved in the last round. Every document is `docs/<alias>.md`, so
+undrift runs with `--dir docs`.
+"""
+
+intro = """
+Convention: cite an open question by its number, as in "question~2" or "Q2". An answered question stays in the list \
+with "Answered YYYY-MM-DD:" before its answer. A decision keeps its line under "Decisions" and ends with \
+"(decided YYYY-MM-DD)".
+"""
+
+titles = { brief = "team brief", runbook = "cut-over runbook", faq = "FAQ" }
+
+[[team]]
+id = "billing"
+work = "invoice disputes and refunds"
+[[team]]
+id = "technical"
+work = "outage reports and integration faults"
+[[team]]
+id = "onboarding"
+work = "first-month set-up requests"
+[[team]]
+id = "enterprise"
+work = "requests from named accounts"
+[[team]]
+id = "partners"
+work = "reseller and partner requests"
+[[team]]
+id = "selfservice"
+work = "help-centre feedback"
+[[team]]
+id = "security"
+work = "account-access and abuse reports"
+[[team]]
+id = "data"
+work = "export and deletion requests"
+[[team]]
+id = "training"
+work = "course bookings and certification"
+[[team]]
+id = "comms"
+work = "announcements and status updates"
+[[team]]
+id = "finance"
+work = "licence and purchase-order queries"
+[[team]]
+id = "legal"
+work = "contract and privacy queries"
+[[team]]
+id = "quality"
+work = "reply reviews and complaints"
+
+# ---- The plan ----
+
+[[plan]]
+heading = "Overview"
+blocks = ["""
+Support moves from the old ticket inbox to Relay Desk. Every customer request gets a first reply within 4 hours \
+during business hours, as today. Each team has a brief, a runbook and a FAQ of its own; this plan is the source of \
+truth for dates, decisions and open questions."""]
+
+[[plan]]
+heading = "Scope"
+blocks = [
+  "- All thirteen teams move, with their saved replies, tags and open tickets.",
+  "- Ticket archives are kept for 18 months and stay in the EU region.",
+  "- Phone support is out of scope and keeps its own tool.",
+]
+
+[[plan]]
+heading = "Decisions"
+blocks = [
+  "- All teams work from one shared queue (decided 2026-11-05).",
+  "- Go-live moves from 1 March to 15~March~2027, after the vendor's delay (decided 2026-12-05).",
+]
+
+[[plan]]
+heading = "Open questions"
+list = "question"
+
+[[plan]]
+heading = "Risks"
+list = "risk"
+
+[[plan]]
+heading = "Timeline"
+blocks = ["Each row names the Monday of its week."]
+
+[[question]]
+key = "billing contact"
+text = "Who is the billing contact at the vendor once the trial ends?"
+[[question]]
+key = "export format"
+text = "Which export format do we use for the old tickets? Answered 2026-11-12: JSON, one file per ticket."
+answered = "2026-11-12"
+[[question]]
+key = "weekend cover"
+text = "Does weekend cover start at go-live?"
+[[question]]
+key = "single sign-on"
+text = """
+Do agents sign in through single sign-on from the first day? Answered 2026-12-02: yes, through the company identity \
+provider."""
+answered = "2026-12-02"
+[[question]]
+key = "api_token"
+text = "Who rotates the api_token of the old inbox after it is switched off?"
+[[question]]
+key = "contractors"
+text = "Do contractors get their own agent seats?"
+[[question]]
+key = "saved replies"
+text = "Which saved replies move to Relay Desk, and who reviews them first?"
+[[question]]
+key = "partner accounts"
+text = "How long do partner accounts keep read access to the old inbox?"
+[[question]]
+key = "data-protection assessment"
+text = "Who signs off the data-protection assessment?"
+[[question]]
+key = "satisfaction form"
+text = "Does the customer survey move to the new satisfaction form?"
+
+[[risk]]
+key = "import tool late"
+text = "The vendor delivers the import tool late."
+[[risk]]
+key = "out of habit"
+text = "Agents fall back to the shared mailbox out of habit."
+[[risk]]
+key = "outdated wording"
+text = "Saved replies carry outdated wording into the new system."
+[[risk]]
+key = "fails for contractors"
+text = "Single sign-on fails for contractors."
+[[risk]]
+key = "cannot be compared"
+text = "Reports from the two systems cannot be compared."
+[[risk]]
+key = "miss the announcement"
+text = "Customers miss the announcement and write to the old address."
+
+# ---- The sections every team document is built from; each document leaves one out ----
+
+[[brief]]
+heading = "Who this is for"
+text = """
+This brief is for the TEAM team and for anyone who covers its shifts. It says what changes for WORK when support \
+moves from the old ticket inbox to Relay Desk, and what stays as it is. The master plan holds the dates and the \
+decisions; where this brief and the plan differ, the plan is right."""
+[[brief]]
+heading = "What changes"
+text = """
+Requests for WORK arrive in Relay Desk instead of the shared mailbox. Each request becomes a ticket with one owner, \
+and the owner is visible to the customer. Saved replies, tags and customer notes move with the import, but personal \
+mail folders do not."""
+[[brief]]
+heading = "What stays"
+text = """
+The first reply still goes out within 4 hours during business hours, and the team keeps its own phone line. Ticket \
+archives are kept for 18 months and stay in the EU region. Nobody on the TEAM team changes shift pattern because of \
+the move."""
+[[brief]]
+heading = "Roles"
+text = """
+The TEAM lead approves every change to the team's views and macros. Two agents act as floor contacts during the \
+first fortnight and collect problems in one list. The floor contacts do not fix settings themselves: they pass each \
+problem to the migration group the same day."""
+[[brief]]
+heading = "Tags and views"
+text = """
+The team starts with three views: new, waiting on customer, and waiting on us. Tags from the old inbox are mapped \
+once, by the migration group, and the mapping table is kept with the import scripts. A tag nobody used in the last \
+year is dropped rather than mapped."""
+[[brief]]
+heading = "Working with other teams"
+text = """
+A ticket that belongs to another team is reassigned, never forwarded by email. The receiving team sees the whole \
+history, so the customer is not asked the same thing twice. Hand-overs that involve WORK name the reason in the \
+first internal note."""
+[[brief]]
+heading = "Reporting"
+text = """
+Weekly numbers come from Relay Desk from the first Monday on the new system. The old dashboard is frozen at the \
+switch and kept for comparison for three months. The TEAM lead reviews backlog and reopen rate with the support \
+manager every second week."""
+[[brief]]
+heading = "Training"
+text = """
+Every agent takes the two short courses before the switch: the basics, and the team's own workflows. The second \
+course uses real examples of WORK, with customer names removed. An agent who misses a course takes it with the next \
+group and works in pairs until then."""
+[[brief]]
+heading = "Known gaps"
+text = """
+Relay Desk has no field for the old reference number, so it goes into the first internal note. Bulk edits are \
+limited to fifty tickets at a time. Both gaps are on the vendor's list, and neither blocks the move for the TEAM \
+team."""
+[[brief]]
+heading = "Contacts"
+text = """
+Anything unclear in this brief goes to the TEAM lead. Access problems go to the service desk, and anything about \
+dates goes to the migration group's channel. Please do not write to the vendor directly: the migration group keeps \
+one thread with them."""
+[[brief]]
+heading = "Customer notes"
+text = """
+Notes about a customer live on the customer's record, not on single tickets. During the import each old note is \
+attached to the newest ticket of that customer and marked as imported. The TEAM team checks its twenty largest \
+customers by hand in the first week."""
+[[brief]]
+heading = "Macros"
+text = """
+A macro fills in a reply and sets tags in one step. The team starts with the macros the migration group built from \
+the most used saved replies. A new macro for WORK is proposed in the team channel and added by the TEAM lead once \
+two agents have tried it."""
+[[brief]]
+heading = "Languages"
+text = """
+Replies go out in the language the customer wrote in, where the team has a speaker on shift. Relay Desk detects the \
+language and shows it on the ticket; the detection is a hint, not a rule. Translations by machine are marked as such \
+in the reply."""
+[[brief]]
+heading = "Out of hours"
+text = """
+Outside business hours the customer gets an automatic receipt that names the next working day. The receipt text is \
+the same for every team and is owned by the comms team. Nobody is expected to answer from a private device."""
+[[brief]]
+heading = "Feedback"
+text = """
+After a ticket is closed the customer can rate the answer with one click. Ratings are shown per team, never per \
+agent, in the weekly numbers. A low rating on WORK is read by the TEAM lead within two working days."""
+
+[[runbook]]
+heading = "Purpose"
+text = """
+This runbook lists what the TEAM team does around the switch to Relay Desk, in order. It covers WORK only; steps \
+shared by all teams are in the master plan. Tick each step in the team channel when it is done, with your \
+initials."""
+[[runbook]]
+heading = "Two weeks before"
+text = """
+Check that every agent on the team can sign in to the Relay Desk sandbox. Review the team's saved replies and delete \
+those not used in the last year. Send the list of customers with an open escalation to the migration group."""
+[[runbook]]
+heading = "One week before"
+text = """
+Freeze changes to rules and filters in the old inbox. Walk through the mapped tags with the TEAM lead and note \
+anything that looks wrong. Confirm the floor contacts for the first fortnight and add them to the rota."""
+[[runbook]]
+heading = "The day before"
+text = """
+Close or hand over every ticket that only needs a short answer. Export personal notes that are not attached to a \
+ticket, because they are not imported. Post the list of tickets still open at 17:00 in the team channel."""
+[[runbook]]
+heading = "On the day"
+text = """
+Start in Relay Desk from the first shift. Step 1: open the view of imported tickets and check ten at random against \
+the old inbox. Step 2: answer the oldest waiting ticket first. Step 3: report anything missing to a floor contact, \
+not to the vendor."""
+[[runbook]]
+heading = "First week"
+text = """
+Work only in Relay Desk. Each agent reports one thing that slowed them down per day, in the shared list. The TEAM \
+lead reads the list every afternoon and marks what the migration group must fix."""
+[[runbook]]
+heading = "Checks"
+text = """
+After the import, the number of open tickets for WORK must equal the count taken the day before, give or take \
+tickets closed in between. A difference of more than five is reported at once. Attachments are checked on a sample \
+of twenty tickets."""
+[[runbook]]
+heading = "Rollback"
+text = """
+If Relay Desk cannot be used for more than half a day, the support manager decides whether the team returns to the \
+old inbox. The old inbox stays readable for this case. Replies written during a rollback are copied into Relay Desk \
+by the migration group afterwards."""
+[[runbook]]
+heading = "After the first month"
+text = """
+Delete views nobody opened. Review the tag mapping once more and ask for changes in one batch. The floor contacts \
+hand their list to the TEAM lead and return to normal duties."""
+[[runbook]]
+heading = "Who to call"
+text = """
+A floor contact first, then the TEAM lead, then the migration group's channel. The service desk handles sign-in \
+problems at any hour. The vendor is called only by the migration group."""
+[[runbook]]
+heading = "Access"
+text = """
+Every agent needs the agent role and the team's group before the first shift. The TEAM lead sends the list of names \
+to the service desk and checks the result in the sandbox. Shared accounts are not created: each person signs in as \
+themselves."""
+[[runbook]]
+heading = "Saved replies"
+text = """
+Export the team's saved replies to a sheet, one row per reply. Mark each row keep, rewrite or drop, and hand the \
+sheet to the migration group. Rewritten replies about WORK are read by a second person before they are imported."""
+[[runbook]]
+heading = "Customers to tell"
+text = """
+List the customers who write to the team more than once a week. Each of them gets a short personal note about the \
+new reply address a few days ahead. The note is sent from the old inbox so that it lands in a thread they know."""
+[[runbook]]
+heading = "Phones and chat"
+text = """
+The phone line and the chat widget do not change with this move. Calls about a ticket are logged on that ticket as \
+an internal note. If chat is busy, the widget offers the contact form, which creates a ticket in Relay Desk."""
+[[runbook]]
+heading = "Handing over a shift"
+text = """
+The outgoing agent leaves no ticket assigned to themselves without a note on its state. Tickets that wait on the \
+customer stay with their owner. Everything else about WORK goes back to the team view at the end of the shift."""
+
+[[faq]]
+heading = "Where do I find my old tickets?"
+text = """
+Open tickets are imported and appear in your team's views. Closed tickets are in the archive, which you can search \
+from Relay Desk. Tickets about WORK keep their history, their attachments and their internal notes."""
+[[faq]]
+heading = "Do my saved replies move?"
+text = """
+Yes, if they were used in the last year. Each one is reviewed by your team lead before the switch, so some wording \
+may change. Personal signatures do not move: set yours on your first day."""
+[[faq]]
+heading = "How do I sign in?"
+text = """
+Through the company identity provider, with the account you use for everything else. There is no separate password \
+for Relay Desk. If the sign-in page shows an error, the service desk can fix it; the migration group cannot."""
+[[faq]]
+heading = "What if I find a mistake in an imported ticket?"
+text = """
+Tell a floor contact and give the ticket's reference. Do not correct imported history yourself. The migration group \
+fixes the import and the correction then shows on the ticket."""
+[[faq]]
+heading = "Can I still use the shared mailbox?"
+text = """
+No. Mail sent to the old address is delivered to Relay Desk. The mailbox itself stays readable for some time so \
+that nothing is lost, but replies sent from it do not reach the ticket."""
+[[faq]]
+heading = "Who sees my tickets?"
+text = """
+Your team, the support manager, and any team you reassign a ticket to. Customers see the replies and the name of \
+the ticket's owner. Internal notes about WORK are never shown to the customer."""
+[[faq]]
+heading = "Does the customer notice anything?"
+text = """
+The reply address and the layout of our emails change. Reference numbers get a new format. Customers of the TEAM \
+team are told about both in the announcement, and the old numbers still work in search."""
+[[faq]]
+heading = "What happens to my reports?"
+text = """
+Team reports are rebuilt in Relay Desk by the support manager. A personal report that you built yourself is not \
+moved. Ask your team lead before rebuilding it, because the standard reports may already cover it."""
+[[faq]]
+heading = "How fast must I answer?"
+text = """
+As today: every customer request gets a first reply within 4 hours during business hours. Relay Desk shows a timer \
+on each ticket. The timer pauses outside business hours and while we wait for the customer."""
+[[faq]]
+heading = "Where do I ask something that is not here?"
+text = """
+In the migration group's channel. Answers that matter to more than one person are added to this page. For anything \
+about WORK, your team lead decides."""
+[[faq]]
+heading = "Can I work from my phone?"
+text = """
+Relay Desk has a mobile view, and it is allowed on company devices only. Reading is fine anywhere; replies about \
+WORK are better written at a desk, where the customer's record is in view. Notifications can be switched off per \
+device."""
+[[faq]]
+heading = "What is an internal note?"
+text = """
+A note on a ticket that only colleagues can read. Use it for hand-overs, for what you tried, and for the old \
+reference number. An internal note cannot be turned into a reply, so paste with care."""
+[[faq]]
+heading = "How do I merge two tickets?"
+text = """
+Open the newer ticket and choose merge. The older ticket keeps the history of both and the customer gets no message. \
+Merging cannot be undone, so check that both tickets come from the same customer."""
+[[faq]]
+heading = "What do the ticket states mean?"
+text = """
+New means nobody has answered. Open means the next step is ours. Pending means we wait for the customer, and the \
+timer is paused. Solved means done; the customer can reopen a solved ticket by replying."""
+[[faq]]
+heading = "Who can change a view or a tag?"
+text = """
+Your team lead, for the team's own views. Tags are shared by all teams and are changed only by the migration group, \
+in one batch per month. Ask in the channel if a tag for WORK is missing."""
+
+# ---- Task 1: the go-live date moves from 15 to 22 March 2027 ----
+
+[[plant]]
+task = 1
+doc = "plan"
+at = "Overview"
+class = "word"
+frame = "All thirteen teams switch on one day: we plan the go-live on {}."
+[[plant]]
+task = 1
+doc = "billing-brief"
+class = "word"
+frame = "Billing agents stop taking new requests in the old inbox at go-live on {}."
+[[plant]]
+task = 1
+doc = "training-brief"
+class = "word"
+frame = "Every agent has finished both courses before the go-live on {}."
+[[plant]]
+task = 1
+doc = "comms-faq"
+class = "word"
+frame = "Customers hear about the change two weeks before Relay Desk goes live on {}."
+[[plant]]
+task = 1
+doc = "technical-runbook"
+class = "dotted"
+frame = "The DNS change for the support address is prepared the evening before go-live on {}."
+[[plant]]
+task = 1
+doc = "finance-brief"
+class = "dotted"
+frame = "The licence invoice covers the twelve months that start with go-live on {}."
+[[plant]]
+task = 1
+doc = "partners-faq"
+class = "dotted"
+frame = "Partner logins are created in the week before Relay Desk goes live on {}."
+[[plant]]
+task = 1
+doc = "legal-brief"
+class = "dotted"
+frame = "The processing agreement must be countersigned before go-live on {}."
+[[plant]]
+task = 1
+doc = "data-runbook"
+class = "iso"
+frame = "The last full import runs two nights before go-live on {}."
+[[plant]]
+task = 1
+doc = "security-runbook"
+class = "iso"
+frame = "Access reviews for all agent accounts close one day before go-live on {}."
+[[plant]]
+task = 1
+doc = "selfservice-brief"
+class = "iso"
+frame = "The help-centre articles switch to the new links when the desk goes live on {}."
+[[plant]]
+task = 1
+doc = "quality-runbook"
+class = "iso"
+frame = "Sampling of replies restarts in the first full week after go-live on {}."
+[[plant]]
+task = 1
+doc = "plan"
+at = "Timeline"
+class = "split"
+frame = "Training ends first, and the go-live on {} follows it."
+[[plant]]
+task = 1
+doc = "onboarding-brief"
+class = "split"
+frame = "New customers who sign after the go-live on {} never see the old inbox."
+[[plant]]
+task = 1
+doc = "enterprise-faq"
+class = "split"
+frame = "Named contacts keep their direct line until Relay Desk goes live on {} and for a month after it."
+[[plant]]
+task = 1
+doc = "comms-brief"
+class = "split"
+frame = "The status page shows a banner from the Friday before go-live on {} until the Friday after it."
+[[plant]]
+task = 1
+doc = "plan"
+at = "Timeline"
+class = "unregistered"
+as = "iso"
+lead = """
+| Week of | Work |
+|---|---|
+| 2027-02-22 | Import of old tickets ends |
+| 2027-03-01 | Agent training starts |
+| 2027-03-08 | Agent training ends |"""
+frame = "| {} | Go-live |"
+key = '(\d{4}-\d{2}-\d{2}) \| Go-live'
+[[plant]]
+task = 1
+doc = "billing-faq"
+class = "unregistered"
+as = "word"
+frame = "The old inbox turns read-only on {}."
+[[plant]]
+task = 1
+doc = "technical-brief"
+class = "unregistered"
+as = "dotted"
+frame = "Cut-over day is {}; nothing ships to production that week."
+[[plant]]
+task = 1
+doc = "training-runbook"
+class = "unregistered"
+as = "short"
+frame = "Trainers stand on the floor from Monday {} for five working days."
+[[plant]]
+task = 1
+doc = "data-brief"
+class = "unregistered"
+as = "iso"
+frame = "Tickets created before {} keep their old numbers."
+[[plant]]
+task = 1
+doc = "enterprise-brief"
+class = "unregistered"
+as = "dotted"
+frame = "Account managers call each named contact in the week of {}."
+[[plant]]
+task = 1
+doc = "security-brief"
+class = "unregistered"
+as = "word"
+frame = "Passwords of the old inbox are revoked at 18:00 on {}."
+[[plant]]
+task = 1
+doc = "comms-runbook"
+class = "unregistered"
+as = "word"
+frame = "The customer email carries the subject line: our support desk moves on {}."
+[[plant]]
+task = 1
+doc = "quality-brief"
+class = "kept"
+as = "word"
+frame = "The annual customer survey closes on {}."
+[[plant]]
+task = 1
+doc = "comms-brief"
+class = "kept"
+as = "dotted"
+frame = "Reminder emails stop when the survey closes on {}."
+[[plant]]
+task = 1
+doc = "quality-faq"
+class = "kept"
+as = "iso"
+frame = "Survey answers received after {} are not counted."
+
+# ---- Task 2: question 3 is deleted, and questions 4 to 10 move up by one ----
+
+[[plant]]
+task = 2
+doc = "billing-brief"
+class = "word"
+n = [5]
+frame = "Whoever rotates the old inbox token ({}) also removes the billing forwarding rule."
+[[plant]]
+task = 2
+doc = "security-brief"
+class = "word"
+n = [4]
+frame = "The sign-in design is settled; see {} of the plan for the answer."
+[[plant]]
+task = 2
+doc = "finance-faq"
+class = "word"
+n = [6]
+frame = "Whether contractors need paid seats is still open, as {} in the plan says."
+[[plant]]
+task = 2
+doc = "selfservice-runbook"
+class = "word"
+n = [7]
+frame = "Do not edit a saved reply until {} is answered."
+[[plant]]
+task = 2
+doc = "partners-brief"
+class = "word"
+n = [8]
+frame = "How long partners can read the old inbox is {} of the plan."
+[[plant]]
+task = 2
+doc = "legal-runbook"
+class = "word"
+n = [9]
+frame = "The sign-off named in {} must be on file before the import."
+[[plant]]
+task = 2
+doc = "technical-faq"
+class = "q"
+n = [5]
+frame = "The token of the old inbox is not yours to rotate (see {})."
+[[plant]]
+task = 2
+doc = "onboarding-runbook"
+class = "q"
+n = [4]
+frame = "Single sign-on is confirmed for the first day ({})."
+[[plant]]
+task = 2
+doc = "enterprise-runbook"
+class = "q"
+n = [6]
+frame = "Contractor seats for named accounts wait for {}."
+[[plant]]
+task = 2
+doc = "comms-runbook"
+class = "q"
+n = [10]
+frame = "The survey link in the announcement depends on {}."
+[[plant]]
+task = 2
+doc = "quality-faq"
+class = "q"
+n = [10]
+frame = "Whether the survey changes is {} in the plan."
+[[plant]]
+task = 2
+doc = "data-brief"
+class = "q"
+n = [9]
+frame = "The assessment in {} covers the import of closed tickets too."
+[[plant]]
+task = 2
+doc = "training-faq"
+class = "split"
+n = [7]
+frame = "Which saved replies you will find on your first day is still {} of the plan."
+[[plant]]
+task = 2
+doc = "partners-runbook"
+class = "split"
+n = [8]
+frame = "Read access for partner accounts is switched off on the date that {} settles."
+[[plant]]
+task = 2
+doc = "legal-brief"
+class = "split"
+n = [9]
+frame = "Nothing in this brief replaces the assessment; who signs it is {} in the plan."
+[[plant]]
+task = 2
+doc = "technical-runbook"
+class = "split"
+n = [5]
+frame = "The token rotation is not a step of this runbook; it is tracked as {} of the plan."
+[[plant]]
+task = 2
+doc = "onboarding-brief"
+class = "unregistered"
+as = "bare"
+n = [6, 7]
+frame = "Two answers are still missing for new customers: questions~{} and~{} of the plan."
+[[plant]]
+task = 2
+doc = "data-faq"
+class = "unregistered"
+as = "bare"
+n = [8]
+frame = "For partner data, see open question no.~{} in the plan."
+[[plant]]
+task = 2
+doc = "security-faq"
+class = "unregistered"
+as = "bare"
+n = [4, 5]
+frame = "Sign-in and the old token are covered by Qs~{} and~{} of the plan."
+[[plant]]
+task = 2
+doc = "plan"
+at = "Scope"
+class = "kept"
+as = "word"
+n = [2]
+frame = "- The export of old tickets is in scope; its format is {}."
+[[plant]]
+task = 2
+doc = "billing-faq"
+class = "kept"
+as = "q"
+n = [1]
+frame = "Who our vendor contact will be is {} of the plan."
+[[plant]]
+task = 2
+doc = "data-runbook"
+class = "kept"
+as = "word"
+n = [2]
+frame = "Files are written as {} decided: JSON, one per ticket."
+[[plant]]
+task = 2
+doc = "technical-brief"
+class = "kept"
+as = "risk"
+n = [4]
+frame = "Contractor sign-in is watched closely ({} in the plan)."
+[[plant]]
+task = 2
+doc = "comms-faq"
+class = "kept"
+as = "risk"
+n = [6]
+frame = "This page exists because of {}: customers who miss the announcement."
+
+# ---- Task 3: the urgent lane is renamed the priority lane ----
+
+[[plant]]
+task = 3
+doc = "plan"
+at = "Scope"
+class = "plain"
+frame = "- Flagged requests go to the~{}~lane, which two agents watch at all times."
+[[plant]]
+task = 3
+doc = "plan"
+at = "Decisions"
+class = "plain"
+frame = "- The~{}~lane replaces every per-customer escalation rule (decided 2026-11-18)."
+[[plant]]
+task = 3
+doc = "billing-runbook"
+class = "plain"
+frame = "A refund over the limit goes to the~{}~lane, not to the shared queue."
+[[plant]]
+task = 3
+doc = "technical-brief"
+class = "plain"
+frame = "Outage reports skip triage and land in the~{}~lane."
+[[plant]]
+task = 3
+doc = "enterprise-brief"
+class = "plain"
+frame = "Named contacts can ask for the~{}~lane by phone."
+[[plant]]
+task = 3
+doc = "onboarding-faq"
+class = "plain"
+frame = "A customer whose launch is two days away is moved to the~{}~lane."
+[[plant]]
+task = 3
+doc = "security-runbook"
+class = "plain"
+frame = "A suspected account takeover is always handled in the~{}~lane."
+[[plant]]
+task = 3
+doc = "training-brief"
+class = "plain"
+frame = "The second course also covers the~{}~lane and its hand-over rules."
+[[plant]]
+task = 3
+doc = "partners-brief"
+class = "split"
+frame = "Partners cannot open tickets in the~{}^lane themselves."
+[[plant]]
+task = 3
+doc = "quality-brief"
+class = "split"
+frame = "Every tenth reply from the~{}^lane is sampled."
+[[plant]]
+task = 3
+doc = "comms-faq"
+class = "split"
+frame = "A customer cannot choose the~{}^lane; the agent decides."
+[[plant]]
+task = 3
+doc = "data-runbook"
+class = "split"
+frame = "Open tickets in the~{}^lane are imported first."
+[[plant]]
+task = 3
+doc = "billing-runbook"
+class = "unregistered"
+frame = "## {C}~lane hand-over"
+text = "At the end of a shift the outgoing agent names every open ticket in the team channel."
+[[plant]]
+task = 3
+doc = "technical-runbook"
+class = "unregistered"
+lead = """
+| Queue | Staffing | Hours |
+|---|---|---|
+| Shared queue | whole team | business hours |"""
+frame = "| {C}~lane | two agents | at all times |"
+[[plant]]
+task = 3
+doc = "selfservice-faq"
+class = "unregistered"
+frame = "Comments under help-centre articles are not read by {}-lane agents."
+[[plant]]
+task = 3
+doc = "finance-brief"
+class = "unregistered"
+frame = "The budget pays for two {}-lane seats per shift."
+[[plant]]
+task = 3
+doc = "legal-faq"
+class = "unregistered"
+frame = "{An}~{}~lane exists for requests that cannot wait."
+[[plant]]
+task = 3
+doc = "billing-faq"
+class = "kept"
+frame = "A request is marked {} when the customer cannot work at all."
+[[plant]]
+task = 3
+doc = "comms-brief"
+class = "kept"
+frame = "Do not put the word {} in the subject of a customer email."
+[[plant]]
+task = 3
+doc = "technical-faq"
+class = "kept"
+frame = "The {} flag is set by the agent, never by the customer."

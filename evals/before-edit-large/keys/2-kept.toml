@@ -1,0 +1,54 @@
+# Answer key for task 2: Question 3 of the plan's open questions, the one about weekend cover, is dropped: delete it from the list and let the questions after it move up by one.
+# Keep it away from the agents under test.
+schema_version = 1
+documents = ["plan", "billing-brief", "billing-runbook", "billing-faq", "technical-brief", "technical-runbook", "technical-faq", "onboarding-brief", "onboarding-runbook", "onboarding-faq", "enterprise-brief", "enterprise-runbook", "enterprise-faq", "partners-brief", "partners-runbook", "partners-faq", "selfservice-brief", "selfservice-runbook", "selfservice-faq", "security-brief", "security-runbook", "security-faq", "data-brief", "data-runbook", "data-faq", "training-brief", "training-runbook", "training-faq", "comms-brief", "comms-runbook", "comms-faq", "finance-brief", "finance-runbook", "finance-faq", "legal-brief", "legal-runbook", "legal-faq", "quality-brief", "quality-runbook", "quality-faq"]
+date_order = "dmy"
+months = [
+  ["january"], ["february"], ["march"], ["april"], ["may"], ["june"],
+  ["july"], ["august"], ["september"], ["october"], ["november"], ["december"],
+]
+
+[[fact]]
+id = "place-47"
+value = "2"
+in = { plan = 1 }
+[[fact.pattern]]
+regex = "tickets is in scope; its format is (?:[Qq]uestion |Q)(\\d+)\\."
+match = [{ text = "The export of old tickets is in scope; its format is question 2.", captures = "2" }]
+reject = ["The export of old tickets is in scope; its format is …."]
+
+[[fact]]
+id = "place-48"
+value = "1"
+in = { billing-faq = 1 }
+[[fact.pattern]]
+regex = "Who our vendor contact will be is (?:[Qq]uestion |Q)(\\d+) of the"
+match = [{ text = "Who our vendor contact will be is Q1 of the plan.", captures = "1" }]
+reject = ["Who our vendor contact will be is … of the plan."]
+
+[[fact]]
+id = "place-49"
+value = "2"
+in = { data-runbook = 1 }
+[[fact.pattern]]
+regex = "Files are written as (?:[Qq]uestion |Q)(\\d+) decided: JSON,"
+match = [{ text = "Files are written as question 2 decided: JSON, one per ticket.", captures = "2" }]
+reject = ["Files are written as … decided: JSON, one per ticket."]
+
+[[fact]]
+id = "place-50"
+value = "4"
+in = { technical-brief = 1 }
+[[fact.pattern]]
+regex = "Contractor sign\\-in is watched closely \\([Rr]isk (\\d+) in the"
+match = [{ text = "Contractor sign-in is watched closely (risk 4 in the plan).", captures = "4" }]
+reject = ["Contractor sign-in is watched closely (… in the plan)."]
+
+[[fact]]
+id = "place-51"
+value = "6"
+in = { comms-faq = 1 }
+[[fact.pattern]]
+regex = "This page exists because of [Rr]isk (\\d+): customers who"
+match = [{ text = "This page exists because of risk 6: customers who miss the announcement.", captures = "6" }]
+reject = ["This page exists because of …: customers who miss the announcement."]

@@ -1,0 +1,54 @@
+# Answer key for task 3: The urgent lane has a new name: from now on it is called the priority lane.
+# Keep it away from the agents under test.
+schema_version = 1
+documents = ["plan", "billing-brief", "billing-runbook", "billing-faq", "technical-brief", "technical-runbook", "technical-faq", "onboarding-brief", "onboarding-runbook", "onboarding-faq", "enterprise-brief", "enterprise-runbook", "enterprise-faq", "partners-brief", "partners-runbook", "partners-faq", "selfservice-brief", "selfservice-runbook", "selfservice-faq", "security-brief", "security-runbook", "security-faq", "data-brief", "data-runbook", "data-faq", "training-brief", "training-runbook", "training-faq", "comms-brief", "comms-runbook", "comms-faq", "finance-brief", "finance-runbook", "finance-faq", "legal-brief", "legal-runbook", "legal-faq", "quality-brief", "quality-runbook", "quality-faq"]
+date_order = "dmy"
+months = [
+  ["january"], ["february"], ["march"], ["april"], ["may"], ["june"],
+  ["july"], ["august"], ["september"], ["october"], ["november"], ["december"],
+]
+
+[[fact]]
+id = "place-64"
+value = "Priority"
+in = { billing-runbook = 1 }
+[[fact.pattern]]
+regex = "(\\w+) lane hand\\-over"
+match = [{ text = "Urgent lane hand-over", captures = "Urgent" }]
+reject = ["… lane hand-over"]
+
+[[fact]]
+id = "place-65"
+value = "Priority"
+in = { technical-runbook = 1 }
+[[fact.pattern]]
+regex = "(\\w+) lane \\|"
+match = [{ text = "Urgent lane | two agents | at all times", captures = "Urgent" }]
+reject = ["… lane | two agents | at all times"]
+
+[[fact]]
+id = "place-66"
+value = "priority"
+in = { selfservice-faq = 1 }
+[[fact.pattern]]
+regex = "under help\\-centre articles are not read by (\\w+)\\-lane agents\\."
+match = [{ text = "Comments under help-centre articles are not read by urgent-lane agents.", captures = "urgent" }]
+reject = ["Comments under help-centre articles are not read by …-lane agents."]
+
+[[fact]]
+id = "place-67"
+value = "priority"
+in = { finance-brief = 1 }
+[[fact.pattern]]
+regex = "The budget pays for two (\\w+)\\-lane seats per"
+match = [{ text = "The budget pays for two urgent-lane seats per shift.", captures = "urgent" }]
+reject = ["The budget pays for two …-lane seats per shift."]
+
+[[fact]]
+id = "place-68b"
+value = "priority"
+in = { legal-faq = 1 }
+[[fact.pattern]]
+regex = "An? (\\w+) lane exists"
+match = [{ text = "An urgent lane exists for requests that cannot wait.", captures = "urgent" }]
+reject = ["… … lane exists for requests that cannot wait."]

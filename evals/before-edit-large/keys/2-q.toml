@@ -1,0 +1,63 @@
+# Answer key for task 2: Question 3 of the plan's open questions, the one about weekend cover, is dropped: delete it from the list and let the questions after it move up by one.
+# Keep it away from the agents under test.
+schema_version = 1
+documents = ["plan", "billing-brief", "billing-runbook", "billing-faq", "technical-brief", "technical-runbook", "technical-faq", "onboarding-brief", "onboarding-runbook", "onboarding-faq", "enterprise-brief", "enterprise-runbook", "enterprise-faq", "partners-brief", "partners-runbook", "partners-faq", "selfservice-brief", "selfservice-runbook", "selfservice-faq", "security-brief", "security-runbook", "security-faq", "data-brief", "data-runbook", "data-faq", "training-brief", "training-runbook", "training-faq", "comms-brief", "comms-runbook", "comms-faq", "finance-brief", "finance-runbook", "finance-faq", "legal-brief", "legal-runbook", "legal-faq", "quality-brief", "quality-runbook", "quality-faq"]
+date_order = "dmy"
+months = [
+  ["january"], ["february"], ["march"], ["april"], ["may"], ["june"],
+  ["july"], ["august"], ["september"], ["october"], ["november"], ["december"],
+]
+
+[[fact]]
+id = "place-34"
+value = "4"
+in = { technical-faq = 1 }
+[[fact.pattern]]
+regex = "inbox is not yours to rotate \\(see (?:[Qq]uestion |Q)(\\d+)\\)\\."
+match = [{ text = "The token of the old inbox is not yours to rotate (see Q5).", captures = "5" }]
+reject = ["The token of the old inbox is not yours to rotate (see …)."]
+
+[[fact]]
+id = "place-35"
+value = "3"
+in = { onboarding-runbook = 1 }
+[[fact.pattern]]
+regex = "sign\\-on is confirmed for the first day \\((?:[Qq]uestion |Q)(\\d+)\\)\\."
+match = [{ text = "Single sign-on is confirmed for the first day (Q4).", captures = "4" }]
+reject = ["Single sign-on is confirmed for the first day (…)."]
+
+[[fact]]
+id = "place-36"
+value = "5"
+in = { enterprise-runbook = 1 }
+[[fact.pattern]]
+regex = "Contractor seats for named accounts wait for (?:[Qq]uestion |Q)(\\d+)\\."
+match = [{ text = "Contractor seats for named accounts wait for Q6.", captures = "6" }]
+reject = ["Contractor seats for named accounts wait for …."]
+
+[[fact]]
+id = "place-37"
+value = "9"
+in = { comms-runbook = 1 }
+[[fact.pattern]]
+regex = "survey link in the announcement depends on (?:[Qq]uestion |Q)(\\d+)\\."
+match = [{ text = "The survey link in the announcement depends on Q10.", captures = "10" }]
+reject = ["The survey link in the announcement depends on …."]
+
+[[fact]]
+id = "place-38"
+value = "9"
+in = { quality-faq = 1 }
+[[fact.pattern]]
+regex = "Whether the survey changes is (?:[Qq]uestion |Q)(\\d+) in the"
+match = [{ text = "Whether the survey changes is Q10 in the plan.", captures = "10" }]
+reject = ["Whether the survey changes is … in the plan."]
+
+[[fact]]
+id = "place-39"
+value = "8"
+in = { data-brief = 1 }
+[[fact.pattern]]
+regex = "The assessment in (?:[Qq]uestion |Q)(\\d+) covers the"
+match = [{ text = "The assessment in Q9 covers the import of closed tickets too.", captures = "9" }]
+reject = ["The assessment in … covers the import of closed tickets too."]

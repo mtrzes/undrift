@@ -1,0 +1,36 @@
+# Answer key for task 3: The urgent lane has a new name: from now on it is called the priority lane.
+# Keep it away from the agents under test.
+schema_version = 1
+documents = ["plan", "billing-brief", "billing-runbook", "billing-faq", "technical-brief", "technical-runbook", "technical-faq", "onboarding-brief", "onboarding-runbook", "onboarding-faq", "enterprise-brief", "enterprise-runbook", "enterprise-faq", "partners-brief", "partners-runbook", "partners-faq", "selfservice-brief", "selfservice-runbook", "selfservice-faq", "security-brief", "security-runbook", "security-faq", "data-brief", "data-runbook", "data-faq", "training-brief", "training-runbook", "training-faq", "comms-brief", "comms-runbook", "comms-faq", "finance-brief", "finance-runbook", "finance-faq", "legal-brief", "legal-runbook", "legal-faq", "quality-brief", "quality-runbook", "quality-faq"]
+date_order = "dmy"
+months = [
+  ["january"], ["february"], ["march"], ["april"], ["may"], ["june"],
+  ["july"], ["august"], ["september"], ["october"], ["november"], ["december"],
+]
+
+[[fact]]
+id = "place-69"
+value = "urgent"
+in = { billing-faq = 1 }
+[[fact.pattern]]
+regex = "A request is marked (\\w+) when the"
+match = [{ text = "A request is marked urgent when the customer cannot work at all.", captures = "urgent" }]
+reject = ["A request is marked … when the customer cannot work at all."]
+
+[[fact]]
+id = "place-70"
+value = "urgent"
+in = { comms-brief = 1 }
+[[fact.pattern]]
+regex = "Do not put the word (\\w+) in the"
+match = [{ text = "Do not put the word urgent in the subject of a customer email.", captures = "urgent" }]
+reject = ["Do not put the word … in the subject of a customer email."]
+
+[[fact]]
+id = "place-71"
+value = "urgent"
+in = { technical-faq = 1 }
+[[fact.pattern]]
+regex = "The (\\w+) flag is"
+match = [{ text = "The urgent flag is set by the agent, never by the customer.", captures = "urgent" }]
+reject = ["The … flag is set by the agent, never by the customer."]

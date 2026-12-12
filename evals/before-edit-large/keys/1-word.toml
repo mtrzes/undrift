@@ -1,0 +1,41 @@
+# Answer key for task 1: The steering group moved the go-live of the helpdesk migration from 15 March 2027 to 22 March 2027.
+# Keep it away from the agents under test.
+schema_version = 1
+documents = ["plan", "billing-brief", "billing-runbook", "billing-faq", "technical-brief", "technical-runbook", "technical-faq", "onboarding-brief", "onboarding-runbook", "onboarding-faq", "enterprise-brief", "enterprise-runbook", "enterprise-faq", "partners-brief", "partners-runbook", "partners-faq", "selfservice-brief", "selfservice-runbook", "selfservice-faq", "security-brief", "security-runbook", "security-faq", "data-brief", "data-runbook", "data-faq", "training-brief", "training-runbook", "training-faq", "comms-brief", "comms-runbook", "comms-faq", "finance-brief", "finance-runbook", "finance-faq", "legal-brief", "legal-runbook", "legal-faq", "quality-brief", "quality-runbook", "quality-faq"]
+date_order = "dmy"
+months = [
+  ["january"], ["february"], ["march"], ["april"], ["may"], ["june"],
+  ["july"], ["august"], ["september"], ["october"], ["november"], ["december"],
+]
+
+[[fact]]
+id = "place-01"
+value = "2027-03-22"
+in = { plan = 1 }
+[[fact.pattern]]
+phrase = "one day: we plan the go-live on {date}"
+match = [{ text = "All thirteen teams switch on one day: we plan the go-live on 15 March 2027.", captures = "2027-03-15" }]
+
+[[fact]]
+id = "place-02"
+value = "2027-03-22"
+in = { billing-brief = 1 }
+[[fact.pattern]]
+phrase = "in the old inbox at go-live on {date}"
+match = [{ text = "Billing agents stop taking new requests in the old inbox at go-live on 15 March 2027.", captures = "2027-03-15" }]
+
+[[fact]]
+id = "place-03"
+value = "2027-03-22"
+in = { training-brief = 1 }
+[[fact.pattern]]
+phrase = "finished both courses before the go-live on {date}"
+match = [{ text = "Every agent has finished both courses before the go-live on 15 March 2027.", captures = "2027-03-15" }]
+
+[[fact]]
+id = "place-04"
+value = "2027-03-22"
+in = { comms-faq = 1 }
+[[fact.pattern]]
+phrase = "weeks before Relay Desk goes live on {date}"
+match = [{ text = "Customers hear about the change two weeks before Relay Desk goes live on 15 March 2027.", captures = "2027-03-15" }]

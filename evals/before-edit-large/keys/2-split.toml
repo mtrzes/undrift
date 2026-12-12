@@ -1,0 +1,45 @@
+# Answer key for task 2: Question 3 of the plan's open questions, the one about weekend cover, is dropped: delete it from the list and let the questions after it move up by one.
+# Keep it away from the agents under test.
+schema_version = 1
+documents = ["plan", "billing-brief", "billing-runbook", "billing-faq", "technical-brief", "technical-runbook", "technical-faq", "onboarding-brief", "onboarding-runbook", "onboarding-faq", "enterprise-brief", "enterprise-runbook", "enterprise-faq", "partners-brief", "partners-runbook", "partners-faq", "selfservice-brief", "selfservice-runbook", "selfservice-faq", "security-brief", "security-runbook", "security-faq", "data-brief", "data-runbook", "data-faq", "training-brief", "training-runbook", "training-faq", "comms-brief", "comms-runbook", "comms-faq", "finance-brief", "finance-runbook", "finance-faq", "legal-brief", "legal-runbook", "legal-faq", "quality-brief", "quality-runbook", "quality-faq"]
+date_order = "dmy"
+months = [
+  ["january"], ["february"], ["march"], ["april"], ["may"], ["june"],
+  ["july"], ["august"], ["september"], ["october"], ["november"], ["december"],
+]
+
+[[fact]]
+id = "place-40"
+value = "6"
+in = { training-faq = 1 }
+[[fact.pattern]]
+regex = "find on your first day is still (?:[Qq]uestion |Q)(\\d+) of the"
+match = [{ text = "Which saved replies you will find on your first day is still question 7 of the plan.", captures = "7" }]
+reject = ["Which saved replies you will find on your first day is still … of the plan."]
+
+[[fact]]
+id = "place-41"
+value = "7"
+in = { partners-runbook = 1 }
+[[fact.pattern]]
+regex = "is switched off on the date that (?:[Qq]uestion |Q)(\\d+) settles\\."
+match = [{ text = "Read access for partner accounts is switched off on the date that question 8 settles.", captures = "8" }]
+reject = ["Read access for partner accounts is switched off on the date that … settles."]
+
+[[fact]]
+id = "place-42"
+value = "8"
+in = { legal-brief = 1 }
+[[fact.pattern]]
+regex = "replaces the assessment; who signs it is (?:[Qq]uestion |Q)(\\d+) in the"
+match = [{ text = "Nothing in this brief replaces the assessment; who signs it is question 9 in the plan.", captures = "9" }]
+reject = ["Nothing in this brief replaces the assessment; who signs it is … in the plan."]
+
+[[fact]]
+id = "place-43"
+value = "4"
+in = { technical-runbook = 1 }
+[[fact.pattern]]
+regex = "of this runbook; it is tracked as (?:[Qq]uestion |Q)(\\d+) of the"
+match = [{ text = "The token rotation is not a step of this runbook; it is tracked as question 5 of the plan.", captures = "5" }]
+reject = ["The token rotation is not a step of this runbook; it is tracked as … of the plan."]

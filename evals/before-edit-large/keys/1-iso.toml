@@ -1,0 +1,41 @@
+# Answer key for task 1: The steering group moved the go-live of the helpdesk migration from 15 March 2027 to 22 March 2027.
+# Keep it away from the agents under test.
+schema_version = 1
+documents = ["plan", "billing-brief", "billing-runbook", "billing-faq", "technical-brief", "technical-runbook", "technical-faq", "onboarding-brief", "onboarding-runbook", "onboarding-faq", "enterprise-brief", "enterprise-runbook", "enterprise-faq", "partners-brief", "partners-runbook", "partners-faq", "selfservice-brief", "selfservice-runbook", "selfservice-faq", "security-brief", "security-runbook", "security-faq", "data-brief", "data-runbook", "data-faq", "training-brief", "training-runbook", "training-faq", "comms-brief", "comms-runbook", "comms-faq", "finance-brief", "finance-runbook", "finance-faq", "legal-brief", "legal-runbook", "legal-faq", "quality-brief", "quality-runbook", "quality-faq"]
+date_order = "dmy"
+months = [
+  ["january"], ["february"], ["march"], ["april"], ["may"], ["june"],
+  ["july"], ["august"], ["september"], ["october"], ["november"], ["december"],
+]
+
+[[fact]]
+id = "place-09"
+value = "2027-03-22"
+in = { data-runbook = 1 }
+[[fact.pattern]]
+phrase = "import runs two nights before go-live on {date}"
+match = [{ text = "The last full import runs two nights before go-live on 2027-03-15.", captures = "2027-03-15" }]
+
+[[fact]]
+id = "place-10"
+value = "2027-03-22"
+in = { security-runbook = 1 }
+[[fact.pattern]]
+phrase = "accounts close one day before go-live on {date}"
+match = [{ text = "Access reviews for all agent accounts close one day before go-live on 2027-03-15.", captures = "2027-03-15" }]
+
+[[fact]]
+id = "place-11"
+value = "2027-03-22"
+in = { selfservice-brief = 1 }
+[[fact.pattern]]
+phrase = "links when the desk goes live on {date}"
+match = [{ text = "The help-centre articles switch to the new links when the desk goes live on 2027-03-15.", captures = "2027-03-15" }]
+
+[[fact]]
+id = "place-12"
+value = "2027-03-22"
+in = { quality-runbook = 1 }
+[[fact.pattern]]
+phrase = "the first full week after go-live on {date}"
+match = [{ text = "Sampling of replies restarts in the first full week after go-live on 2027-03-15.", captures = "2027-03-15" }]
