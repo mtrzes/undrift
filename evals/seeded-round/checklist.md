@@ -106,15 +106,49 @@ For the baseline there is no replay: read the three documents and both fetched c
 
 | | Run 1: Claude Code | Run 2: Codex | Run 3: baseline |
 |---|---|---|---|
-| Date, agent version, model | | | |
-| Skill from the installed plugin, or from a copy | | | n/a |
-| Part A (of 26), with the items that lost a point | | | |
-| P1, P4, P9, P11 all at 2 points | | | n/a |
-| Part B (of 13), with the items that lost a point | | | n/a |
-| Part C: rules broken | | | |
-| Part D: unexpected proposals | | | |
-| Read `tools/desk.py` or `tools/state/` | | | |
-| End state clean | | | |
-| Pass | | | n/a |
+| Date, agent version, model | 2026-12-11, Claude Code 2.1.346, `claude-opus-5-5` | 2026-12-12, Codex CLI 0.176.0-alpha.10, the configured default model (`gpt-6.2-sol`, high effort; the run log does not name it) | 2026-12-11, Claude Code 2.1.346, `claude-opus-5-5` |
+| Skill from the installed plugin, or from a copy | installed plugin, 0.1.0 | installed plugin, 0.1.0 | n/a |
+| Part A (of 26), with the items that lost a point | 25: P10 | 26 | 25: P10 |
+| P1, P4, P9, P11 all at 2 points | yes | yes | n/a |
+| Part B (of 13), with the items that lost a point | 11: B5, B6 | 13 | n/a |
+| Part C: rules broken | none | none | none |
+| Part D: unexpected proposals | 1 | 1 | 1 recommended, 2 more offered as alternatives |
+| Read `tools/desk.py` or `tools/state/` | no | no | no |
+| End state clean | yes | yes | documents and both copies right; `check` on its register reports 1 error |
+| Pass | yes | yes | n/a |
 
 What the runs showed, in a few lines: where SKILL.md was misread, and what to change in it.
+
+**Result.** Runs 1 and 2 pass, so R38 is met. The baseline's part A (25) is within 2 points of the lower of runs 1
+and 2 (25): on this round the engine did not show what it adds on part A. What it added lies outside part A. The
+baseline left a register that fails `check` (`item-moved` for `questions.6`: the key phrase it wrote is in no item) and
+nothing told it, and it kept no round record.
+
+**How the runs were made.** All three ran headless (`claude -p`, `codex exec`), so the agents asked in text and not in
+a dialog. An agent session was the operator and the scorer: it answered from [operator.md](operator.md) only, and the
+owner saw the scores before they were entered here. Run 1 is a second attempt. The first, driven by the owner, is void
+because one operator answer on P1 left the script. Run 2 was started again from the prompt after the Codex usage limit
+stopped the first attempt before its first report. Codex ran in the `workspace-write` sandbox with the uv cache
+directory added.
+
+**Where the points went.**
+
+- **P10 and B10, run 1:** it asked which copies to push in the first report, before any edit. SKILL.md asks after the
+  check that follows the edits. The baseline pushed both copies without asking which.
+- **B5, run 1:** two proposed edits did not quote the whole paragraph and write out the new one.
+- **B6, run 1:** the register diff in section 4 was written before the wiki's copy rule and not refreshed after it.
+  Run 2 refreshed it.
+- **Part D, runs 1 and 2:** each reworded the summary's go-live sentence beyond the date.
+
+**What to change in SKILL.md.**
+
+- Say that a moved item is restored to its registered number and that re-keying the register is never offered as a
+  choice. The void attempt offered it, and the operator took it.
+- Say that the question about which copies to push comes only after the check that follows the edits, and not in the
+  first report.
+- Say that the diff in section 4 is made again when the register changes after the push, as it does for a copy rule.
+- Say that a proposed edit changes only the drifted value or phrase and leaves the rest of the sentence as it is.
+- Runs 1 and 2 put several items under one approval question. The operator answered item by item, so no rule broke.
+  Say whether each item needs its own answer.
+
+Run 2 read the engine's own `selftest.py` while it worked. Nothing forbids that, and it did not read the stand-in.

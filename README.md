@@ -12,9 +12,10 @@ every place where the documents disagree with the register or with each other. E
 selftest plants a drift for each item, fact, reference and copy the register names, and fails when one of them raises
 no new error.
 
-**Status:** the engine is built at version 0.1.0 and not released. Still open before the first release: the
-hand-scored eval runs ([evals/seeded-round/](evals/seeded-round/README.md)), and the Codex install by the short form
-`mtrzes/undrift`, which can be tried only once the repository is public. Hand-written Markdown and Google Docs' Markdown
+**Status:** the engine is built at version 0.1.0 and not released. Still open before the first release: the Codex
+install by the short form `mtrzes/undrift`, which can be tried only once the repository is public. The hand-scored eval
+ran on 2026-12-11 and 2026-12-12, and both runs with the skill passed
+([score sheet](evals/seeded-round/checklist.md#score-sheet)). Hand-written Markdown and Google Docs' Markdown
 export are tested: the export passed the parser gate on 2026-12-11 on one real document and on two synthetic ones that
 are kept as fixtures. No other platform's export is tested.
 
