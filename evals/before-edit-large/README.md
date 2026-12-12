@@ -204,10 +204,12 @@ and the keys as before.
 Every run left its own register clean and the plan's list renumbered 1 to 9, and none scored under `word`, `q`,
 `kept` or `list`. All eighteen `unregistered` errors are one sentence, "Qs 4 and 5", in nine runs.
 
-**Reading.** The new wording changed what the stronger model did, and not what the weaker one did.
+**Reading.** With the new wording the stronger model searched as step 2 asks and the weaker one did not. Neither
+difference is proven at six to twelve runs a cell.
 
 - *Opus.* Five of six runs are complete, against two of six with the old wording, and the logs show the step being
-  followed: four of the six runs searched for the numbers themselves, where one of six did before. The run that
+  followed: four of the six runs searched for the numbers themselves, one of them after it had found the sentence
+  another way, where one of six did before. The run that
   missed searched for `Qs` with a digit straight after it, and for a number only at the start of a line. Six runs a
   cell do not prove the difference: it is a lead with a mechanism behind it.
 - *Haiku.* No run that loaded the skill searched the documents for the numbers on their own; one did so in the
