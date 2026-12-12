@@ -35,6 +35,14 @@ def prepare(reg):
     ids = [*docs, *(_need(entry, "id", f"a [[{name}]] entry") for name in TABLES for entry in reg.get(name, []))]
     for twice in (each for each in ids if ids.count(each) > 1):
         raise ConfigError(f"{twice}: id used twice in the register")
+    # The scope record (R50): where each document or copy lives, and what was left out. Only a path is ever read.
+    named = [_need(source, "alias", "a [[source]] entry") for source in reg.get("source", [])]
+    for source in reg.get("source", []):
+        known = source["alias"] in [*docs, *(copy["id"] for copy in reg.get("copy", []))]
+        if not known or named.count(source["alias"]) > 1 or ("path" in source) == ("at" in source):
+            raise ConfigError(f"{source['alias']}: a source names one document or copy, once, with a path or an at")
+    for entry in reg.get("excluded", []):
+        _need(entry, "why", _need(entry, "at", "an [[excluded]] entry"))
     sections = {entry["id"]: entry for entry in reg.get("section", [])}
     for section in sections.values():
         _resolve(section, "doc", docs, "document")

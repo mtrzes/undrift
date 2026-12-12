@@ -743,3 +743,87 @@ def test_render_of_a_section_that_is_not_exactly_one_is_refused(old, new):
     texts = {"notes": NOTES.replace(f"## {old}", f"## {new}")}
     with pytest.raises(register.ConfigError, match='mirror: "notes" does not hold exactly one section "setup"'):
         checks.render(notes_register(section="setup"), texts, "mirror")
+
+
+# The lookup before an edit (R51).
+
+DEADLINE = (
+    "fact",
+    "payment-deadline",
+    'value "30", minimum plan 2, summary 1',
+    [
+        ("plan", 5, 'matched "within 30 days"'),
+        ("plan", 26, 'matched "deadline of 30 days"'),
+        ("summary", 3, 'matched "within 30 days"'),
+    ],
+)
+QUESTION_1 = (
+    "item",
+    "questions.1",
+    'key "refund window"',
+    [
+        ("plan", 9, "the item, in copy ticket"),
+        ("plan", 22, 'cited: matched "question 1"'),
+        ("summary", 5, 'cited: matched "question 1"'),
+    ],
+)
+QUESTION_2 = (
+    "item",
+    "questions.2",
+    'key "cut-over date"',
+    [
+        ("plan", 10, "the item, in copy ticket"),
+        ("plan", 5, 'cited: matched "question 2"'),
+        ("summary", 5, 'cited: matched "question 2"'),
+    ],
+)
+FINDING_1 = ("item", "findings.F1", 'key "duplicate webhook"', [("plan", 20, "the item")])
+
+# Each row: a target in the clean set, and every entry the register ties to it.
+TIED = [
+    ("a fact is every occurrence in every document", "payment-deadline", [DEADLINE]),
+    (
+        "a retired fact has no place while it stays away",
+        "old-provider-name",
+        [("fact", "old-provider-name", "retired", [])],
+    ),
+    ("an item is the item and every citation that lands on it", "questions.2", [QUESTION_2]),
+    (
+        "a keyed item is named by its register id",
+        "decisions.single-provider",
+        [("item", "decisions.single-provider", 'key "one payment provider"', [("plan", 15, "the item")])],
+    ),
+    ("a place is the facts its block states and the items it cites", "plan:5", [DEADLINE, QUESTION_2]),
+    ("any line of a block names the block", "plan:11", [QUESTION_2]),
+    ("a block below a heading item belongs to that item", "plan:22", [QUESTION_1, FINDING_1]),
+    ("a block that no entry reads", "plan:1", []),
+]
+
+
+@pytest.mark.parametrize("target, tied", [row[1:] for row in TIED], ids=[row[0] for row in TIED])
+def test_where(target, tied):
+    assert checks.where(prepared(), docs(), target) == tied
+
+
+def test_where_names_an_item_the_register_does_not_hold():
+    added = docs(
+        plan=("   Answered 2026-11-03: the weekend of the 14th.\n", "   Answered 2026-11-03: the 14th.\n3. New?\n")
+    )
+    assert checks.where(prepared(), added, "plan:12") == [
+        ("item", "questions.3", "no register entry", [("plan", 12, "the item, in copy ticket")])
+    ]
+
+
+def test_where_names_every_copy_that_holds_a_place():
+    reg = prepared()
+    reg["copy"].append({"id": "mirror", "of": "plan"})
+    assert checks.where(reg, docs(), "findings.F2") == [
+        ("item", "findings.F2", 'key "retry budget"', [("plan", 24, "the item, in copy mirror")])
+    ]
+    assert checks.where(reg, docs(), "questions.1")[0][3][0] == ("plan", 9, "the item, in copy ticket, mirror")
+
+
+@pytest.mark.parametrize("target", ["deadline", "questions.9", "questions", "ticket:3", "plan:x"])
+def test_where_refuses_a_target_that_names_nothing(target):
+    with pytest.raises(register.ConfigError, match=f'"{target}" names no fact, no item \\(list.id\\) and no place'):
+        checks.where(prepared(), docs(), target)

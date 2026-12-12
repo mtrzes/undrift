@@ -132,14 +132,7 @@ def check_refs(reg, docs):
             home = home_items(reg, docs, lst)
             if not home:
                 continue
-            # A group that took no part captures nothing: read as the empty id, which lands on no item.
-            ids, captured = {item.id for item in home[1]}, hit.captured or ""
-            if lst["kind"] == "keyed":
-                held = [entry for entry in lst["items"] if entry["rx"].search(captured)]
-                targets = [str(entry["id"]) for entry in held if local_id(lst, entry["id"], reg) in ids]
-            else:
-                cited = register.capture(ref, captured, reg)
-                targets = sorted(local for local in ids if register.capture(ref, local, reg) == cited)
+            targets = landed(reg, lst, {item.id for item in home[1]}, hit)
             # Overlapping spans are one citation, so patterns bound to two lists cannot both be right about it.
             over = [each for each in hits if each.index == hit.index and each.start < hit.end and hit.start < each.end]
             rivals = sorted({each.pattern["list"] for each in over} - {lst["id"]})
@@ -151,7 +144,74 @@ def check_refs(reg, docs):
                 code, note = "ref-ambiguous", f'lands on {len(targets)} items of "{lst["id"]}": {", ".join(targets)}'
             else:
                 continue
-            found.append(_error(code, ref, alias, docs[alias][hit.index], hit, f', captured "{captured}", {note}'))
+            captured = f', captured "{hit.captured or ""}", {note}'
+            found.append(_error(code, ref, alias, docs[alias][hit.index], hit, captured))
+    return found
+
+
+def landed(reg, lst, ids, hit):
+    # The local ids, among those given, that a citation of the list lands on.
+    captured = hit.captured or ""  # a group that took no part captures nothing: the empty id, which lands on no item
+    if lst["kind"] == "keyed":
+        held = [local_id(lst, entry["id"], reg) for entry in lst["items"] if entry["rx"].search(captured)]
+        return [local for local in held if local in ids]
+    cited = register.capture(hit.pattern, captured, reg)
+    return sorted(local for local in ids if register.capture(hit.pattern, local, reg) == cited)
+
+
+def where(reg, docs, target):
+    # What the register ties to a target, before an edit (R51): each entry as (kind, id, note, places), a place as
+    # (alias, line, text). A fact's places are its occurrences; an item's are the item and the citations landing on it.
+    aliases, facts, lists = reg.get("documents", []), reg.get("fact", []), reg.get("list", [])
+    stated = {(fact["id"], alias): occurrences(fact["pattern"], docs[alias]) for fact in facts for alias in aliases}
+    homes = {lst["id"]: home_items(reg, docs, lst) or (None, []) for lst in lists}
+    cites = [(alias, hit) for alias in aliases for hit in _matches(reg.get("reference", []), docs[alias])]
+    registered = {f"{lst['id']}.{local_id(lst, entry['id'], reg)}": entry for lst in lists for entry in lst["items"]}
+
+    def lands(lst, item, hit):
+        return hit.pattern["list"] == lst["id"] and item.id in landed(reg, lst, {item.id}, hit)
+
+    def place(alias, index, text):
+        # A whole-document copy holds every block of its source; a section copy holds the blocks of its section.
+        block, copies = docs[alias][index], [copy for copy in reg.get("copy", []) if copy["of"] == alias]
+        holds = [
+            c["id"] for c in copies if "section" not in c or block in (section_of(reg, c["section"], docs[alias]) or [])
+        ]
+        return alias, block.line, text + (f", in copy {', '.join(holds)}" if holds else "")
+
+    alias, _, line = target.rpartition(":")
+    wanted = {target}
+    if alias in aliases and line.isdecimal():
+        # A place is the block that holds the line: the facts stated in it, the items it belongs to or cites.
+        at = max((i for i, block in enumerate(docs[alias]) if block.line <= int(line)), default=-1)
+        wanted = {fact for (fact, doc), hits in stated.items() if doc == alias and any(hit.index == at for hit in hits)}
+        for lst in lists:
+            home, items = homes[lst["id"]]
+            wanted |= {
+                f"{lst['id']}.{item.id}"
+                for item in items
+                if (home == alias and item.index <= at < blocks.extent(docs[alias], item.index))
+                or any(lands(lst, item, hit) for doc, hit in cites if doc == alias and hit.index == at)
+            }
+    elif target not in registered and target not in [fact["id"] for fact in facts]:
+        raise register.ConfigError(f'"{target}" names no fact, no item (list.id) and no place (alias:line)')
+    found = []
+    for fact in (fact for fact in facts if fact["id"] in wanted):
+        minimum = ", ".join(f"{doc} {n}" for doc, n in fact.get("in", {}).items())
+        note = "retired" if fact.get("retired") else f'value "{fact["value"]}", minimum {minimum or "none"}'
+        hits = [(alias, hit) for alias in aliases for hit in stated[fact["id"], alias]]
+        found.append(
+            ("fact", fact["id"], note, [place(alias, hit.index, f'matched "{hit.matched}"') for alias, hit in hits])
+        )
+    for lst in lists:
+        home, items = homes[lst["id"]]
+        for item in (item for item in items if f"{lst['id']}.{item.id}" in wanted):
+            name = f"{lst['id']}.{item.id}"
+            note = f'key "{registered[name]["key"]}"' if name in registered else "no register entry"
+            cited = [
+                place(doc, hit.index, f'cited: matched "{hit.matched}"') for doc, hit in cites if lands(lst, item, hit)
+            ]
+            found.append(("item", name, note, [place(home, item.index, "the item"), *cited]))
     return found
 
 

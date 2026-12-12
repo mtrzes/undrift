@@ -22,6 +22,7 @@ flowchart LR
     check --> report["check<br/>the report"]
     check --> plants["selftest<br/>check again, once per plant"]
     prepare --> payload["render<br/>the text a copy should hold"]
+    parse --> tied["where<br/>what the register ties to a target"]
 ```
 
 | Module | Owns |
@@ -29,7 +30,7 @@ flowchart LR
 | `scripts/undrift.py` | arguments, reading files, printing, the exit code |
 | `scripts/blocks.py` | Markdown to blocks, sections, extent, the form two copies are compared in |
 | `scripts/register.py` | register validation, pattern compilation, example runs, the form values are compared in |
-| `scripts/checks.py` | the five checks and `render` |
+| `scripts/checks.py` | the five checks, `render` and `where` |
 | `scripts/selftest.py` | the plants and the loop that runs `check` on each |
 
 The four modules below `undrift.py` take text and dicts and return values. Only `undrift.py` reads files, prints and
@@ -42,19 +43,24 @@ exits, and nothing in the engine writes a file [P1]. The engine is standard libr
 undrift.py check    REGISTER [--dir DIR]
 undrift.py render   REGISTER COPY_ID [--dir DIR]
 undrift.py selftest REGISTER [--dir DIR]
+undrift.py where    REGISTER TARGET [--dir DIR]
 ```
 
 - **Inputs.** REGISTER is a TOML file. Every alias in `documents` and the `id` of every `[[copy]]` is read from
-  `<alias>.md` in DIR, or in the register's folder without `--dir` [R8]. All files are read as UTF-8. Every command
-  reads every file, so `render` also needs the copy's own file to exist, even empty.
+  `<alias>.md` in the register's folder [R8]. An alias whose `[[source]]` entry has a `path` is read from that path
+  instead, relative to the register's folder, so a local document is checked where it lives [R50]. With `--dir`,
+  every alias is read from `<alias>.md` in DIR, whatever its source: that is how a kept round replays. All files are
+  read as UTF-8. Every command but `where` reads every file, so `render` also needs the copy's own file to exist,
+  even empty. `where` reads the documents and no copy.
 - **Loading.** The register is validated and every example in it is run [R12]. The first failure prints one line,
   `undrift: <message>`, on stderr and exits 2 with nothing checked. A file that is missing, a register that is not TOML
   and a table of the wrong shape fail the same way. Two malformed regexes do not: see "Known limits".
 - **`check`** prints the version line, a summary line, each finding and the totals [R29].
 - **`selftest`** prints the version line, one line per plant and the totals [R36].
 - **`render`** prints the text a copy should hold and nothing else, with no version line [R23].
+- **`where`** prints the version line, each entry the register ties to TARGET with its places, and a count [R51].
 
-`check` and `selftest` print the version line before they load anything, so it is there when a run exits 2.
+`check`, `selftest` and `where` print the version line before they load anything, so it is there when a run exits 2.
 
 | Exit | `check` | `selftest` | `render` |
 |---|---|---|---|
@@ -64,8 +70,9 @@ undrift.py selftest REGISTER [--dir DIR]
 
 `render` exits 2 when loading failed, when COPY_ID is not a registered copy, or when the copy's section does not
 resolve to exactly one. `selftest` judges its plants only: errors that `check` reports do not change its exit code,
-and with a `config` finding it still prints its plants before it exits 2 [R30]. A command line the parser refuses
-also exits 2.
+and with a `config` finding it still prints its plants before it exits 2 [R30]. `where` exits 0 when it printed,
+`0 entries` included, and 2 when loading failed or TARGET names nothing. A command line the parser refuses also
+exits 2.
 
 ## The report
 
@@ -263,6 +270,48 @@ the copy's rules [R23]. For a whole-document copy that is the file's text. For a
 the heading's line to the line before the next block after the section, with the blank lines that close them replaced
 by one newline.
 
+## `where`
+
+`where REGISTER TARGET` prints what the register ties to a target, for an agent to read before it edits [R51]. It
+uses the functions `check` uses, so the two agree on every match. It judges nothing: a drifted value is listed like
+any other.
+
+```text
+undrift 0.1.0
+fact    payment-deadline   value "30", minimum plan 2, summary 1
+    plan:5       matched "within 30 days"
+    plan:26      matched "deadline of 30 days"
+    summary:3    matched "within 30 days"
+item    questions.2        key "cut-over date"
+    plan:10      the item, in copy ticket
+    plan:5       cited: matched "question 2"
+    summary:5    cited: matched "question 2"
+
+2 entries
+```
+
+| TARGET | Names | Prints |
+|---|---|---|
+| `payment-deadline` | a fact, by its id | the fact |
+| `questions.2` | a registered item, as a finding names it | the item |
+| `plan:5` | a place: a document's alias and a line | each fact the block states, each item it belongs to or cites |
+
+- A **fact** is printed with its value and minimums, or `retired`, and with every occurrence in every document, as
+  the fact check counts them.
+- An **item** is printed with its key phrase, or `no register entry`, then the item's own block, then every citation
+  that lands on it, in any document. A registered item that its document does not hold prints nothing.
+- A **place** is the last block that starts at or above the line, so any line of a paragraph names it. A block belongs
+  to an item when it is the item's block or in its extent.
+- A place line ends with `in copy` and the copies that hold that block: a whole-document copy holds every block of
+  its source, a section copy the blocks of its section. No copy file is read.
+- Entries are printed facts first, then items, each in register order. `0 entries` means no fact and no item reads
+  the block.
+- A target that is no fact, no registered item and no place is refused: `"deadline" names no fact, no item (list.id)
+  and no place (alias:line)`.
+
+What it does not list: anything the register does not hold, a wording no pattern matches [R27], and a section whose
+registered heading the block is.
+
 ## `selftest`
 
 `selftest` runs `check` once on the documents as they are, then once per plant on a copy of the parsed blocks with one
@@ -337,6 +386,10 @@ What a clean selftest does not prove:
   puts a line break in its note.
 - **`render` needs every registered file**, the copy's own included. Start a copy that does not exist yet as an
   empty file.
+- **`where` reads a line below the last block as that block**, since a block's last line is not kept. A blank line
+  between two blocks names the block above it.
+- **A source's `path` is read as Markdown whatever the file holds.** The engine does not look at its name. An
+  `[[excluded]]` entry and a source's `at` are records for the agent: nothing compares them with what exists.
 - **Unknown register keys are ignored**, and `id = 1` and `id = "1"` in one list name the same item without a
   refusal. `has the wrong shape` reports any type error met while loading, by the error's class, not by the entry.
 - **Two malformed regexes end in a Python traceback and exit 1**, not in one line and exit 2: a copy rule whose

@@ -22,12 +22,16 @@ TOTALS = {"error": "error", "warning": "warning", "config": "configuration error
 OUTCOMES = ("caught", "missed", "skipped")
 
 
-def load(register_path, directory):
+def load(register_path, directory, copies):
     path = Path(register_path)
     reg = register.prepare(_read(path, tomllib.loads))
     folder = Path(directory) if directory else path.parent
-    aliases = [*reg.get("documents", []), *(copy["id"] for copy in reg.get("copy", []))]
-    return reg, {alias: _read(folder / f"{alias}.md", str) for alias in aliases}
+    aliases = [*reg.get("documents", []), *(copy["id"] for copy in reg.get("copy", []) if copies)]
+    # --dir replays a kept round, so it reads every alias from that folder; without it a source's path is read in place.
+    paths = (
+        {} if directory else {source["alias"]: source["path"] for source in reg.get("source", []) if "path" in source}
+    )
+    return reg, {alias: _read(folder / paths.get(alias, f"{alias}.md"), str) for alias in aliases}
 
 
 def report(findings):
@@ -52,25 +56,34 @@ def main(argv):
     check = commands.add_parser("check", help="check the documents against the register")
     render = commands.add_parser("render", help="print the source text a copy should hold")
     planted = commands.add_parser("selftest", help="plant drift for each register entry and say which are caught")
-    for command in (check, render, planted):
+    where = commands.add_parser("where", help="print every place the register ties to a fact, an item or a line")
+    for command in (check, render, planted, where):
         command.add_argument("register")
         command.add_argument("--dir", help="the folder holding <alias>.md for every document and copy")
     render.add_argument("copy_id")
+    where.add_argument("target", help="a fact's id, an item as list.id, or a place as alias:line")
     args = parser.parse_args(argv)
     if args.command != "render":  # render's stdout is the payload and nothing else
         print(f"undrift {VERSION}")
     try:
-        reg, texts = load(args.register, args.dir)
+        reg, texts = load(args.register, args.dir, args.command != "where")  # where reads the documents and no copy
         if args.command == "render":
             sys.stdout.write(checks.render(reg, texts, args.copy_id))
             return 0
+        docs = {alias: blocks.parse(text) for alias, text in texts.items()}
+        tied = checks.where(reg, docs, args.target) if args.command == "where" else []
     except register.ConfigError as exc:
         print(f"undrift: {exc}", file=sys.stderr)
         return 2
     except (TypeError, AttributeError, KeyError) as exc:  # a table where a list belongs, a number for a string
         print(f"undrift: {args.register} has the wrong shape: {type(exc).__name__}: {exc}", file=sys.stderr)
         return 2
-    docs = {alias: blocks.parse(text) for alias, text in texts.items()}
+    if args.command == "where":
+        for kind, entry, note, places in tied:
+            print(f"{kind:<7} {entry:<18} {note}")
+            print("\n".join(f"    {f'{alias}:{line}':<12} {text}" for alias, line, text in places))
+        print(("\n" if tied else "") + _count(len(tied), "entry", "entries"))
+        return 0
     found = checks.check(reg, docs)
     if args.command == "selftest":
         plants = selftest.selftest(reg, docs)

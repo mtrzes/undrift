@@ -31,3 +31,9 @@
   plainly: a renumbered list is restored and renumbering the register is offered only with a warning, an edit changes
   only what its finding needs, the go-ahead to push is asked after the edits, and the register diff in the findings
   note is made again after a late register change.
+- The scope record: `[[source]]` says where a document or a copy lives, and a local `path` is read in place, so a
+  check runs on the working tree; `[[excluded]]` records what was left out and why. `--dir` still reads every alias
+  from one folder.
+- `undrift.py where REGISTER TARGET` prints what the register ties to a fact, an item or a place (`alias:line`) before
+  an edit: every occurrence of each fact, each item with every citation that lands on it, and the copies that hold
+  each place.

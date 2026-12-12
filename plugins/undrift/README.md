@@ -40,14 +40,17 @@ The skill runs the engine as
 uv run --no-project --no-config --script <plugin>/scripts/undrift.py check REGISTER [--dir DIR]
 uv run --no-project --no-config --script <plugin>/scripts/undrift.py render REGISTER COPY_ID [--dir DIR]
 uv run --no-project --no-config --script <plugin>/scripts/undrift.py selftest REGISTER [--dir DIR]
+uv run --no-project --no-config --script <plugin>/scripts/undrift.py where REGISTER TARGET [--dir DIR]
 ```
 
 - `check` reports every finding in the documents the register names.
 - `render` prints the source text a copy should hold, to push to its destination.
 - `selftest` plants a drift for each item, fact, reference and copy in the register, and fails when one of them
   raises no new error.
+- `where` prints, before an edit, every place the register ties to a fact, an item or one paragraph.
 
-`--dir` names the folder holding the exports when it is not the register's folder.
+`--dir` names the folder holding the exports when it is not the register's folder. A document whose `[[source]]`
+entry has a `path` is read where it lives, with no export.
 
 `check` and `selftest` exit 0 when clean and 1 on an error or a missed plant. Every command exits 2 when the register
 or an input is invalid or the run was incomplete. [HOW-IT-WORKS.md](HOW-IT-WORKS.md) has the exit codes in full, the
