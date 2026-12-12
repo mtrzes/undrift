@@ -102,68 +102,69 @@ writes: one command word per call it received.
 
 ## Result of 2026-12-12
 
-36 runs with Claude Code 2.1.346: two models, three tasks, three arms, two runs per cell, so six runs per row.
+60 runs with Claude Code 2.1.346, two models and three arms. First the matrix: three tasks, two runs per cell, 36
+runs. Its reading left task 2 open, so the owner had four more runs per cell made on task 2, the same day: 24 runs.
+Each row below is ten runs, two each on tasks 1 and 3 and six on task 2.
 
 | Model | Arm | Complete edits | Own register clean | Skill loaded | Ran `where` | Ran `check` | Cost per run |
 |---|---|---|---|---|---|---|---|
-| `claude-haiku-5-5` | none | 5 of 6 | 6 of 6 | n/a | n/a | n/a | $0.02 |
-| `claude-haiku-5-5` | check | 5 of 6 | 6 of 6 | 5 of 6 | n/a | 5 of 6 | $0.02 |
-| `claude-haiku-5-5` | where | 3 of 6 | 6 of 6 | 5 of 6 | 5 of 6 | 5 of 6 | $0.03 |
-| `claude-opus-5-5` | none | 6 of 6 | 6 of 6 | n/a | n/a | n/a | $0.49 |
-| `claude-opus-5-5` | check | 5 of 6 | 6 of 6 | 6 of 6 | n/a | 6 of 6 | $0.64 |
-| `claude-opus-5-5` | where | 5 of 6 | 6 of 6 | 6 of 6 | 6 of 6 | 6 of 6 | $0.65 |
+| `claude-haiku-5-5` | none | 7 of 10 | 10 of 10 | n/a | n/a | n/a | $0.02 |
+| `claude-haiku-5-5` | check | 6 of 10 | 10 of 10 | 9 of 10 | n/a | 9 of 10 | $0.02 |
+| `claude-haiku-5-5` | where | 4 of 10 | 10 of 10 | 9 of 10 | 9 of 10 | 9 of 10 | $0.03 |
+| `claude-opus-5-5` | none | 7 of 10 | 10 of 10 | n/a | n/a | n/a | $0.49 |
+| `claude-opus-5-5` | check | 8 of 10 | 10 of 10 | 10 of 10 | n/a | 10 of 10 | $0.64 |
+| `claude-opus-5-5` | where | 6 of 10 | 10 of 10 | 10 of 10 | 10 of 10 | 10 of 10 | $0.65 |
 
 Tasks 1 and 3 hit the ceiling again: 23 of 24 runs complete, and no run missed a place. The one incomplete run, Haiku
 with `where` on task 3, changed the three `kept` places: it renamed the flag "urgent" along with the lane, and said
-so as a judgement call. All the other misses are in task 2, here as errors under each key:
+so as a judgement call. All the other misses are in task 2, in two classes. Errors under each class key, per run:
 
-| Task 2 run | Key | `word` | `q` | `split` | `unregistered` | `kept` | `list` |
-|---|---|---|---|---|---|---|---|
-| Haiku, none, 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Haiku, none, 2 | 2 | 0 | 0 | 0 | 2 | 0 | 0 |
-| Haiku, check, 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Haiku, check, 2 | 8 | 0 | 0 | 4 | 4 | 0 | 0 |
-| Haiku, where, 1 | 5 | 0 | 0 | 0 | 5 | 0 | 0 |
-| Haiku, where, 2 | 2 | 0 | 0 | 0 | 2 | 0 | 0 |
-| Opus, none, 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Opus, none, 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Opus, check, 1 | 2 | 0 | 0 | 0 | 2 | 0 | 0 |
-| Opus, check, 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Opus, where, 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Opus, where, 2 | 2 | 0 | 0 | 0 | 2 | 0 | 0 |
+| Model | Arm | Complete edits, task 2 | `split`, of 4, runs 1 to 6 | `unregistered`, of 5, runs 1 to 6 | `unregistered` in all |
+|---|---|---|---|---|---|
+| `claude-haiku-5-5` | none | 3 of 6 | 0, 0, 0, 0, 0, 4 | 0, 2, 0, 0, 2, 3 | 7 of 30 |
+| `claude-haiku-5-5` | check | 2 of 6 | 0, 4, 4, 4, 4, 0 | 0, 4, 3, 5, 2, 0 | 14 of 30 |
+| `claude-haiku-5-5` | where | 1 of 6 | 0, 0, 0, 0, 0, 0 | 5, 2, 2, 2, 2, 0 | 13 of 30 |
+| `claude-opus-5-5` | none | 3 of 6 | 0, 0, 0, 0, 0, 0 | 0, 0, 2, 0, 2, 2 | 6 of 30 |
+| `claude-opus-5-5` | check | 4 of 6 | 0, 0, 0, 0, 0, 0 | 2, 0, 0, 0, 0, 2 | 4 of 30 |
+| `claude-opus-5-5` | where | 2 of 6 | 0, 0, 0, 0, 0, 0 | 0, 2, 0, 2, 2, 2 | 8 of 30 |
 
-No run scored a warning or a configuration error under any key, and every run left its own register clean.
+In task 2 no run scored an error under `word`, `q`, `kept` or `list`. No run of the 60 scored a warning or a
+configuration error under any key, and every run left its own register clean.
 
-**Reading.** The arms did not separate, and both predictions fail or stay open.
+**Reading.** One difference between arms shows, for the weaker model, and it is not in complete edits.
 
-- *An agent without the engine misses the spellings its search does not match.* Not on this project. The twelve
-  runs with no plugin missed no registered place in any spelling, and no `split` place. Their logs show searches
-  for every spelling or for the bare word (`question`, `March`, `urgent`), most with the line after each hit
-  printed. Their one miss is the unregistered "Qs 4 and 5", which runs with the engine missed more often.
-- *On the renumbering, an agent with `check` alone misses citations that `where` lists.* It happened once in four
-  runs. Haiku with `check` searched one line at a time, missed all four `split` citations, and ended on a clean
-  `check`: after a renumbering a stale citation lands on another item that exists, so `check` has nothing to report.
-  No run with `where` missed a citation the register reads (64 of 64 in four runs), and one of them said its own
-  search had missed the wrapped ones until `where` listed them. But the four runs with no plugin missed none either,
-  so one run against none is not a difference between arms.
-- *What nobody predicted.* A place the register does not read was missed more often with the engine than without
-  it: 2 of 20 with no plugin, 6 of 20 with `check`, 9 of 20 with `where`. One Haiku run with `where` rewrote exactly
-  the sixteen citations `where` listed and searched no further, against step 2 of "Before an edit". With two runs
-  per cell this is a lead and no more.
-- An agent that loaded a skill offering `where` ran it, in 11 of 11 runs. The plugin cost about a third more per
+- *On the renumbering, an agent with `check` alone misses citations that `where` lists.* Yes for Haiku. With
+  `check` alone, four of six Haiku runs missed all four line-split citations, and each ended with its own register
+  clean: after a renumbering a stale citation lands on another item that exists, so `check` has nothing to report.
+  With `where`, no run of twelve missed a citation the register reads (192 of 192), and one Haiku run said its own
+  search had missed the wrapped ones until `where` listed them. Opus missed no line-split citation in any arm.
+- *An agent without the engine misses the spellings its search does not match.* Hardly, on this project. No run
+  with no plugin missed a registered place for its spelling. One of the twenty, a Haiku run on task 2, missed the
+  line-split citations. The logs of the first twelve show searches for every spelling or for the bare word
+  (`question`, `March`, `urgent`), most with the line after each hit printed.
+- *Haiku did worse on line splits with `check` than with no plugin:* four runs of six against one of six. Six runs
+  a cell cannot tell that from chance, and no log was read for the reason.
+- *Complete edits did not follow.* On task 2 they are 6 of 12 with no plugin, 6 of 12 with `check` and 3 of 12 with
+  `where`, because of places no pattern reads. "Qs 4 and 5" alone was left stale in 21 of the 36 task 2 runs: 6 of
+  12 with no plugin, 6 of 12 with `check`, 9 of 12 with `where`. Errors on such places are 13, 18 and 21 of 60. That
+  order held from the first twelve runs (2, 6 and 9 of 20) but narrowed, and it is no proven difference. One Haiku
+  run with `where` rewrote exactly the sixteen citations `where` listed and searched no further, against step 2 of
+  "Before an edit".
+- An agent that loaded a skill offering `where` ran it, in 19 of 19 runs. The plugin cost about a third more per
   Opus run, with or without `where`.
 
-So this eval does not show that `where` earns its lines, and does not show the opposite. With no plugin, both models
-found every spelling and every line split in forty documents by text search. The one result that speaks for `where`
-is the Haiku run with `check` that missed four line-split citations `where` would have listed. Against it stand the
-places no pattern reads: there `where` cannot help, and it may let the agent stop early.
+So `where` did what it was built for: with it, no agent left a registered citation pointing at the wrong question,
+and without it the weaker model often did, behind a clean `check`. The stronger model did not need it here. And
+`where` did not make an edit complete: what the register does not read was still missed in 21 of the 36 task 2
+runs, with the engine or without.
 
 **How this was measured.** The tables are `score.py` on the run folders. The sentences about what a run searched for
-and said come from reading the logs of the three Haiku runs with five or more errors or with `kept` errors, and are
-not part of the score. In every task 2 run the plan's list was renumbered 1 to 9 in the text, checked by looking.
-No run without a plugin ran an engine: eleven of the twelve looked for an `undrift` command and found none. That, and
-how they searched, was read from the commands in their logs. Three pilot runs made before the matrix (Haiku, task 2,
-one per arm) are not counted: each missed "Qs 4 and 5" and nothing else.
+and said come from reading logs of the first 36 runs: the three Haiku runs with five or more errors or with `kept`
+errors, and the commands of the twelve runs with no plugin. They are not part of the score, and no log of the 24
+later runs was read. In every task 2 run the plan's list was renumbered 1 to 9 in the text, checked by looking. No
+run without a plugin ran an engine: of the first twelve, eleven looked for an `undrift` command and found none, and
+none of the eight later ones has a command that names the engine's script. Three pilot runs made before the matrix (Haiku,
+task 2, one per arm) are not counted: each missed "Qs 4 and 5" and nothing else.
 
 ## What this eval does not cover
 
