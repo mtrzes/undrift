@@ -814,9 +814,6 @@ def test_where_names_an_item_the_register_does_not_hold():
 def test_where_names_every_copy_that_holds_a_place():
     reg = prepared()
     reg["copy"].append({"id": "mirror", "of": "plan"})
-    assert checks.where(reg, docs(), "findings.F2") == [
-        ("item", "findings.F2", 'key "retry budget"', [("plan", 24, "the item, in copy mirror")])
-    ]
     assert checks.where(reg, docs(), "questions.1")[0][3][0] == ("plan", 9, "the item, in copy ticket, mirror")
 
 

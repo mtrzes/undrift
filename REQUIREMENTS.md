@@ -2,9 +2,10 @@
 
 Status: settled 2026-12-08, revised after two independent reviews, trimmed, split and signed off on 2026-12-10, then
 amended with the design decisions now recorded in docs/adr/ and five review fixes (dates, list numbering, reference
-selftest, diff alignment, duplicate ids), and on 2026-12-12 with the scope record and the lookup before an edit (R50
-to R53). The engine is built at version 0.1.0; plugins/undrift/HOW-IT-WORKS.md describes what it does. Ids (R, P, N, D, Q) never change, a new entry takes the next free number in its series, and a
-dropped entry stays in place marked "Withdrawn:". Entries are grouped by part, so ids are not in order.
+selftest, diff alignment, duplicate ids), and on 2026-12-12 with the scope record and the lookup before an edit (R50 to
+R53). The engine is built at version 0.1.0; plugins/undrift/HOW-IT-WORKS.md describes what it does. Ids (R, P, N, D, Q)
+never change, a new entry takes the next free number in its series, and a dropped entry stays in place marked
+"Withdrawn:". Entries are grouped by part, so ids are not in order.
 
 ## Problem
 
@@ -206,11 +207,11 @@ adds no engine code beyond the commands Part A already names.
   on the user's approval, per item. A finding that calls for a register change goes in as a register proposal under
   R40, not as an edit. An engine command that verifies anchors is deferred (D14).
 - R53. Before it changes text in a guarded document, in a round or outside one, the agent runs `where` (R51) on each
-  paragraph it will change, then reads the documents for what depends on that text and is not registered, which goes
-  the way of R26. The change is then one set: every place found, and the register change that states the new
-  expectation (R40). After editing, the agent runs `check`; outside a round it keeps no round folder, checks without the
-  copies (R28) and reports each copy that holds a changed place as stale. A document written anew is drafted beside the other
-  documents' exports and replaces the document only when `check` on the draft is clean.
+  paragraph it will change, then reads the documents for what depends on that text and is not registered, which goes the
+  way of R26. The change is then one set: every place found, and the register change that states the new expectation
+  (R40). After editing, the agent runs `check`; outside a round it keeps no round folder, checks without the copies
+  (R28) and reports each copy that holds a changed place as stale. A document written anew is drafted beside the other
+  documents' exports and replaces the document only when `check` on the draft, without the copies, is clean.
 - R26. The engine runs no model pass. When a fact runs below its minimum occurrences, the agent looks for the reworded
   occurrence and proposes a new pattern with examples for the register; R12 and the selftest then prove it. Anything
   else the agent notices that a pattern can express goes in as a proposed register entry, and the rest of its own

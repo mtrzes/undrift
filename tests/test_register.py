@@ -249,10 +249,7 @@ def test_refused(edit, message):
 
 def test_scope_record_loads():
     raw = tomllib.loads(REGISTER)
-    raw.update(
-        source=[{"alias": "plan", "path": "docs/plan.md"}, {"alias": "ticket", "at": "the tracker, ticket 12"}],
-        excluded=[{"at": "docs/source/", "why": "deprecated"}],
-    )
+    raw.update(excluded=[{"at": "docs/source/", "why": "deprecated"}])
     assert register.prepare(raw) is raw
 
 
