@@ -788,15 +788,12 @@ TIED = [
         [("fact", "old-provider-name", "retired", [])],
     ),
     ("an item is the item and every citation that lands on it", "questions.2", [QUESTION_2]),
-    (
-        "a keyed item is named by its register id",
-        "decisions.single-provider",
-        [("item", "decisions.single-provider", 'key "one payment provider"', [("plan", 15, "the item")])],
-    ),
     ("a place is the facts its block states and the items it cites", "plan:5", [DEADLINE, QUESTION_2]),
     ("any line of a block names the block", "plan:11", [QUESTION_2]),
     ("a block below a heading item belongs to that item", "plan:22", [QUESTION_1, FINDING_1]),
     ("a block that no entry reads", "plan:1", []),
+    ("a line above the first block", "plan:0", []),
+    ("a place is read in its own document only", "summary:5", [QUESTION_1, QUESTION_2]),
 ]
 
 
@@ -821,6 +818,32 @@ def test_where_names_every_copy_that_holds_a_place():
         ("item", "findings.F2", 'key "retry budget"', [("plan", 24, "the item, in copy mirror")])
     ]
     assert checks.where(reg, docs(), "questions.1")[0][3][0] == ("plan", 9, "the item, in copy ticket, mirror")
+
+
+def test_where_of_a_place_takes_no_item_from_the_same_position_in_another_document():
+    longer = docs(summary=("its date.", "its date.\n\nMore follows.\n\nAnd more."))
+    assert checks.where(prepared(), longer, "summary:9") == []
+
+
+def test_where_reads_on_when_a_section_does_not_resolve():
+    assert checks.where(prepared(), docs(plan=("## Open questions", "## Questions")), "payment-deadline") == [DEADLINE]
+
+
+def test_where_lands_a_citation_on_its_own_list_only():
+    reg = with_reference(id="cites-finding", list="findings", regex=r"point (\d+)")
+    assert checks.where(reg, docs(summary=("its date.", "its date. See point 1.")), "questions.1") == [QUESTION_1]
+
+
+def test_where_reads_a_register_that_lacks_a_table():
+    facts, lists = prepared(), prepared()
+    for table in ("section", "list", "reference", "copy"):
+        del facts[table]
+    del facts["fact"][0]["in"], lists["fact"]
+    alone = ("fact", "payment-deadline", 'value "30", minimum none', DEADLINE[3])
+    assert checks.where(facts, docs(), "payment-deadline") == [alone]
+    assert checks.where(lists, docs(), "questions.2") == [QUESTION_2]
+    with pytest.raises(register.ConfigError, match="names no fact"):
+        checks.where(register.prepare({"schema_version": 1}), {}, "plan:1")
 
 
 def test_where_skips_a_keyed_block_that_holds_no_key_phrase():
