@@ -70,6 +70,7 @@ Not scored, because more than one edit is right: the plan's decision line "Go-li
 | `none` | no plugin; the register and the README are in the project all the same | |
 | `check` | the plugin before `where`: `check`, `render`, `selftest`, and a skill with no "Before an edit" section | commit `ccdb179` |
 | `where` | the plugin with `where` and the "Before an edit" section | commit `c11b8e2` |
+| `where2` | the same plugin with step 2 of "Before an edit" reworded, see the result of 2026-12-13 | commit `829662e` |
 
 ## Running and scoring
 
@@ -145,13 +146,24 @@ configuration error under any key, and every run left its own register clean.
   line-split citations. The logs of the first twelve show searches for every spelling or for the bare word
   (`question`, `March`, `urgent`), most with the line after each hit printed.
 - *Haiku did worse on line splits with `check` than with no plugin:* four runs of six against one of six. Six runs
-  a cell cannot tell that from chance, and no log was read for the reason.
+  a cell cannot tell that from chance. The logs give the mechanism and not a reason for the difference. In the ten
+  Haiku runs read, six with `check` and four with no plugin, one thing sorts hit from miss: whether some search
+  matched the bare word `question`, or only the word with a digit after it on the same line. The five runs that
+  missed made only the second kind. One run with no plugin made the same narrow first search and was saved by a
+  wider one after its edit; the four `check` runs ran `check` and `selftest` after theirs, and no wider search.
+  Whether a clean check stood in for that second search is a guess the logs do not settle.
 - *Complete edits did not follow.* On task 2 they are 6 of 12 with no plugin, 6 of 12 with `check` and 3 of 12 with
   `where`, because of places no pattern reads. "Qs 4 and 5" alone was left stale in 21 of the 36 task 2 runs: 6 of
   12 with no plugin, 6 of 12 with `check`, 9 of 12 with `where`. Errors on such places are 13, 18 and 21 of 60. That
-  order held from the first twelve runs (2, 6 and 9 of 20) but narrowed, and it is no proven difference. One Haiku
-  run with `where` rewrote exactly the sixteen citations `where` listed and searched no further, against step 2 of
-  "Before an edit".
+  order held from the first twelve runs (2, 6 and 9 of 20) but narrowed, and it is no proven difference.
+- *Why the unregistered places were missed.* The logs of the nine runs with `where` that left one stale show one
+  cause. Each run did search, as step 2 of "Before an edit" asks, but for spellings of the label in front of a
+  number (`question`, `Q`), and no such search matches "Qs 4 and 5". No run saw that sentence and left it. One Haiku
+  run searched only for the label with a digit straight after it, found nothing beyond the sixteen citations `where`
+  had listed, and so missed all five numbers. One Opus run matched the sentence with a topic word and cut the output
+  with `head` before the line. The six runs read that did find it, three with `where` and three with no plugin,
+  searched for the bare numbers 3 to 10, for `Qs`, or for lines that name the plan without a label, or hit it with
+  the topic word "cover".
 - An agent that loaded a skill offering `where` ran it, in 19 of 19 runs. The plugin cost about a third more per
   Opus run, with or without `where`.
 
@@ -163,11 +175,55 @@ runs, with the engine or without.
 **How this was measured.** The tables are `score.py` on the run folders. The project and the keys are those
 `generate.py` writes at commit `536fa74`. The sentences about what a run searched for
 and said come from reading logs of the first 36 runs: the three Haiku runs with five or more errors or with `kept`
-errors, and the commands of the twelve runs with no plugin. They are not part of the score, and no log of the 24
-later runs was read. In every task 2 run the plan's list was renumbered 1 to 9 in the text, checked by looking. No
+errors, and the commands of the twelve runs with no plugin. They are not part of the score. For the two
+bullets on why places were missed, two model readers went through logs of the later runs too: ten Haiku task 2 runs
+with `check` or no plugin, and fifteen task 2 runs with `where` or no plugin; one of their readings, the Haiku run
+with five errors, was checked against its log by a second reading. In every task 2 run the plan's list was renumbered 1 to 9 in the text, checked by looking. No
 run without a plugin ran an engine: of the first twelve, eleven looked for an `undrift` command and found none, and
 none of the eight later ones has a command that names the engine's script. Three pilot runs made before the matrix (Haiku,
 task 2, one per arm) are not counted: each missed "Qs 4 and 5" and nothing else.
+
+## Result of 2026-12-13: step 2 reworded
+
+The logs above say why places no pattern reads were missed: the agents searched for spellings of the label. So the
+owner approved a new wording of step 2 of "Before an edit" (commit `829662e`). It adds that `where`'s list is never
+the whole, that the search is for the thing itself, each moved number on its own, that a label is searched alone
+because paragraphs wrap, and that every hit is read and no output cut. Its example ("points 4 and 5", "nos. 4 to
+6") is no sentence of this project. Task 2 was run again with that plugin as arm `where2`: six runs on each model,
+then six more on Haiku, because four of its first six never loaded the skill. Same Claude Code, 2.1.346; the project
+and the keys as before.
+
+| Model | Arm | Runs | Skill loaded | Complete edits | `split` errors | `unregistered` errors | Cost per run |
+|---|---|---|---|---|---|---|---|
+| `claude-haiku-5-5` | where, 12 December | 6 | 6 | 1 of 6 | 0 of 24 | 13 of 30 | $0.03 |
+| `claude-haiku-5-5` | where2 | 12 | 8 | 3 of 12 | 4 of 48 | 16 of 60 | $0.03 |
+| `claude-haiku-5-5` | where2, skill loaded | 8 | 8 | 3 of 8 | 0 of 32 | 10 of 40 | |
+| `claude-opus-5-5` | where, 12 December | 6 | 6 | 2 of 6 | 0 of 24 | 8 of 30 | $0.66 |
+| `claude-opus-5-5` | where2 | 6 | 6 | 5 of 6 | 0 of 24 | 2 of 30 | $0.71 |
+
+Every run left its own register clean and the plan's list renumbered 1 to 9, and none scored under `word`, `q`,
+`kept` or `list`. All eighteen `unregistered` errors are one sentence, "Qs 4 and 5", in nine runs.
+
+**Reading.** The new wording changed what the stronger model did, and not what the weaker one did.
+
+- *Opus.* Five of six runs are complete, against two of six with the old wording, and the logs show the step being
+  followed: four of the six runs searched for the numbers themselves, where one of six did before. The run that
+  missed searched for `Qs` with a digit straight after it, and for a number only at the start of a line. Six runs a
+  cell do not prove the difference: it is a lead with a mechanism behind it.
+- *Haiku.* No run that loaded the skill searched the documents for the numbers on their own; one did so in the
+  plan alone. The three complete runs found the sentence through `Qs` in a label search or through the topic word
+  "cover". Three of the eight runs that loaded the skill are complete, against one of six before: no difference
+  that eight runs can show.
+- *The example was read as two more spellings.* Several runs of both models added `points? [0-9]` and `nos?\.` to
+  their label search. An example of a wording invites a search for that wording.
+- *Haiku loaded the skill in 8 of 12 runs*, against 6 of 6 the day before on the same task, with the skill's
+  description unchanged. The four runs that did not load it ran no engine, and one of them missed the four
+  line-split citations. No reason was found.
+
+**How this was measured.** The table is `score.py` on the run folders, and the row "skill loaded" counts only the
+runs with a `Skill` tool call in the log. The arm `where` was run the day before and not again, so the two days are
+compared without a same-day control. What a run searched for comes from the search commands in the logs of all
+eighteen runs, read by one reader and not checked by a second.
 
 ## What this eval does not cover
 
