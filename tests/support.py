@@ -9,15 +9,12 @@ ROOT = Path(__file__).resolve().parent.parent
 EXPORTS = ROOT / "tests" / "fixtures" / "exports"
 SCRIPTS = ROOT / "plugins" / "undrift" / "scripts"
 UNDRIFT = SCRIPTS / "undrift.py"
-# Seconds an engine run in a subprocess may take; a run takes well under one. A hung run (a mutant that loops) fails
-# its test, and the timeout kills it while pytest lives.
-TIMEOUT = 10
 
 
 def bounded():
-    """Run in each engine subprocess before the engine starts: the kernel stops it after TIMEOUT seconds of CPU, even
-    when an outer harness has killed pytest and the timeout died with it."""
-    resource.setrlimit(resource.RLIMIT_CPU, (TIMEOUT, TIMEOUT))
+    """Run in each engine subprocess before the engine starts: the kernel stops it after 10 s of CPU (a run takes well
+    under one), so a hung run (a mutant that loops) fails its test, and dies even when an outer harness kills pytest."""
+    resource.setrlimit(resource.RLIMIT_CPU, (10, 10))
 
 
 sys.path.insert(0, str(SCRIPTS))
