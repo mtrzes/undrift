@@ -3,8 +3,8 @@
 - Status: Accepted
 - Enforced by: test_blocks `test_construct`, `test_plain`, `test_sections`, `test_extent`, the five fixtures R41 names
   (`test_reflowed_paragraph_keeps_its_identity`, `test_changed_link_destination_is_detected`,
-  `test_drifted_table_value_is_found`, `test_lazy_one_one_one_counts_one_two_three`,
-  `test_list_resumed_with_four_after_a_paragraph_counts_on`) and `test_export_fixture`
+  `test_drifted_table_value_is_found`, and in `hand-written.md` the list written `1. 1. 1.` and the list resumed after
+  a paragraph) and `test_export_fixture`
 
 ## Context
 The engine reads Markdown exported from wherever a document lives (R5). Exports of one document differ between

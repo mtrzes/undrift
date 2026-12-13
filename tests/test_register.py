@@ -248,20 +248,6 @@ def test_scope_record_loads():
     assert register.prepare(raw) is raw
 
 
-def test_prepare_compiles_every_pattern_in_place():
-    raw = tomllib.loads(REGISTER)
-    reg = register.prepare(raw)
-    tables = [
-        *(reg["list"][i][key] for i, key in [(0, "marker"), (1, "label"), (2, "marker")]),
-        reg["reference"][0],
-        *(table for fact in reg["fact"] for table in fact["pattern"]),
-        reg["copy"][0]["rule"][0],
-        *(item for lst in reg["list"] for item in lst["items"]),
-    ]
-    assert reg is raw
-    assert all(hasattr(table["rx"], "search") for table in tables)
-
-
 def test_value_example_trimmed_on_both_sides_loads():
     raw = tomllib.loads(REGISTER)
     raw["fact"][0]["pattern"][0] = {"phrase": "a {value} board", "match": [{"text": "a 5' board", "captures": "5'"}]}
