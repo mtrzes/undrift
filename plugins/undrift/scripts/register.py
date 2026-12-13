@@ -93,7 +93,7 @@ def capture(table, text, reg):
     elif "{value}" in phrase:
         # A sign such as % or ‰ is punctuation by category too, but its Unicode name ends in SIGN and it stays.
         loose = [ch for ch in text if unicodedata.category(ch) in LOOSE]
-        text = text.strip("".join(ch for ch in loose if not unicodedata.name(ch, "").endswith(" SIGN")))
+        text = text.strip("".join(ch for ch in loose if not unicodedata.name(ch).endswith(" SIGN")))
     return norm_value(text)
 
 
