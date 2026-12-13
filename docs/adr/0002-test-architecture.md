@@ -19,8 +19,8 @@ prove it.
 - The pure modules are tested table-driven, with no file and no process: `test_blocks`, `test_register`,
   `test_checks` and `test_selftest`.
 - `test_cli` runs the shipped script as a process, in a temporary folder written from the clean set. It proves only
-  what needs a file or a process: `--dir`, the version line, the exit codes, the messages on stderr, and what
-  `render` prints.
+  what needs a file or a process: `--dir`, a source's `path` read in place, the version line, the exit codes, the
+  messages on stderr, what `render` and `where` print, and that `--no-copies` and `where` read no copy.
 - `test_repository` reads the repository's own files by exact structure (JSON, a syntax tree, a link target, a
   word), never by wording.
 - A test drives the production function, and its expected values are written out, not read from the engine.

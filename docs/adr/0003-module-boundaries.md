@@ -15,8 +15,8 @@ report object, which tied the checks to each other and to their order.
 - The pure modules take text and dicts and return values. They import only `re`, `difflib`, `collections`,
   `unicodedata` and each other. A module joins that list by an edit to this sentence and to the test's allowed set,
   and only if it reaches no file, clock, environment or process.
-- `undrift.py` alone parses arguments, reads files, prints and exits. `load` is its only function that opens a file.
-  Nothing imports `undrift.py`: the tests run it as a process and read its `VERSION` from the source.
+- `undrift.py` alone parses arguments, reads files, prints and exits. `load`, through `_read`, is the only path that
+  opens a file. Nothing imports `undrift.py`: the tests run it as a process and read its `VERSION` from the source.
 - Each check takes the prepared register and the parsed documents and returns a list of findings. `check`
   concatenates the five lists and sorts them. No check reads another's output, and nothing is cached between them.
 - A pure module reports a configuration failure by raising `ConfigError`. `undrift.py` turns it into one line on
