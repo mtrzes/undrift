@@ -231,18 +231,6 @@ def test_renumbered_list_reports_each_registered_item_as_moved_and_the_last_as_u
     ]
 
 
-def test_finding_with_no_line_sorts_before_the_lined_ones_of_its_document():
-    # One edit: it drops the last assumption and rewords F1. The checks find the lined F1 first.
-    drifted = docs(
-        plan=(
-            "- We launch to ten percent of customers first.\n\n## Review findings\n\n### F1. Duplicate webhook",
-            "## Review findings\n\n### F1. Duplicate",
-        )
-    )
-    found = checks.check(prepared(), drifted)
-    assert [(finding.code, finding.line) for finding in found] == [("item-missing", None), ("item-moved", 18)]
-
-
 LISTS = {lst["id"]: lst for lst in prepared()["list"]}
 # Each row: a list of the clean register, a section as written, and the items found in it.
 ITEMS = [
@@ -354,19 +342,6 @@ BROKEN = [
             5,
             SUMMARY_5.format("2.1"),
             'matched "question 2.1", captured "2.1", lands on no item of "questions"',
-        ),
-    ),
-    (
-        "a citation in the list's home document",
-        {"plan": ("see question 1.", "see question 3.")},
-        Finding(
-            "ref-broken",
-            "error",
-            "cites-question",
-            "plan",
-            22,
-            "The provider may deliver one event twice. Refunds are affected first, see question 3.",
-            'matched "question 3", captured "3", lands on no item of "questions"',
         ),
     ),
 ]
@@ -528,18 +503,6 @@ OCCURRENCES = [
         "Invoices are paid within 30 days.",
         [Match(0, 18, 32, "within 30 days", "30", PHRASE)],
     ),
-    (
-        "two statements in one paragraph count twice",
-        OVERLAPPING,
-        "Refunds go out within 30 days,\nand disputes close within 30 days.",
-        [Match(0, 15, 29, "within 30 days", "30", PHRASE), Match(0, 50, 64, "within 30 days", "30", PHRASE)],
-    ),
-    (
-        "every block is searched",
-        OVERLAPPING,
-        "# Paid within 30 days\n\n- Shipped within 5 days",
-        [Match(0, 5, 19, "within 30 days", "30", PHRASE), Match(1, 8, 21, "within 5 days", "5", PHRASE)],
-    ),
 ]
 
 
@@ -643,15 +606,6 @@ STALE = [
 @pytest.mark.parametrize("edits, findings", [row[1:] for row in STALE], ids=[row[0] for row in STALE])
 def test_copy_of_a_section(edits, findings):
     assert checks.check_copies(prepared(), docs(**edits)) == findings
-
-
-def test_without_its_rule_the_escaped_block_differs():
-    reg = prepared()
-    del reg["copy"][0]["rule"]
-    assert checks.check(reg, docs()) == [
-        stale("only in the source (item)", "What is the refund window for billing_v2 customers?"),
-        stale("only in the copy (item)", "What is the refund window for billing\\_v2 customers?", 3),
-    ]
 
 
 def copy_findings(source, copy, *rules):

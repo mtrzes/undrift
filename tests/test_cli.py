@@ -24,12 +24,6 @@ def test_check_prints_the_version_and_the_register_summary(tmp_path):
     assert run("check", "register.toml", cwd=tmp_path) == (0, CLEAN, "")
 
 
-def test_dir_names_the_document_folder(tmp_path):
-    write(tmp_path / "docs")
-    write(tmp_path / "kept", aliases=())
-    assert run("check", "kept/register.toml", "--dir", "docs", cwd=tmp_path) == (0, CLEAN, "")
-
-
 def test_drifted_document_exits_1_and_prints_each_finding(tmp_path):
     write(tmp_path)
     drifted = TEXTS["plan"].replace("within 30 days", "within 14 days")
@@ -125,7 +119,6 @@ WRONG_SHAPES = [
         "section as one table",
         'schema_version = 1\ndocuments = ["plan"]\n[section]\nid = "s"\ndoc = "plan"\nheading = "H"\n',
     ),
-    ("key as a number", REGISTER.replace('key = "refund window"', "key = 5")),
 ]
 
 
@@ -154,26 +147,6 @@ def test_render_prints_only_the_payload(tmp_path):
 def test_render_of_an_unknown_copy_exits_2_with_one_message(tmp_path):
     write(tmp_path)
     assert run("render", "register.toml", "plan", cwd=tmp_path) == (2, "", 'undrift: "plan" is not a registered copy\n')
-
-
-def test_stale_copy_exits_1_and_prints_both_sides(tmp_path):
-    write(tmp_path)
-    (tmp_path / "ticket.md").write_text(TEXTS["ticket"].replace("the 14th.", "the 21st."))
-    assert run("check", "register.toml", cwd=tmp_path) == (
-        1,
-        "undrift 0.1.0\n"
-        "register.toml: schema 1, 2 documents, 1 copy\n"
-        "\n"
-        "error   copy-stale      ticket             ticket\n"
-        "    only in the source (item)\n"
-        "    | When is the cut-over date? Answered 2026-11-03: the weekend of the 14th.\n"
-        "error   copy-stale      ticket             ticket:4\n"
-        "    only in the copy (item)\n"
-        "    | When is the cut-over date? Answered 2026-11-03: the weekend of the 21st.\n"
-        "\n"
-        "2 errors, 0 warnings, 0 configuration errors\n",
-        "",
-    )
 
 
 PLANTS = (

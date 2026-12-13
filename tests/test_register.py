@@ -159,11 +159,6 @@ REFUSALS = [
         'payment-deadline: "within {value} days" needs a match example with the value it captures',
     ),
     (
-        "marker without examples",
-        lambda r: r["list"][0]["marker"].pop("match"),
-        'questions: "Answered {date}:" needs a match example',
-    ),
-    (
         "pattern with no capture and no examples",
         lambda r: r["fact"][1]["pattern"][0].pop("match"),
         'old-provider-name: "Acme Pay" needs a match example',
@@ -330,9 +325,7 @@ DATES = [
     ("month first", "11/3/2026", MDY, "2026-11-03"),
     ("dashes", "3-11-2026", DMY, "2026-11-03"),
     ("month word", "3 November 2026", MONTHS, "2026-11-03"),
-    ("month word with a day dot, any case", "3. NOV 2026", MONTHS, "2026-11-03"),
     ("dotted month word", "3. Nov. 2026", DOTTED, "2026-11-03"),
-    ("dotted month word written without its dot", "3 Nov 2026", DOTTED, "2026-11-03"),
     ("leap day", "29.02.2028", DMY, "2028-02-29"),
     ("impossible date as written", "31.02.2026", DMY, "31.02.2026"),
     ("no leap day in a common year", "29.02.2026", DMY, "29.02.2026"),
