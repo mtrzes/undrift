@@ -289,6 +289,12 @@ def test_where_of_a_place_no_entry_reads_exits_0(tmp_path):
     assert run("where", "register.toml", "plan:1", cwd=tmp_path) == (0, "undrift 0.1.0\n0 entries\n", "")
 
 
+def test_where_of_one_entry_counts_it_in_the_singular(tmp_path):
+    write(tmp_path)
+    expected = "undrift 0.1.0\nfact    old-provider-name  retired\n\n1 entry\n"
+    assert run("where", "register.toml", "old-provider-name", cwd=tmp_path) == (0, expected, "")
+
+
 def test_where_of_a_target_that_names_nothing_exits_2(tmp_path):
     write(tmp_path)
     assert run("where", "register.toml", "deadline", cwd=tmp_path) == (

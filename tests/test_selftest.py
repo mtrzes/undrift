@@ -192,3 +192,11 @@ def test_plant_ref_appends_0_until_no_item_holds_the_id():
 def test_plant_ref_cites_a_keyed_list_by_a_word_no_key_phrase_holds():
     edits = {"summary": ("its date.", "its date. See the decision on one payment provider.")}
     assert cited(prepared(), "decisions", r"decision on ([^.]+)", **edits).endswith("See the decision on undrift.")
+
+
+def test_retired_wording_comes_back_in_the_only_document():
+    raw = tomllib.loads(REGISTER)
+    raw.update(documents=["plan"])
+    raw["fact"][0]["in"] = {"plan": 2}
+    plan_only = {alias: parsed for alias, parsed in docs().items() if alias != "summary"}
+    assert Plant("old-provider-name", "caught", "retired-back") in selftest.selftest(register.prepare(raw), plan_only)

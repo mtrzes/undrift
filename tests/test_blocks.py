@@ -52,9 +52,19 @@ CONSTRUCTS = [
         ],
     ),
     (
+        "a table row ends the paragraph on the line above",
+        "Totals:\n| a | b |",
+        [B("para", 1, 0, None, "Totals:", "Totals:"), B("row", 2, 0, None, "a | b", "a | b")],
+    ),
+    (
         "fenced code is one text block",
         "```py\nx = *1*\n\n  y\n```\nafter",
         [B("text", 1, 0, None, "x = *1*\n\n  y", "x = *1*\n\n  y"), B("para", 6, 0, None, "after", "after")],
+    ),
+    (
+        "a fence ends the paragraph on the line above",
+        "Run it:\n```\nmake\n```",
+        [B("para", 1, 0, None, "Run it:", "Run it:"), B("text", 2, 0, None, "make", "make")],
     ),
     ("unclosed fence runs to the end", "~~~\na\n```", [B("text", 1, 0, None, "a\n```", "a\n```")]),
     (
@@ -135,6 +145,11 @@ CONSTRUCTS = [
         "an item indented less than the text above it is the list's next item, and the list counts on",
         "1. a\n2. b\n  1. c\n3. d",
         [B("item", n, 1, n, text, text) for n, text in enumerate("abcd", 1)],
+    ),
+    (
+        "items all numbered 1 count on past a nested bullet list",
+        "1. a\n   - b\n1. c",
+        [B("item", 1, 1, 1, "a", "a"), B("item", 2, 2, None, "b", "b"), B("item", 3, 1, 2, "c", "c")],
     ),
     (
         "a bullet indented less than the text above it ends the list, and the next number starts one",
