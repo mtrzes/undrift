@@ -18,7 +18,7 @@ def refused(edit):
     return str(caught.value)
 
 
-# Each row: one edit to the accepted register, and the start of the one message it is refused with.
+# Each row: one edit to the accepted register, and the one message it is refused with.
 REFUSALS = [
     ("schema version", lambda r: r.update(schema_version=2), "schema_version must be 1"),
     ("date order", lambda r: r.update(date_order="ymd"), 'date_order must be "dmy" or "mdy"'),
@@ -212,12 +212,13 @@ REFUSALS = [
     (
         "invalid regex",
         lambda r: r["fact"][0]["pattern"][1].update(regex=r"deadline of (\d+ days"),
-        "payment-deadline: 'deadline of (\\\\d+ days' is not a valid regex or replacement: ",
+        "payment-deadline: 'deadline of (\\\\d+ days' is not a valid regex or replacement: "
+        "missing ), unterminated subpattern at position 12",
     ),
     (
         "invalid replacement",
         lambda r: r["copy"][0]["rule"][0].update(replace=r"\2"),
-        "ticket: '\\\\\\\\([_*#])' is not a valid regex or replacement: ",
+        "ticket: '\\\\\\\\([_*#])' is not a valid regex or replacement: invalid group reference 2 at position 1",
     ),
     ("source without alias", lambda r: r.update(source=[{"path": "plan.md"}]), "a [[source]] entry: missing alias"),
     ("source of no document", lambda r: r.update(source=[{"alias": "notes", "path": "n.md"}]), f"notes: {SOURCE}"),
@@ -239,7 +240,7 @@ REFUSALS = [
 
 @pytest.mark.parametrize("edit, message", [row[1:] for row in REFUSALS], ids=[row[0] for row in REFUSALS])
 def test_refused(edit, message):
-    assert refused(edit).startswith(message)
+    assert refused(edit) == message
 
 
 def test_scope_record_loads():
