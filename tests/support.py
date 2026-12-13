@@ -1,5 +1,6 @@
 """The only shared test module: it puts the engine's script directory on sys.path and exposes what tests import."""
 
+import resource
 import sys
 import tomllib
 from pathlib import Path
@@ -8,6 +9,14 @@ ROOT = Path(__file__).resolve().parent.parent
 EXPORTS = ROOT / "tests" / "fixtures" / "exports"
 SCRIPTS = ROOT / "plugins" / "undrift" / "scripts"
 UNDRIFT = SCRIPTS / "undrift.py"
+
+
+def bounded():
+    """Run in each engine subprocess before the engine starts: the kernel stops it after 10 s of CPU (a run takes well
+    under one), so a hung run (a mutant that loops) fails its test, and dies even when an outer harness kills pytest."""
+    resource.setrlimit(resource.RLIMIT_CPU, (10, 10))
+
+
 sys.path.insert(0, str(SCRIPTS))
 import blocks  # noqa: E402  (the engine's modules, found through its script directory)
 import checks  # noqa: E402
