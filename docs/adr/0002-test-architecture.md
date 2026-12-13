@@ -35,13 +35,13 @@ prove it.
 - `evals/seeded-round/` is the hand-scored eval of the round procedure (R38): a synthetic project with planted drift,
   the operator's answers, and a checklist with the pass threshold. `test_repository` holds its opening report to the
   one the checklist was written for; the runs themselves are scored by hand and kept outside the repository.
-- `evals/before-edit/` is the eval of an edit (R53): a clean synthetic project, three edit tasks, and one answer-key
-  register per task. A run is scored by the engine's totals under the key and under the run's own register, never by
-  what the agent wrote. The runs are kept outside the repository; the result table is in the eval's README.
-- `evals/before-edit-large/` is the same eval on a project too large to read whole (R53). A script generates forty
-  documents, their register and the keys from one content file, and proves each key with the engine. Besides its full
-  key, a task has one key per class of place (a spelling, a value split across a line break, a place no pattern reads,
-  a place the task must leave alone), so the engine's totals say which kind of place a run missed.
+- `evals/before-edit-large/` is the eval of an edit (R53): a clean synthetic project too large to read whole, three
+  edit tasks, and answer-key registers. A script generates forty documents, their register and the keys from one
+  content file, and proves each key with the engine. A run is scored by the engine's totals under the key and under
+  the run's own register, never by what the agent wrote. Besides its full key, a task has one key per class of place
+  (a spelling, a value split across a line break, a place no pattern reads, a place the task must leave alone), so
+  the engine's totals say which kind of place a run missed. The runs are kept outside the repository; the result
+  tables are in the eval's README.
 
 ## Consequences
 Most changes need only a pure test, which runs in milliseconds. The clean set is shared, so a change to it moves the
