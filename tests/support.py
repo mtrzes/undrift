@@ -8,6 +8,9 @@ ROOT = Path(__file__).resolve().parent.parent
 EXPORTS = ROOT / "tests" / "fixtures" / "exports"
 SCRIPTS = ROOT / "plugins" / "undrift" / "scripts"
 UNDRIFT = SCRIPTS / "undrift.py"
+# Seconds an engine run in a subprocess may take; a run takes well under one. A hung run (a mutant that loops) fails
+# its test and is killed, rather than outliving pytest when an outer harness kills pytest itself.
+TIMEOUT = 10
 sys.path.insert(0, str(SCRIPTS))
 import blocks  # noqa: E402  (the engine's modules, found through its script directory)
 import checks  # noqa: E402
