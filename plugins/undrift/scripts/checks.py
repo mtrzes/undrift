@@ -164,12 +164,14 @@ def landed(reg, lst, ids, hit):
 def where(reg, docs, target):
     # What the register ties to a target, before an edit (R51): each entry as (kind, id, note, places), a place as
     # (alias, line, text). A fact's places are its occurrences; an item's are the item and the citations landing on it.
+    for finding in check_sections(reg, docs):  # its items and the copies of it cannot be found: say so, list nothing
+        raise register.ConfigError(f'section "{finding.entry}": {finding.note}, so the lookup would miss what it holds')
     aliases, facts, lists = reg.get("documents", []), reg.get("fact", []), reg.get("list", [])
     stated = {(fact["id"], alias): occurrences(fact["pattern"], docs[alias]) for fact in facts for alias in aliases}
     cites = [(alias, hit) for alias in aliases for hit in _matches(reg.get("reference", []), docs[alias])]
     held = []  # each item a document holds under an id: its name as a finding gives it, its list, home, item, entry
     for lst in lists:
-        home, items = home_items(reg, docs, lst) or (None, [])
+        home, items = home_items(reg, docs, lst)
         entries = {local_id(lst, entry["id"], reg): entry for entry in lst["items"]}
         for item in (item for item in items if item.id is not None):  # a keyed block with no key phrase has no id
             entry = entries.get(item.id)
@@ -181,9 +183,7 @@ def where(reg, docs, target):
     def place(alias, index, text):
         # A whole-document copy holds every block of its source; a section copy holds the blocks of its section.
         block, copies = docs[alias][index], [copy for copy in reg.get("copy", []) if copy["of"] == alias]
-        holds = [
-            c["id"] for c in copies if "section" not in c or block in (section_of(reg, c["section"], docs[alias]) or [])
-        ]
+        holds = [c["id"] for c in copies if "section" not in c or block in section_of(reg, c["section"], docs[alias])]
         return alias, block.line, text + (f", in copy {', '.join(holds)}" if holds else "")
 
     alias, _, line = target.rpartition(":")

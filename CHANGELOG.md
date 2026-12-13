@@ -36,7 +36,8 @@
   from one folder.
 - `undrift.py where REGISTER TARGET` prints what the register ties to a fact, an item or a place (`alias:line`) before
   an edit: every occurrence of each fact, each item with every citation that lands on it, and the copies that hold
-  each place. `check --no-copies` checks the documents only and reads no copy file.
+  each place. It lists nothing, and exits 2, while a registered section does not resolve. `--no-copies`, on `check`
+  and on `selftest`, reads the documents only and no copy file.
 - `SKILL.md` gains two procedures: "Scope", where the agent lists what a source holds and the user decides what is
   guarded, and "Before an edit", the lookup with `where`, the reading for what is not registered, and the check
   after, in a round or for a single edit outside one.

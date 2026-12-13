@@ -152,13 +152,15 @@ What the code enforces. Each requirement here is code with tests, and grows the 
 
 - R28. Commands: `check`, `render` (the payload for a copy), `selftest` and `where` (R51). `check --no-copies` checks
   the documents only and reads no copy file, for an edit outside a round (R53); its summary line says so.
+  `selftest --no-copies` plants in the documents only.
 - R51. `where REGISTER TARGET` prints, before an edit, what the register ties to a target, found by the code `check`
   uses. For a fact, named by its id: every occurrence in every document. For an item, named as a finding names it
   (`questions.3`): the item and every citation that lands on it. For a place, `alias:line`: the same for each fact
   stated in the block at that line and for each item the block belongs to or cites. Each place is printed as
   `alias:line` with the matched text and the copies that hold it. It reads the documents and no copy. A place that no
-  entry reads is not an error; a target that names no fact, item or place is a configuration error. It lists only
-  what is registered, which is the limit R27 states.
+  entry reads is not an error; a target that names no fact, item or place is a configuration error, and so is a
+  registered section that does not resolve, since its items could not be listed. It lists only what is registered,
+  which is the limit R27 states.
 - R29. Output is human-readable and opens with the engine version. Each finding shows its code, severity, register id
   and document alias, plus evidence: the paragraph and its line number, or for a finding about something absent, the
   expected id, the count against the minimum, or the side of the diff. Each finding shows the matches that caused it,

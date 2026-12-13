@@ -17,7 +17,7 @@ The engine is `../../scripts/undrift.py`, relative to this skill's folder. Run i
 ```sh
 uv run --no-project --no-config --script ../../scripts/undrift.py check REGISTER [--dir DIR] [--no-copies]
 uv run --no-project --no-config --script ../../scripts/undrift.py render REGISTER COPY_ID [--dir DIR]
-uv run --no-project --no-config --script ../../scripts/undrift.py selftest REGISTER [--dir DIR]
+uv run --no-project --no-config --script ../../scripts/undrift.py selftest REGISTER [--dir DIR] [--no-copies]
 uv run --no-project --no-config --script ../../scripts/undrift.py where REGISTER TARGET [--dir DIR]
 ```
 
@@ -29,7 +29,7 @@ uv run --no-project --no-config --script ../../scripts/undrift.py where REGISTER
 - `where` prints what the register ties to a fact (`go-live`), an item (`questions.3`) or one paragraph
   (`ALIAS:LINE`): every place that states the fact, the item and every citation that lands on it, and the copies
   that hold each place. It reads no copy. Run it before an edit: see "Before an edit".
-- `check --no-copies` checks the documents only and reads no copy file: for an edit outside a round.
+- `--no-copies`, on `check` and on `selftest`, reads the documents only and no copy file: for an edit outside a round.
 
 Every document and copy is read from `<alias>.md` in DIR. Without `--dir`, a document whose `[[source]]` entry has a
 `path` is read where it lives, and anything else from `<alias>.md` beside the register; a copy's alias is its id.
@@ -96,9 +96,10 @@ outside one:
    with the document's alias and a line of the paragraph. It prints each fact stated there with every place that
    states it, in every document, and each list item the paragraph belongs to or cites, with every citation that lands
    on that item. When you know the entry, name it instead: `where REGISTER go-live`, `where REGISTER questions.3`.
-   `0 entries` means the register ties nothing to the paragraph. In a round, name the round's `--dir`. Outside one,
-   a document whose source has a `path` is read where it lives; if any document has none, export them all afresh into
-   a scratch folder and name it with `--dir`, here and in step 4.
+   `0 entries` means the register ties nothing to the paragraph. When `where` stops on a section that does not
+   resolve, repair the heading or the register first. In a round, name the round's `--dir`. Outside one, a document
+   whose source has a `path` is read where it lives; if any document has none, export them all afresh into a scratch
+   folder and name it with `--dir`.
 2. **Read for what the register does not know.** `where` lists registered dependencies only, however long its list
    is. Search every document for the same value, date, name or number said in other words, and for sentences that are
    true only while the old text stands. Search for the thing itself, not for one spelling of the words around it: when
@@ -114,12 +115,14 @@ outside one:
    register's items to match. Propose the whole change at once: a change of an approved register value needs the
    user's approval, like the edit itself.
 4. **Edit, then check.** Apply the document edits and the register change together, then run `check`, and `selftest`
-   when the register changed. The check must end with no error and with no warning that was not there before,
-   `copy-stale` aside: a copy that holds a place you changed is stale until a round pushes it.
+   when the register changed. Where step 1 read exports, export the documents again after the edit and name that
+   folder: the first export holds the text from before it. The check must end with no error and with no warning that
+   was not there before, `copy-stale` aside: a copy that holds a place you changed is stale until a round pushes it.
 
 A single edit outside a round keeps no round folder, writes no findings note and pushes no copy. Its check is
-`check REGISTER --no-copies`, unless the copies were fetched just now. Report each copy that `where` named on a place
-you changed (`in copy ticket`): it is stale until the next round pushes it.
+`check REGISTER --no-copies` and its selftest `selftest REGISTER --no-copies`, unless the copies were fetched just
+now. Report each copy that `where` named on a place you changed (`in copy ticket`): it is stale until the next round
+pushes it.
 
 To write a whole document anew, first read every register entry that names its alias. Write the draft as `<alias>.md`
 in a scratch folder beside copies of the other documents, run `check REGISTER --no-copies --dir` on that folder, and

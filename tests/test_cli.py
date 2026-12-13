@@ -323,3 +323,9 @@ def test_no_copies_checks_the_documents_and_reads_no_copy(tmp_path):
         "0 errors, 0 warnings, 0 configuration errors\n",
         "",
     )
+    code, out, err = run("selftest", "register.toml", "--no-copies", cwd=tmp_path)
+    assert (code, err, "ticket" in out) == (0, "", False)
+    assert run("selftest", "register.toml", cwd=tmp_path)[::2] == (
+        2,
+        "undrift: cannot read ticket.md: No such file or directory\n",
+    )

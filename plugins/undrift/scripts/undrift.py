@@ -60,7 +60,8 @@ def main(argv):
     for command in (check, render, planted, where):
         command.add_argument("register")
         command.add_argument("--dir", help="the folder holding <alias>.md for every document and copy")
-    check.add_argument("--no-copies", action="store_true", help="check the documents only and read no copy")
+    for command in (check, planted):
+        command.add_argument("--no-copies", action="store_true", help="read the documents only and no copy")
     render.add_argument("copy_id")
     where.add_argument("target", help="a fact's id, an item as list.id, or a place as alias:line")
     args = parser.parse_args(argv)

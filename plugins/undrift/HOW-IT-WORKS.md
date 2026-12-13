@@ -42,7 +42,7 @@ exits, and nothing in the engine writes a file [P1]. The engine is standard libr
 ```text
 undrift.py check    REGISTER [--dir DIR] [--no-copies]
 undrift.py render   REGISTER COPY_ID [--dir DIR]
-undrift.py selftest REGISTER [--dir DIR]
+undrift.py selftest REGISTER [--dir DIR] [--no-copies]
 undrift.py where    REGISTER TARGET [--dir DIR]
 ```
 
@@ -51,8 +51,8 @@ undrift.py where    REGISTER TARGET [--dir DIR]
   instead, relative to the register's folder, so a local document is checked where it lives [R50]. With `--dir`,
   every alias is read from `<alias>.md` in DIR, whatever its source: that is how a kept round replays. All files are
   read as UTF-8. Every command reads every file, so `render` also needs the copy's own file to exist, even empty.
-  The two exceptions read the documents and no copy: `where`, and `check --no-copies`, which runs no copy check and
-  prints `copies not read` in its summary line [R28].
+  The exceptions read the documents and no copy: `where`, and `check` and `selftest` with `--no-copies`. Such a check
+  runs no copy check and prints `copies not read` in its summary line; such a selftest plants in no copy [R28].
 - **Loading.** The register is validated and every example in it is run [R12]. The first failure prints one line,
   `undrift: <message>`, on stderr and exits 2 with nothing checked. A file that is missing, a register that is not TOML
   and a table of the wrong shape fail the same way. Two malformed regexes do not: see "Known limits".
@@ -72,8 +72,8 @@ undrift.py where    REGISTER TARGET [--dir DIR]
 `render` exits 2 when loading failed, when COPY_ID is not a registered copy, or when the copy's section does not
 resolve to exactly one. `selftest` judges its plants only: errors that `check` reports do not change its exit code,
 and with a `config` finding it still prints its plants before it exits 2 [R30]. `where` exits 0 when it printed,
-`0 entries` included, and 2 when loading failed or TARGET names nothing. A command line the parser refuses also
-exits 2.
+`0 entries` included, and 2 when loading failed, when TARGET names nothing or when a registered section does not
+resolve. A command line the parser refuses also exits 2.
 
 ## The report
 
@@ -275,7 +275,9 @@ by one newline.
 
 `where REGISTER TARGET` prints what the register ties to a target, for an agent to read before it edits [R51]. It
 uses the functions `check` uses, so the two agree on every match. It judges nothing: a drifted value is listed like
-any other.
+any other. It lists nothing while a registered section does not resolve to exactly one heading: the items of that
+section and the copies of it cannot be found, so a list would be short without saying so. It then exits 2 with what
+`check` reports for the section.
 
 ```text
 undrift 0.1.0

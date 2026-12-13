@@ -822,8 +822,10 @@ def test_where_of_a_place_takes_no_item_from_the_same_position_in_another_docume
     assert checks.where(prepared(), longer, "summary:9") == []
 
 
-def test_where_reads_on_when_a_section_does_not_resolve():
-    assert checks.where(prepared(), docs(plan=("## Open questions", "## Questions")), "payment-deadline") == [DEADLINE]
+@pytest.mark.parametrize("target", ["payment-deadline", "questions.2", "plan:10"])
+def test_where_refuses_while_a_section_does_not_resolve(target):
+    with pytest.raises(register.ConfigError, match='section "open-questions": no heading "Open questions"'):
+        checks.where(prepared(), docs(plan=("## Open questions", "## Questions")), target)
 
 
 def test_where_lands_a_citation_on_its_own_list_only():
