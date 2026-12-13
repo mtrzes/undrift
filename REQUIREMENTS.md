@@ -284,6 +284,57 @@ with no pass threshold, by the large before-edit eval. The scope step (R52) has 
 - R39. Withdrawn: replay parity with the prototype is dropped. The selftest on real documents (R36) and the fixtures
   (R37) prove the checks.
 
+## Proposed: assumptions and what rests on them
+
+Status: proposed on 2026-12-13, not signed off; nothing here is built. It answers the gap the large before-edit eval
+names: a sentence that is true only while something else holds, and does not state it ("one week after training
+ends"), is read by no pattern, so neither `where` nor `check` sees it.
+
+An **assumption** is a registered entry that other text rests on: an item (a working assumption, an open question, a
+decision) or a fact. A **dependent** is a sentence that is true, or makes sense, only while an assumption holds as
+registered, whether or not it cites it. Telling assumptions and dependents apart is judgement about language, so a
+model makes it (P4) and the register keeps the result as exact tokens; the engine judges only that structure.
+
+The register then holds a graph. Its nodes are items, facts and dependents; its edges are the citations it already
+checks (R16) and the new `rests_on` edges. A change to one node reaches every node that rests on it, directly or
+through others, and the engine can list that reach before an edit without reading any meaning.
+
+- R54. A `[[dependent]]` entry names a document alias, a key phrase that must stay in one block of that document (as
+  for a key-phrase-only item, R15), the entries it rests on (`rests_on`: items as `list.id`, facts by id, other
+  dependents by id), and for each the state it was last confirmed against (`confirmed`: an item's status and value, a
+  fact's value; none for a dependent). A list item may carry `rests_on` and `confirmed` too, so a decision can rest on
+  a working assumption. An edge to no entry, an assumption with no `confirmed` state, or a cycle, is a configuration
+  error.
+- R55. Checks. A dependent whose key phrase is in no block is an error (`dependent-missing`); in two blocks, a
+  configuration error, as for items. A dependent whose assumption's registered state differs from its `confirmed`
+  state is an error (`dependent-unconfirmed`) naming the assumption and both states; so is every node that rests on an
+  unconfirmed one, naming the path. An item with a status that rests on an item without one, such as a decision
+  resting on a working assumption, is a warning (`rests-on-open`).
+- R56. `where` on an assumption also lists every node that rests on it, directly or through others, each with its
+  place and the path that reaches it; on a place, it lists what each dependent in that block rests on. `selftest`
+  plants two drifts per dependent, its key phrase removed and its assumption's registered state changed in memory,
+  and each must raise a new finding.
+- R57. Classification is the agent's reading. At bootstrap and in step 2 of "Before an edit" (R53), the agent reads
+  for assumptions and dependents and proposes `[[dependent]]` entries, listed as additions under R40. It reads with a
+  model, never with a pattern over prose. A sentence that rests on something no entry holds gets that assumption
+  proposed first, as an item or a fact; what cannot be registered goes in the unproven observations (R42).
+- R58. Re-confirmation. When an assumption's registered state changes under R40, the agent shows each node that rests
+  on it, with its paragraph, the path and the state before and after, and proposes for each one: an anchored edit
+  (R25), a new `confirmed` state when the sentence still holds, or dropping the edge. A new `confirmed` state is a
+  register change approved per dependent, never as a batch.
+- R59. Proof before building (P5). A seeded eval in the style of the large before-edit eval, where each task changes
+  an assumption and some of its dependents, some of them two edges away, do not state it, scored by the engine under
+  an answer key, with a pass threshold written before the runs. It measures the agent's classification against a hand
+  key (dependents found and false), and complete edits with dependents registered against the current skill. R54 to
+  R56 are built only if the second beats the current skill by the threshold; R57 and R58 can be tried as skill text
+  first.
+
+Out of scope here: whether a dependent still follows from an assumption's new state (the model's reading under R58),
+relations other than "rests on", such as two assumptions that contradict each other (unproven observations), and an
+assumption whose text changes while its registered state does not (D4). Estimated cost, flagged under R44: about 80 to
+110 net production lines, for the register validation and cycle check, two finding codes and a warning, the walk in
+`where` and `check`, and two plants.
+
 ## Deferred
 
 - D1. An MCP server: worth it only when a client without shell access needs undrift.
