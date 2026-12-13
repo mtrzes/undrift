@@ -1,5 +1,6 @@
 """The only shared test module: it puts the engine's script directory on sys.path and exposes what tests import."""
 
+import resource
 import sys
 import tomllib
 from pathlib import Path
@@ -9,8 +10,16 @@ EXPORTS = ROOT / "tests" / "fixtures" / "exports"
 SCRIPTS = ROOT / "plugins" / "undrift" / "scripts"
 UNDRIFT = SCRIPTS / "undrift.py"
 # Seconds an engine run in a subprocess may take; a run takes well under one. A hung run (a mutant that loops) fails
-# its test and is killed, rather than outliving pytest when an outer harness kills pytest itself.
+# its test, and the timeout kills it while pytest lives.
 TIMEOUT = 10
+
+
+def bounded():
+    """Run in each engine subprocess before the engine starts: the kernel stops it after TIMEOUT seconds of CPU, even
+    when an outer harness has killed pytest and the timeout died with it."""
+    resource.setrlimit(resource.RLIMIT_CPU, (TIMEOUT, TIMEOUT))
+
+
 sys.path.insert(0, str(SCRIPTS))
 import blocks  # noqa: E402  (the engine's modules, found through its script directory)
 import checks  # noqa: E402

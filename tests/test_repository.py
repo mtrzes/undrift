@@ -7,7 +7,7 @@ import subprocess
 import sys
 
 import pytest
-from support import ROOT, SCRIPTS, TIMEOUT, UNDRIFT
+from support import ROOT, SCRIPTS, TIMEOUT, UNDRIFT, bounded
 
 PLUGIN = ROOT / "plugins" / "undrift"
 SKILL = PLUGIN / "skills" / "undrift" / "SKILL.md"
@@ -76,7 +76,11 @@ def test_every_command_the_skill_runs_is_one_the_engine_parses():
         command
         for command in commands
         if subprocess.run(
-            [sys.executable, UNDRIFT, command, "--help"], capture_output=True, check=False, timeout=TIMEOUT
+            [sys.executable, UNDRIFT, command, "--help"],
+            capture_output=True,
+            check=False,
+            timeout=TIMEOUT,
+            preexec_fn=bounded,
         ).returncode
     ]
     assert refused == []
@@ -89,7 +93,7 @@ def test_every_command_the_skill_runs_is_one_the_engine_parses():
 )
 def test_engine_passes_on_the_example_round(command, totals):
     run = [sys.executable, UNDRIFT, command, ROOT / "examples" / "round" / "register.toml"]
-    done = subprocess.run(run, capture_output=True, text=True, check=False, timeout=TIMEOUT)
+    done = subprocess.run(run, capture_output=True, text=True, check=False, timeout=TIMEOUT, preexec_fn=bounded)
     assert (done.returncode, done.stderr, done.stdout.endswith(totals)) == (0, "", True), done.stdout
 
 
@@ -100,5 +104,5 @@ def test_seeded_round_opens_with_the_report_its_key_expects(tmp_path):
         for file in (seeded / "project" / folder).glob("*.md"):
             shutil.copy(file, tmp_path)
     run = [sys.executable, UNDRIFT, "check", seeded / "project" / "register.toml", "--dir", tmp_path]
-    done = subprocess.run(run, capture_output=True, text=True, check=False, timeout=TIMEOUT)
+    done = subprocess.run(run, capture_output=True, text=True, check=False, timeout=TIMEOUT, preexec_fn=bounded)
     assert done.stdout == (seeded / "expected-opening-report.txt").read_text(encoding="utf-8")

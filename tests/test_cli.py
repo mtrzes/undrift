@@ -2,14 +2,20 @@ import subprocess
 import sys
 
 import pytest
-from support import REGISTER, TEXTS, TIMEOUT, UNDRIFT
+from support import REGISTER, TEXTS, TIMEOUT, UNDRIFT, bounded
 
 CLEAN = "undrift 0.1.0\nregister.toml: schema 1, 2 documents, 1 copy\n\n0 errors, 0 warnings, 0 configuration errors\n"
 
 
 def run(*args, cwd):
     done = subprocess.run(
-        [sys.executable, UNDRIFT, *args], cwd=cwd, capture_output=True, text=True, check=False, timeout=TIMEOUT
+        [sys.executable, UNDRIFT, *args],
+        cwd=cwd,
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=TIMEOUT,
+        preexec_fn=bounded,
     )
     return done.returncode, done.stdout, done.stderr
 
