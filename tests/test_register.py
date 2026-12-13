@@ -3,6 +3,7 @@ import tomllib
 import pytest
 from support import REGISTER, register
 
+SOURCE = "a source names one document or copy, once, with a path or an at"
 DMY = {"date_order": "dmy"}
 MDY = {"date_order": "mdy"}
 MONTHS = {"months": tomllib.loads(REGISTER)["months"]}
@@ -223,12 +224,33 @@ REFUSALS = [
         lambda r: r["copy"][0]["rule"][0].update(replace=r"\2"),
         "ticket: '\\\\\\\\([_*#])' is not a valid regex or replacement: ",
     ),
+    ("source without alias", lambda r: r.update(source=[{"path": "plan.md"}]), "a [[source]] entry: missing alias"),
+    ("source of no document", lambda r: r.update(source=[{"alias": "notes", "path": "n.md"}]), f"notes: {SOURCE}"),
+    (
+        "source twice",
+        lambda r: r.update(source=[{"alias": "plan", "path": "a.md"}, {"alias": "plan", "at": "a drive"}]),
+        f"plan: {SOURCE}",
+    ),
+    (
+        "source with a path and an at",
+        lambda r: r.update(source=[{"alias": "plan", "path": "a", "at": "b"}]),
+        f"plan: {SOURCE}",
+    ),
+    ("source with neither", lambda r: r.update(source=[{"alias": "ticket"}]), f"ticket: {SOURCE}"),
+    ("excluded without a place", lambda r: r.update(excluded=[{"why": "old"}]), "an [[excluded]] entry: missing at"),
+    ("excluded without a reason", lambda r: r.update(excluded=[{"at": "docs/source/"}]), "docs/source/: missing why"),
 ]
 
 
 @pytest.mark.parametrize("edit, message", [row[1:] for row in REFUSALS], ids=[row[0] for row in REFUSALS])
 def test_refused(edit, message):
     assert refused(edit).startswith(message)
+
+
+def test_scope_record_loads():
+    raw = tomllib.loads(REGISTER)
+    raw.update(excluded=[{"at": "docs/source/", "why": "deprecated"}])
+    assert register.prepare(raw) is raw
 
 
 def test_prepare_compiles_every_pattern_in_place():

@@ -2,9 +2,10 @@
 
 Status: settled 2026-12-08, revised after two independent reviews, trimmed, split and signed off on 2026-12-10, then
 amended with the design decisions now recorded in docs/adr/ and five review fixes (dates, list numbering, reference
-selftest, diff alignment, duplicate ids). The engine is built at version 0.1.0; plugins/undrift/HOW-IT-WORKS.md
-describes what it does. Ids (R, P, N, D, Q) never change, a new entry takes the next free number in its series, and a
-dropped entry stays in place marked "Withdrawn:". Entries are grouped by part, so ids are not in order.
+selftest, diff alignment, duplicate ids), and on 2026-12-12 with the scope record and the lookup before an edit (R50 to
+R53). The engine is built at version 0.1.0; plugins/undrift/HOW-IT-WORKS.md describes what it does. Ids (R, P, N, D, Q)
+never change, a new entry takes the next free number in its series, and a dropped entry stays in place marked
+"Withdrawn:". Entries are grouped by part, so ids are not in order.
 
 ## Problem
 
@@ -59,9 +60,14 @@ What the code enforces. Each requirement here is code with tests, and grows the 
   real exports passed the parser gate (R49), starting with those easiest to reach; the rest are listed as untested.
 - R7. Withdrawn: the Google Docs JSON converter is deferred (D3).
 - R8. Documents and copies are named by an alias in the register, and alias `plan` is read from `plan.md` in the
-  register's folder, or in the folder `--dir` names. A run is `undrift check register.toml`, where `undrift` means the
-  plugin's engine script run through uv (R31). A registered document or copy whose file is missing is a configuration
-  error.
+  register's folder, from the path its source entry names (R50), or, whatever its source, from `plan.md` in the folder
+  `--dir` names. A run is `undrift check register.toml`, where `undrift` means the plugin's engine script run through
+  uv (R31). A registered document or copy whose file is missing is a configuration error.
+- R50. The register records the scope: where each guarded document lives, and what was left out on purpose. A
+  `[[source]]` entry names the alias of a document or a copy and either a `path`, a local Markdown file that the engine
+  reads in place, relative to the register's folder, or an `at`, any other location, which the engine never reads and
+  the agent exports from (R5). An `[[excluded]]` entry names a location and the reason it is out of scope; the engine
+  checks its shape and reads nothing from it. `--dir` reads every alias from that folder, so a kept round replays (R4).
 - R41. The engine's Markdown model is defined and documented: the blocks it reads (headings, paragraphs, ordered and
   unordered lists, links, and pipe tables parsed as rows of cells, each row one block), list numbering as CommonMark
   gives it (a list starts at its first item's number and counts by position after that, whatever digits an exporter
@@ -144,7 +150,17 @@ What the code enforces. Each requirement here is code with tests, and grows the 
 
 ### CLI
 
-- R28. Commands: `check`, `render` (the payload for a copy) and `selftest`.
+- R28. Commands: `check`, `render` (the payload for a copy), `selftest` and `where` (R51). `check --no-copies` checks
+  the documents only and reads no copy file, for an edit outside a round (R53); its summary line says so.
+  `selftest --no-copies` plants in the documents only.
+- R51. `where REGISTER TARGET` prints, before an edit, what the register ties to a target, found by the code `check`
+  uses. For a fact, named by its id: every occurrence in every document. For an item, named as a finding names it
+  (`questions.3`): the item and every citation that lands on it. For a place, `alias:line`: the same for each fact
+  stated in the block at that line and for each item the block belongs to or cites. Each place is printed as
+  `alias:line` with the matched text and the copies that hold it. It reads the documents and no copy. A place that no
+  entry reads is not an error; a target that names no fact, item or place is a configuration error, and so is a
+  registered section that does not resolve, since its items could not be listed. It lists only what is registered,
+  which is the limit R27 states.
 - R29. Output is human-readable and opens with the engine version. Each finding shows its code, severity, register id
   and document alias, plus evidence: the paragraph and its line number, or for a finding about something absent, the
   expected id, the count against the minimum, or the side of the diff. Each finding shows the matches that caused it,
@@ -176,6 +192,12 @@ adds no engine code beyond the commands Part A already names.
   convention note for each document, added only on approval. For a renumbered list the agent proposes restoring the
   registered numbers. Renumbering the register instead is a change under R40, offered only with a warning about the
   citations it breaks.
+- R52. Scope comes first and stays the user's decision. Before bootstrap, and when asked what is guarded, the agent
+  lists what the source holds, with whatever tool reaches it (a file listing in a repository, a folder listing on a
+  drive), as a table of one fixed shape: folders with their counts, then files, each with its format, last change and
+  state: in, out with its reason, or undecided. The agent may note what it sees, such as a build configuration or a
+  deprecation notice, and decides nothing. The user says what is in and what is out, and the agent records both in the
+  register (R50). A file with no decision shows as undecided in every later listing.
 - R14. Bootstrap: the agent reads the documents and proposes register entries, grouped by kind (item lists, facts,
   decisions, retired wording, copies). The user confirms each group and can remove single entries. The selftest then
   proves the register fires on the real documents.
@@ -186,6 +208,12 @@ adds no engine code beyond the commands Part A already names.
   it diffs the new export against the previous one and confirms only the approved paragraphs changed. Edits are applied
   on the user's approval, per item. A finding that calls for a register change goes in as a register proposal under
   R40, not as an edit. An engine command that verifies anchors is deferred (D14).
+- R53. Before it changes text in a guarded document, in a round or outside one, the agent runs `where` (R51) on each
+  paragraph it will change, then reads the documents for what depends on that text and is not registered, which goes the
+  way of R26. The change is then one set: every place found, and the register change that states the new expectation
+  (R40). After editing, the agent runs `check`; outside a round it keeps no round folder, checks without the copies
+  (R28) and reports each copy that holds a changed place as stale. A document written anew is drafted beside the other
+  documents' exports and replaces the document only when `check` on the draft, without the copies, is clean.
 - R26. The engine runs no model pass. When a fact runs below its minimum occurrences, the agent looks for the reworded
   occurrence and proposes a new pattern with examples for the register; R12 and the selftest then prove it. Anything
   else the agent notices that a pattern can express goes in as a proposed register entry, and the rest of its own

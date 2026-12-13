@@ -1,6 +1,6 @@
 ---
 name: undrift
-description: Keep hand-edited planning documents, specs and decision logs, and the copies of them held elsewhere such as a ticket, consistent across an editing round, catching renumbered items, broken citations, a value changed in one place only, retired wording that came back and stale copies. Use to run a round before and after such documents are edited, or to bootstrap the register for a new document set.
+description: Keep hand-edited planning documents, specs and decision logs, and the copies of them held elsewhere such as a ticket, consistent across an editing round, catching renumbered items, broken citations, a value changed in one place only, retired wording that came back and stale copies. Use to run a round before and after such documents are edited, to decide which documents are in scope and bootstrap their register, or before any single edit to a guarded document, to see every other place that depends on the text about to change.
 ---
 
 # undrift
@@ -15,9 +15,10 @@ register. It is deterministic: you do the reading, the proposing and, on approva
 The engine is `../../scripts/undrift.py`, relative to this skill's folder. Run it through uv:
 
 ```sh
-uv run --no-project --no-config --script ../../scripts/undrift.py check REGISTER [--dir DIR]
+uv run --no-project --no-config --script ../../scripts/undrift.py check REGISTER [--dir DIR] [--no-copies]
 uv run --no-project --no-config --script ../../scripts/undrift.py render REGISTER COPY_ID [--dir DIR]
-uv run --no-project --no-config --script ../../scripts/undrift.py selftest REGISTER [--dir DIR]
+uv run --no-project --no-config --script ../../scripts/undrift.py selftest REGISTER [--dir DIR] [--no-copies]
+uv run --no-project --no-config --script ../../scripts/undrift.py where REGISTER TARGET [--dir DIR]
 ```
 
 - `check` prints the **check report**: each finding with its code, severity, register entry, document and line, and
@@ -25,8 +26,13 @@ uv run --no-project --no-config --script ../../scripts/undrift.py selftest REGIS
 - `render` prints the text a copy should hold and nothing else: the payload to push.
 - `selftest` plants a drift, in memory, for each item, fact, reference and copy in the register, and reports each
   `caught`, `missed` or `skipped`.
+- `where` prints what the register ties to a fact (`go-live`), an item (`questions.3`) or one paragraph
+  (`ALIAS:LINE`): every place that states the fact, the item and every citation that lands on it, and the copies
+  that hold each place. It reads no copy. Run it before an edit: see "Before an edit".
+- `--no-copies`, on `check` and on `selftest`, reads the documents only and no copy file: for an edit outside a round.
 
-Every document and copy is read from `<alias>.md` in DIR, or beside the register without it; a copy's alias is its id.
+Every document and copy is read from `<alias>.md` in DIR. Without `--dir`, a document whose `[[source]]` entry has a
+`path` is read where it lives, and anything else from `<alias>.md` beside the register; a copy's alias is its id.
 Name `--dir` in every run of a round, so that none reads an older export.
 
 | Exit | `check` | `selftest` | What you do |
@@ -43,7 +49,8 @@ pattern too narrow to match another id, or a copy rule that swallows the differe
 
 ## The round
 
-Run one round per editing round, with the steps in this order. With no register yet, bootstrap first.
+Run one round per editing round, with the steps in this order. With no register yet, settle the scope and
+bootstrap first.
 
 Keep the round in a folder of its own in the user's project, such as `rounds/2026-12-10/`, and never in the undrift
 repository or plugin: these files can hold private text. `before/` holds the exports and fetched copies the round
@@ -54,11 +61,12 @@ note and, at the close, a copy of the register as `register.toml`, so `check <ro
    then run `check REGISTER --dir <round>/before`. Read the `copy-stale` findings first: a block reported "only in the
    copy" may be an edit someone made there. Propose bringing it into the source, because step 5 overwrites it.
 2. **Check the documents before editing.** The same report covers them. For each error, decide whether the document
-   drifted or the change was deliberate: drift becomes a proposed edit, a deliberate change becomes a register
-   proposal. An `item-moved` whose note says the key phrase "is now in item" another number means the list was
-   renumbered: propose restoring the numbers. Renumbering the register instead is a register change (section 4),
-   offered only with this warning: every citation of an old number, in the documents and outside them, then names
-   another item, and no check reports it. Write the findings note and wait for the user's answer on each item.
+   drifted or the change was deliberate: drift becomes a proposed edit, a deliberate change becomes a register proposal.
+   Before you propose an edit, look up its paragraph as "Before an edit" says. An `item-moved` whose note says the key
+   phrase "is now in item" another number means the list was renumbered: propose restoring the numbers. Renumbering the
+   register instead is a register change (section 4), offered only with this warning: every citation of an old number,
+   in the documents and outside them, then names another item, and no check reports it. Write the findings note and wait
+   for the user's answer on each item.
 3. **Edit, and update the register in the same round as any deliberate change.** Before applying an approved edit,
    export its document again to a scratch file outside the round folder and search it for the anchor as plain text,
    ignoring case. The scratch export serves only this search and is not kept. The anchor must occur exactly once: with
@@ -77,6 +85,71 @@ note and, at the close, a copy of the register as `register.toml`, so `check <ro
    text: compare the two blocks before proposing a copy rule. After applying a register change approved at this
    step, make the register diff in section 4 of the note again and run `check` and `selftest` again with
    `--dir <round>`: a copy that got a rule must come out `caught`. Last, copy the register into the folder.
+
+## Before an edit
+
+One edit made in one place is how drift starts: the same value, date or name stands elsewhere, and something cites
+the item you are about to move. So before you change text in a guarded document, in a round or as a single edit
+outside one:
+
+1. **Look up what the register ties to the text.** For each paragraph you will change, run `where REGISTER ALIAS:LINE`,
+   with the document's alias and a line of the paragraph. It prints each fact stated there with every place that
+   states it, in every document, and each list item the paragraph belongs to or cites, with every citation that lands
+   on that item. When you know the entry, name it instead: `where REGISTER go-live`, `where REGISTER questions.3`.
+   `0 entries` means the register ties nothing to the paragraph. When `where` stops on a section that does not
+   resolve, repair the heading or the register first. In a round, name the round's `--dir`. Outside one, a document
+   whose source has a `path` is read where it lives; if any document has none, export them all afresh into a scratch
+   folder and name it with `--dir`.
+2. **Read for what the register does not know.** `where` lists registered dependencies only, however long its list
+   is. Search every document for the same value, date, name or number said in other words, and for sentences that are
+   true only while the old text stands. Search for the thing itself, not for one spelling of the words around it: when
+   a number moves, search for each affected number on its own. A paragraph is wrapped, so a label can end one line and
+   its number or value start the next: search for the label alone as well. Read every hit, and never cut a search's
+   output short. Each one you find is part of the edit. If a pattern can express it, add it to the register, as one
+   more pattern of the fact or as a new entry, so the next lookup lists it: a register addition. If none can, report
+   it as an unproven observation.
+3. **Make it one change.** The change is every place from steps 1 and 2, plus the register entry that states the new
+   expectation: a fact's new `value`; an item's new key phrase, status or number; for a renamed term, the old wording
+   as a retired fact, so it cannot come back. Deleting or inserting an item in a numbered list moves every later
+   number: run `where` on each later item, rewrite each citation it lists to the item's new number, and renumber the
+   register's items to match. Propose the whole change at once: a change of an approved register value needs the
+   user's approval, like the edit itself.
+4. **Edit, then check.** Apply the document edits and the register change together, then run `check`, and `selftest`
+   when the register changed. Where step 1 read exports, export the documents again after the edit and name that
+   folder: the first export holds the text from before it. The check must end with no error and with no warning that
+   was not there before, `copy-stale` aside: a copy that holds a place you changed is stale until a round pushes it.
+
+A single edit outside a round keeps no round folder, writes no findings note and pushes no copy. Its check is
+`check REGISTER --no-copies` and its selftest `selftest REGISTER --no-copies`, unless the copies were fetched just
+now. Report each copy that `where` named on a place you changed (`in copy ticket`): it is stale until the next round
+pushes it.
+
+To write a whole document anew, first read every register entry that names its alias. Write the draft as `<alias>.md`
+in a scratch folder beside copies of the other documents, run `check REGISTER --no-copies --dir` on that folder, and
+let the draft replace the document only when that check is clean.
+
+## Scope
+
+What undrift guards is the user's decision. Settle it before bootstrap, and again when the user asks what is
+guarded or a listing shows a file with no decision.
+
+1. **List what the source holds**, with whatever tool reaches it: a file listing in a repository, a folder listing
+   on a drive. Show one table, the folders first with their file counts, then the files of each folder the user
+   wants opened:
+
+   | Location | Files | Format | Last change | State | Notes |
+   |---|---|---|---|---|---|
+
+   The state is `in`, `out` with its reason, or `undecided`. It comes from the register's `[[source]]` and
+   `[[excluded]]` entries; with no register, everything is undecided.
+2. **Note what you see, and decide nothing.** A build configuration beside the files, a deprecation notice, a format
+   the engine cannot read (anything but Markdown: see [references/exporting.md](references/exporting.md)) go in the
+   notes column. Do not propose what is in or out.
+3. **Record the user's answer in the register.** Each document that is in gets a `[[source]]` entry with its alias and
+   its `path`, a local Markdown file the engine reads in place, or its `at`, any other location, which you export
+   from. Each thing left out gets an `[[excluded]]` entry with `at` and `why`; a whole folder is one entry.
+4. A file that is neither in nor excluded stays `undecided` and shows as such in every later listing. Bootstrap
+   covers only what is in.
 
 ## Bootstrap
 
@@ -123,6 +196,7 @@ else you notice splits the same way: a register entry if a pattern can express i
 
 - Write to a document or a copy only after the user approved that item. The engine writes to nothing.
 - Never clear a mismatch by changing an approved register value on your own: it is a register change.
+- The scope is the user's: add a `[[source]]` or an `[[excluded]]` entry, or remove one, only on the user's word.
 - A clean check proves the registered expectations hold, not that the documents agree: a paraphrase that matches no
   pattern and trips no minimum goes uncaught. Say so when you report a clean round.
 

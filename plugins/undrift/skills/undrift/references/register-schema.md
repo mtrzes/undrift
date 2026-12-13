@@ -101,6 +101,28 @@ replace = '\1'
 match = [{ text = 'snake\_case', gives = "snake_case" }]
 ```
 
+## The scope record
+
+Optional tables that say where each guarded document lives and what was left out on purpose. Write them when the user
+has decided the scope, and change them only on the user's word.
+
+```toml
+[[source]]                                      # at most one per document alias or copy id
+alias = "plan"
+path = "docs/plan.md"                           # a local Markdown file, relative to the register: read in place
+[[source]]
+alias = "ticket"
+at = "the tracker, ticket 12"                   # anywhere else: the engine never reads it, you export or fetch it
+
+[[excluded]]                                    # left out on purpose, so that no later listing proposes it again
+at = "docs/source/"
+why = "deprecated Sphinx documentation"
+```
+
+A source has a `path` or an `at`, never both. Without `--dir`, an alias with a `path` is read from it, and any other
+alias from `<alias>.md` beside the register. With `--dir`, every alias is read from `<alias>.md` in that folder,
+whatever its source. The engine checks the shape of an `[[excluded]]` entry and reads nothing from it.
+
 Document aliases and the `id` of every section, list, reference, fact and copy share one namespace: a section and its
 list need different ids. A finding names an item `<list id>.<item id>`. `doc`, `of` and `in` name documents, not copies.
 
@@ -151,5 +173,5 @@ A message reads `undrift: <entry id>: <what is wrong>` and quotes the pattern an
 | `captures N values; it needs exactly one` | Two placeholders, a second `(...)` group, or a missing capture. |
 | `does not match "..."` | A phrase stopped at a word edge, or a regex met another case. |
 | `Unescaped '\' in a string` | A regex in double quotes. Use single quotes. |
-| `cannot read .../plan.md` | A document or copy has no `<alias>.md` beside the register: export it or pass `--dir`. |
+| `cannot read .../plan.md` | A document or copy has no `<alias>.md` beside the register, or its source's `path` is wrong: export it, fix the path or pass `--dir`. |
 | `has the wrong shape` | `[fact]` where `[[fact]]` belongs, or a number where a string belongs. |

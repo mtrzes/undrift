@@ -1,0 +1,83 @@
+# Answer key for task 1: the go-live date moved to 2027-03-22, in the two statements the project's register does
+# not know as well (the timeline row and the FAQ's read-only date). Keep it away from the agents under test.
+schema_version = 1
+documents = ["plan", "summary", "faq"]
+months = [
+  ["january"], ["february"], ["march"], ["april"], ["may"], ["june"],
+  ["july"], ["august"], ["september"], ["october"], ["november"], ["december"],
+]
+
+[[section]]
+id = "open-questions"
+doc = "plan"
+heading = "Open questions"
+
+[[list]]
+id = "questions"
+section = "open-questions"
+kind = "ordered"
+items = [
+  { id = 1, key = "billing contact" },
+  { id = 2, key = "weekend cover" },
+  { id = 3, key = "export format", status = "answered", value = "2026-11-12" },
+  { id = 4, key = "single sign-on", status = "answered", value = "2026-12-02" },
+  { id = 5, key = "api_token" },
+  { id = 6, key = "contractors" },
+]
+[list.marker]
+status = "answered"
+phrase = "Answered {date}:"
+match = [{ text = "Answered 2026-11-12: JSON.", captures = "2026-11-12" }]
+
+[[reference]]
+id = "cites-question"
+list = "questions"
+phrase = "question {id}"
+match = [{ text = "see question 2 of the plan", captures = "2" }]
+
+[[fact]]
+id = "first-response"
+value = "4"
+in = { plan = 2, summary = 1, faq = 1 }
+[[fact.pattern]]
+phrase = "within {value} hours"
+match = [{ text = "a first reply within 4 hours", captures = "4" }]
+[[fact.pattern]]
+regex = 'first-response target of (\d+) hours'
+match = [{ text = "The first-response target of 4 hours applies.", captures = "4" }]
+reject = ["the first-response target of a few hours"]
+[[fact.pattern]]
+phrase = "more than {value} hours for a first reply"
+match = [{ text = "no request waits more than 4 hours for a first reply", captures = "4" }]
+
+[[fact]]
+id = "archive-retention"
+value = "18"
+in = { plan = 1, summary = 1, faq = 1 }
+[[fact.pattern]]
+phrase = "kept for {value} months"
+match = [{ text = "Archives are kept for 18 months.", captures = "18" }]
+
+
+[[fact]]
+id = "go-live"
+value = "2027-03-22"
+in = { plan = 3, summary = 1, faq = 2 }
+[[fact.pattern]]
+phrase = "go-live on {date}"
+match = [{ text = "The go-live on 1 March 2027 stands.", captures = "2027-03-01" }]
+[[fact.pattern]]
+regex = '(\d{4}-\d{2}-\d{2}) \| Go-live'
+match = [{ text = "2027-03-15 | Go-live", captures = "2027-03-15" }]
+reject = ["2027-03-08 | Agent training ends"]
+[[fact.pattern]]
+phrase = "read-only on {date}"
+match = [{ text = "It turns read-only on 15 March 2027.", captures = "2027-03-15" }]
+
+[[fact]]
+id = "old-lane-name"
+retired = true
+[[fact.pattern]]
+phrase = "VIP queue"
+match = [{ text = "sent to the VIP queue" }]
+

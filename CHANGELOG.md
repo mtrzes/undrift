@@ -31,3 +31,13 @@
   plainly: a renumbered list is restored and renumbering the register is offered only with a warning, an edit changes
   only what its finding needs, the go-ahead to push is asked after the edits, and the register diff in the findings
   note is made again after a late register change.
+- The scope record: `[[source]]` says where a document or a copy lives, and a local `path` is read in place, so a
+  check runs on the working tree; `[[excluded]]` records what was left out and why. `--dir` still reads every alias
+  from one folder.
+- `undrift.py where REGISTER TARGET` prints what the register ties to a fact, an item or a place (`alias:line`) before
+  an edit: every occurrence of each fact, each item with every citation that lands on it, and the copies that hold
+  each place. It lists nothing, and exits 2, while a registered section does not resolve. `--no-copies`, on `check`
+  and on `selftest`, reads the documents only and no copy file.
+- `SKILL.md` gains two procedures: "Scope", where the agent lists what a source holds and the user decides what is
+  guarded, and "Before an edit", the lookup with `where`, the reading for what is not registered, and the check
+  after, in a round or for a single edit outside one.

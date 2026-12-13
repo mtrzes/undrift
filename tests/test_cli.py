@@ -245,3 +245,87 @@ def test_selftest_with_a_missing_section_exits_2_after_the_plants(tmp_path):
         PLANTS.format(decisions=decisions, ticket=TICKET, totals="8 caught, 0 missed, 2 skipped"),
         "undrift: check reports a configuration error, so the selftest is incomplete\n",
     )
+
+
+# The scope record (R50) and the lookup before an edit (R51).
+
+SOURCES = """
+[[source]]
+alias = "plan"
+path = "docs/plan.md"
+[[source]]
+alias = "summary"
+path = "notes/summary.md"
+[[source]]
+alias = "ticket"
+at = "the tracker, ticket 12"
+"""
+
+
+def scattered(folder):
+    # The clean set as a project keeps it: two documents in folders of their own, the fetched copy beside the register.
+    write(folder, REGISTER + SOURCES, aliases=("ticket",))
+    for alias, sub in (("plan", "docs"), ("summary", "notes")):
+        (folder / sub).mkdir()
+        (folder / sub / f"{alias}.md").write_text(TEXTS[alias])
+
+
+def test_source_path_is_read_in_place(tmp_path):
+    scattered(tmp_path)
+    assert run("check", "register.toml", cwd=tmp_path) == (0, CLEAN, "")
+
+
+def test_dir_reads_every_alias_from_the_folder_whatever_its_source(tmp_path):
+    scattered(tmp_path)
+    write(tmp_path / "round")
+    (tmp_path / "docs" / "plan.md").write_text("")
+    assert run("check", "register.toml", "--dir", "round", cwd=tmp_path) == (0, CLEAN, "")
+
+
+def test_where_prints_each_entry_and_its_places_and_reads_no_copy(tmp_path):
+    write(tmp_path, aliases=("plan", "summary"))
+    assert run("where", "register.toml", "plan:5", cwd=tmp_path) == (
+        0,
+        "undrift 0.1.0\n"
+        'fact    payment-deadline   value "30", minimum plan 2, summary 1\n'
+        '    plan:5       matched "within 30 days"\n'
+        '    plan:26      matched "deadline of 30 days"\n'
+        '    summary:3    matched "within 30 days"\n'
+        'item    questions.2        key "cut-over date"\n'
+        "    plan:10      the item, in copy ticket\n"
+        '    plan:5       cited: matched "question 2"\n'
+        '    summary:5    cited: matched "question 2"\n'
+        "\n"
+        "2 entries\n",
+        "",
+    )
+
+
+def test_where_of_a_place_no_entry_reads_exits_0(tmp_path):
+    write(tmp_path)
+    assert run("where", "register.toml", "plan:1", cwd=tmp_path) == (0, "undrift 0.1.0\n0 entries\n", "")
+
+
+def test_where_of_a_target_that_names_nothing_exits_2(tmp_path):
+    write(tmp_path)
+    assert run("where", "register.toml", "deadline", cwd=tmp_path) == (
+        2,
+        "undrift 0.1.0\n",
+        'undrift: "deadline" names no fact, no item (list.id) and no place (alias:line)\n',
+    )
+
+
+def test_no_copies_checks_the_documents_and_reads_no_copy(tmp_path):
+    write(tmp_path, aliases=("plan", "summary"))
+    assert run("check", "register.toml", "--no-copies", cwd=tmp_path) == (
+        0,
+        "undrift 0.1.0\nregister.toml: schema 1, 2 documents, copies not read\n\n"
+        "0 errors, 0 warnings, 0 configuration errors\n",
+        "",
+    )
+    code, out, err = run("selftest", "register.toml", "--no-copies", cwd=tmp_path)
+    assert (code, err, "ticket" in out) == (0, "", False)
+    assert run("selftest", "register.toml", cwd=tmp_path)[::2] == (
+        2,
+        "undrift: cannot read ticket.md: No such file or directory\n",
+    )
