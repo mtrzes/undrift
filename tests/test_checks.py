@@ -231,12 +231,12 @@ def test_renumbered_list_reports_each_registered_item_as_moved_and_the_last_as_u
     ]
 
 
-LISTS = {lst["id"]: lst for lst in prepared()["list"]}
-# Each row: a list of the clean register, a section as written, and the items found in it.
+# Each row: the id of a list of the clean register, any key it overrides, a section as written, and the items found.
 ITEMS = [
     (
         "ordered: top-level numbered items of every list in the section",
-        LISTS["questions"],
+        "questions",
+        {},
         "## Open questions\n\nNot an item.\n\n1. First question?\n   1. A numbered step.\n2. Second question?\n\n"
         "Later:\n\n1. A second list starts again.\n\n- An unordered item.\n",
         [
@@ -247,7 +247,8 @@ ITEMS = [
     ),
     (
         "labelled: any block the label pattern matches",
-        LISTS["findings"],
+        "findings",
+        {},
         "## Review findings\n\n### F1. As a heading\n\nIts paragraph.\n\n### Notes\n\n| F2. As a row | open |\n\n"
         "F3. As a paragraph.\n\nFigure 4. Not a label.\n",
         [
@@ -258,7 +259,8 @@ ITEMS = [
     ),
     (
         "keyed: blocks of the shape at the shallowest level, one item per key phrase held",
-        LISTS["decisions"],
+        "decisions",
+        {},
         "## Working assumptions\n\nOne payment provider, in a paragraph.\n\n- One payment provider only.\n"
         "  - Nested: a detail.\n- We launch to ten percent, with one payment provider.\n- Refunds stay manual.\n",
         [
@@ -270,15 +272,17 @@ ITEMS = [
     ),
     (
         "keyed by heading: the section's own heading is not an item",
-        dict(LISTS["decisions"], shape="heading"),
+        "decisions",
+        {"shape": "heading"},
         "## Working assumptions\n\n### One payment provider\n\nFor now.\n\n#### Rollout\n\n### Refunds\n",
         [Item("single-provider", 1, "One payment provider\nFor now.\nRollout"), Item(None, 4, "Refunds")],
     ),
 ]
 
 
-@pytest.mark.parametrize("lst, text, items", [row[1:] for row in ITEMS], ids=[row[0] for row in ITEMS])
-def test_items_in(lst, text, items):
+@pytest.mark.parametrize("list_id, override, text, items", [row[1:] for row in ITEMS], ids=[row[0] for row in ITEMS])
+def test_items_in(list_id, override, text, items):
+    lst = dict(next(lst for lst in prepared()["list"] if lst["id"] == list_id), **override)
     assert checks.items_in(lst, blocks.parse(text)) == items
 
 

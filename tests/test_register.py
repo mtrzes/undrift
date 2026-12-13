@@ -18,7 +18,7 @@ def refused(edit):
     return str(caught.value)
 
 
-# Each row: one edit to the accepted register, and the start of the one message it is refused with.
+# Each row: one edit to the accepted register, and the one message it is refused with.
 REFUSALS = [
     ("schema version", lambda r: r.update(schema_version=2), "schema_version must be 1"),
     ("date order", lambda r: r.update(date_order="ymd"), 'date_order must be "dmy" or "mdy"'),
@@ -212,12 +212,13 @@ REFUSALS = [
     (
         "invalid regex",
         lambda r: r["fact"][0]["pattern"][1].update(regex=r"deadline of (\d+ days"),
-        "payment-deadline: 'deadline of (\\\\d+ days' is not a valid regex or replacement: ",
+        "payment-deadline: 'deadline of (\\\\d+ days' is not a valid regex or replacement: "
+        "missing ), unterminated subpattern at position 12",
     ),
     (
         "invalid replacement",
         lambda r: r["copy"][0]["rule"][0].update(replace=r"\2"),
-        "ticket: '\\\\\\\\([_*#])' is not a valid regex or replacement: ",
+        "ticket: '\\\\\\\\([_*#])' is not a valid regex or replacement: invalid group reference 2 at position 1",
     ),
     ("source without alias", lambda r: r.update(source=[{"path": "plan.md"}]), "a [[source]] entry: missing alias"),
     ("source of no document", lambda r: r.update(source=[{"alias": "notes", "path": "n.md"}]), f"notes: {SOURCE}"),
@@ -239,7 +240,7 @@ REFUSALS = [
 
 @pytest.mark.parametrize("edit, message", [row[1:] for row in REFUSALS], ids=[row[0] for row in REFUSALS])
 def test_refused(edit, message):
-    assert refused(edit).startswith(message)
+    assert refused(edit) == message
 
 
 def test_scope_record_loads():
@@ -313,8 +314,12 @@ DATES = [
     ("month word", "3 November 2026", MONTHS, "2026-11-03"),
     ("dotted month word", "3. Nov. 2026", DOTTED, "2026-11-03"),
     ("leap day", "29.02.2028", DMY, "2028-02-29"),
+    ("leap day in a century divisible by 400", "29.02.2000", DMY, "2000-02-29"),
+    ("January", "31.01.2026", DMY, "2026-01-31"),
     ("impossible date as written", "31.02.2026", DMY, "31.02.2026"),
     ("no leap day in a common year", "29.02.2026", DMY, "29.02.2026"),
+    ("no leap day in other centuries", "29.02.1900", DMY, "29.02.1900"),
+    ("no 31st in a 30-day month", "31.04.2026", DMY, "31.04.2026"),
     ("impossible ISO date as written", "2026-02-30", {}, "2026-02-30"),
     ("numeric without date_order as written", "3.11.2026", {}, "3.11.2026"),
     ("month word without months as written", "3 November 2026", {}, "3 November 2026"),
