@@ -19,8 +19,8 @@ prove it.
 - The pure modules are tested table-driven, with no file and no process: `test_blocks`, `test_register`,
   `test_checks` and `test_selftest`.
 - `test_cli` runs the shipped script as a process, in a temporary folder written from the clean set. It proves only
-  what needs a file or a process: `--dir`, the version line, the exit codes, the messages on stderr, and what
-  `render` prints.
+  what needs a file or a process: `--dir`, a source's `path` read in place, the version line, the exit codes, the
+  messages on stderr, what `render` and `where` print, and that `--no-copies` and `where` read no copy.
 - `test_repository` reads the repository's own files by exact structure (JSON, a syntax tree, a link target, a
   word), never by wording.
 - A test drives the production function, and its expected values are written out, not read from the engine.
@@ -35,13 +35,13 @@ prove it.
 - `evals/seeded-round/` is the hand-scored eval of the round procedure (R38): a synthetic project with planted drift,
   the operator's answers, and a checklist with the pass threshold. `test_repository` holds its opening report to the
   one the checklist was written for; the runs themselves are scored by hand and kept outside the repository.
-- `evals/before-edit/` is the eval of an edit (R53): a clean synthetic project, three edit tasks, and one answer-key
-  register per task. A run is scored by the engine's totals under the key and under the run's own register, never by
-  what the agent wrote. The runs are kept outside the repository; the result table is in the eval's README.
-- `evals/before-edit-large/` is the same eval on a project too large to read whole (R53). A script generates forty
-  documents, their register and the keys from one content file, and proves each key with the engine. Besides its full
-  key, a task has one key per class of place (a spelling, a value split across a line break, a place no pattern reads,
-  a place the task must leave alone), so the engine's totals say which kind of place a run missed.
+- `evals/before-edit-large/` is the eval of an edit (R53): a clean synthetic project too large to read whole, three
+  edit tasks, and answer-key registers. A script generates forty documents, their register and the keys from one
+  content file, and proves each key with the engine. A run is scored by the engine's totals under the key and under
+  the run's own register, never by what the agent wrote. Besides its full key, a task has one key per class of place
+  (a spelling, a value split across a line break, a place no pattern reads, a place the task must leave alone), so
+  the engine's totals say which kind of place a run missed. The runs are kept outside the repository; the result
+  tables are in the eval's README.
 
 ## Consequences
 Most changes need only a pure test, which runs in milliseconds. The clean set is shared, so a change to it moves the

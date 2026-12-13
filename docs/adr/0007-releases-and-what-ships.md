@@ -12,7 +12,7 @@ updates the plugin (R31), so a report has to say which engine wrote it. The engi
 ## Decision
 - One version stands in four places: `.claude-plugin/plugin.json` and `.codex-plugin/plugin.json` under
   `plugins/undrift/`, the `VERSION` constant in `undrift.py`, and the newest release heading of `CHANGELOG.md`.
-  `check` and `selftest` print it as their first line (R29).
+  `check`, `selftest` and `where` print it as their first line (R29).
 - Between releases, each user-visible change adds a line under `## Unreleased` in the changelog.
 - Only `plugins/undrift/` ships: two manifests over one skill and one engine. Both marketplace files,
   `.claude-plugin/marketplace.json` and `.agents/plugins/marketplace.json` at the repository root, name that folder

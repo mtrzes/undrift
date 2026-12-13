@@ -119,9 +119,8 @@ at = "docs/source/"
 why = "deprecated Sphinx documentation"
 ```
 
-A source has a `path` or an `at`, never both. Without `--dir`, an alias with a `path` is read from it, and any other
-alias from `<alias>.md` beside the register. With `--dir`, every alias is read from `<alias>.md` in that folder,
-whatever its source. The engine checks the shape of an `[[excluded]]` entry and reads nothing from it.
+A source has a `path` or an `at`, never both. The engine checks the shape of an `[[excluded]]` entry and reads
+nothing from it.
 
 Document aliases and the `id` of every section, list, reference, fact and copy share one namespace: a section and its
 list need different ids. A finding names an item `<list id>.<item id>`. `doc`, `of` and `in` name documents, not copies.

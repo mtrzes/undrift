@@ -27,7 +27,7 @@ set a budget per approved item for the same reason.
 
 ## Consequences
 At version 0.1.0 the engine was 700 production lines. The scope record (R50) and the lookup before an edit (R51) took
-it to 777, over the soft cap, with the owner's approval. The parser (R41) and the id check (R15) each passed the
+it to 778, over the soft cap, with the owner's approval. The parser (R41) and the id check (R15) each passed the
 100-line flag with the owner's approval. Some drift stays with the agent's reading, and the known limits stay open
 until a round shows one of them costing more than its fix.
 

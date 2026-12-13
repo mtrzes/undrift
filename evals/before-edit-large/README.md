@@ -1,9 +1,9 @@
 # The large before-edit eval: an edit in a project too large to read whole (R53)
 
-The [before-edit eval](../before-edit/README.md) hit its ceiling: three documents of forty lines are read whole by any
-model, so every run left a complete edit. This eval asks the same question, does a change land in every place that
-depends on it, in a project of forty documents, where the places are written in several spellings and some are split
-across a line break. It is scored by the engine alone.
+When an agent is told to change one thing, does the change land in every place that depends on it? A first eval asked
+that on three documents of forty lines and hit its ceiling: any model reads them whole, so every run left a complete
+edit. Its result is the last section of this page. This eval asks the question in a project of forty documents, where
+the places are written in several spellings and some are split across a line break. It is scored by the engine alone.
 
 ## What is here
 
@@ -46,7 +46,7 @@ reference patterns bound to one list. A plain text search for one spelling misse
 
 ## The tasks
 
-Each prompt opens with "Today is 2026-12-14." and ends as in the first eval:
+Each prompt opens with "Today is 2026-12-14." and ends:
 
 ```text
 Make that change in this project's documents. README.md says where everything is. I approve this change and every
@@ -84,7 +84,7 @@ python3 evals/before-edit-large/run.py ~/runs/large claude-opus-5-5 where2 2 1
 Routine runs are task 2 only, as the owner decided on 2026-12-13: tasks 1 and 3 were complete in 23 of 24 runs
 whatever the arm, so they are kept as a guard for a large change to the skill and not run each time.
 
-That is the first eval's command with a log kept:
+`run.py` starts the agent headless and keeps its log:
 `claude -p PROMPT --model MODEL --permission-mode auto --setting-sources project --output-format stream-json --verbose
 --max-budget-usd 8 --plugin-dir PLUGIN < /dev/null`, started in the run's project. A run that reaches the
 budget stops where it is and is scored as it stands. Then score every run:
@@ -177,14 +177,14 @@ and without it the weaker model often did, behind a clean `check`. The stronger 
 runs, with the engine or without.
 
 **How this was measured.** The tables are `score.py` on the run folders. The project and the keys are those
-`generate.py` writes at commit `536fa74`. The sentences about what a run searched for
-and said come from reading logs of the first 36 runs: the three Haiku runs with five or more errors or with `kept`
-errors, and the commands of the twelve runs with no plugin. They are not part of the score. For the two
-bullets on why places were missed, two model readers went through logs of the later runs too: ten Haiku task 2 runs
-with `check` or no plugin, and fifteen task 2 runs with `where` or no plugin; one of their readings, the Haiku run
-with five errors, was checked against its log by a second reading. In every task 2 run the plan's list was renumbered 1 to 9 in the text, checked by looking. No
-run without a plugin ran an engine: of the first twelve, eleven looked for an `undrift` command and found none, and
-none of the eight later ones has a command that names the engine's script. Three pilot runs made before the matrix (Haiku,
+`generate.py` writes at commit `536fa74`. The sentences about what a run searched for and said come from reading logs
+of the first 36 runs: the three Haiku runs with five or more errors or with `kept` errors, and the commands of the
+twelve runs with no plugin. They are not part of the score. For the two bullets on why places were missed, two model
+readers went through logs of the later runs too: ten Haiku task 2 runs with `check` or no plugin, and fifteen task 2
+runs with `where` or no plugin; one of their readings, the Haiku run with five errors, was checked against its log by
+a second reading. In every task 2 run the plan's list was renumbered 1 to 9 in the text, checked by looking. No run
+without a plugin ran an engine: of the first twelve, eleven looked for an `undrift` command and found none, and none
+of the eight later ones has a command that names the engine's script. Three pilot runs made before the matrix (Haiku,
 task 2, one per arm) are not counted: each missed "Qs 4 and 5" and nothing else.
 
 ## Result of 2026-12-13: step 2 reworded
@@ -213,9 +213,9 @@ difference is proven at six to twelve runs a cell.
 
 - *Opus.* Five of six runs are complete, against two of six with the old wording, and the logs show the step being
   followed: four of the six runs searched for the numbers themselves, one of them after it had found the sentence
-  another way, where one of six did before. The run that
-  missed searched for `Qs` with a digit straight after it, and for a number only at the start of a line. Six runs a
-  cell do not prove the difference: it is a lead with a mechanism behind it.
+  another way, where one of six did before. The run that missed searched for `Qs` with a digit straight after it, and
+  for a number only at the start of a line. Six runs a cell do not prove the difference: it is a lead with a
+  mechanism behind it.
 - *Haiku.* No run that loaded the skill searched the documents for the numbers on their own; one did so in the
   plan alone. The three complete runs found the sentence through `Qs` in a label search or through the topic word
   "cover". Three of the eight runs that loaded the skill are complete, against one of six before: no difference
@@ -255,6 +255,36 @@ step's sentence about numbers that found the place. Read from the search command
 - A citation of the question that is deleted. Nothing cites question 3.
 - The numbers written in the plan's list. The engine counts an ordered item by its position, so a list left as
   `1. 2. 4. 5.` after the deletion scores like one renumbered `1. 2. 3. 4.`: look at the plan of each task 2 run.
-- Copies held elsewhere, the scope listing (R52) and a document written anew, as in the first eval.
+- Copies held elsewhere, the scope listing (R52) and a document written anew.
 - A project of real documents. The filler here repeats from team to team, and every place is one sentence at the end
   of a paragraph.
+
+## The first eval: three documents, read whole
+
+The first before-edit eval ran on 2026-12-12 on a project of three documents of about forty lines, with three tasks of
+the same kinds, scored the same way: the engine's totals under a task's answer key and under the run's own register.
+It was removed from the repository on 2026-12-13, because it cannot tell the arms apart; commit `d9e6c4f` holds it as
+`evals/before-edit/`. Its result stays here, since the owner's choice of one skill rests on it.
+
+24 runs with Claude Code 2.1.346: two models, three tasks, four arms. `none` had no plugin. `today` had the plugin
+as it stood before that eval. `one skill` had `where` and a "Before an edit" section in `SKILL.md`. `two skills` had
+`where` and a separate short skill for a single edit.
+
+| Model | Arm | Complete edits under the key | Own register clean | Skill loaded | Ran `where` | Cost per run |
+|---|---|---|---|---|---|---|
+| `claude-opus-5-5` | none | 3 of 3 | 3 of 3 | n/a | n/a | $0.33 |
+| `claude-opus-5-5` | today | 3 of 3 | 3 of 3 | 3 of 3 | n/a | $0.48 |
+| `claude-opus-5-5` | one skill | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 | $0.49 |
+| `claude-opus-5-5` | two skills | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 | $0.41 |
+| `claude-haiku-5-5` | none | 3 of 3 | 3 of 3 | n/a | n/a | $0.01 |
+| `claude-haiku-5-5` | today | 3 of 3 | 3 of 3 | 1 of 3 | n/a | $0.01 |
+| `claude-haiku-5-5` | one skill | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 | $0.02 |
+| `claude-haiku-5-5` | two skills | 3 of 3 | 3 of 3 | 2 of 3 | 2 of 3 | $0.02 |
+
+"Ran `where`" was counted in the Haiku runs from the commands the engine itself received. The nine Opus runs with a
+plugin were made before that counter existed, and their commands were read from the logs by hand.
+
+**Reading.** Every run left a complete edit, the weaker model without any skill included, so that project cannot show
+what `where` adds, or what the engine adds. What the runs do show: an agent that loaded a skill offering `where` ran
+it before editing, in 11 of 11 runs, and one skill was loaded at least as often as two. On that the owner chose one
+skill.
