@@ -1,5 +1,5 @@
 import pytest
-from support import blocks, checks, docs, prepared, register
+from support import TEXTS, blocks, checks, docs, prepared, register
 
 Finding, Match, Item = checks.Finding, checks.Match, checks.Item
 
@@ -218,6 +218,38 @@ def test_one_edit_to_a_list_or_its_section_gives_one_finding(edit, finding):
 
 def test_marker_value_written_another_way_compares_equal():
     assert checks.check(prepared(), docs(plan=("decided 2026-12-01", "decided 1 December 2026"))) == []
+
+
+def test_status_without_a_value_is_checked_by_its_marker_alone():
+    reg = prepared()
+    del reg["list"][2]["items"][0]["value"]
+    assert checks.check(reg, docs()) == []
+
+
+def test_list_is_read_in_the_document_its_section_names():
+    # The findings' section moves to the summary, which holds F1 only; the plan's F2 does not count.
+    reg = prepared()
+    reg["section"][2]["doc"] = "summary"
+    drifted = docs(summary=("its date.", "its date.\n\n## Review findings\n\n### F1. Duplicate webhook deliveries"))
+    assert checks.check(reg, drifted) == [
+        Finding(
+            "item-missing",
+            "error",
+            "findings.F2",
+            "summary",
+            None,
+            None,
+            'no item "F2": key phrase "retry budget" is in no item',
+        )
+    ]
+
+
+def test_labelled_id_is_compared_as_its_label_normalizes_it():
+    # "Finding {value}" captures "F1:", which its pattern trims to the registered F1.
+    reg = prepared()
+    reg["list"][1]["label"] = patterns({"phrase": "Finding {value}"})[0]
+    texts = {**TEXTS, "plan": TEXTS["plan"].replace("### F1.", "### Finding F1:").replace("### F2.", "### Finding F2:")}
+    assert checks.check(reg, {alias: blocks.parse(text) for alias, text in texts.items()}) == []
 
 
 def test_renumbered_list_reports_each_registered_item_as_moved_and_the_last_as_unregistered():
@@ -507,6 +539,12 @@ OCCURRENCES = [
         "Invoices are paid within 30 days.",
         [Match(0, 18, 32, "within 30 days", "30", PHRASE)],
     ),
+    (
+        "two patterns on one span keep the register's order",
+        patterns(PHRASE, {"regex": r"within (\d+) days"}),
+        "Invoices are paid within 30 days.",
+        [Match(0, 18, 32, "within 30 days", "30", PHRASE)],
+    ),
 ]
 
 
@@ -570,6 +608,12 @@ def test_fact_thin_note(text, note):
     assert fact_findings("30", text, minimum=3) == [
         Finding("fact-thin", "warning", "deadline", "plan", None, None, note)
     ]
+
+
+def test_document_the_minimums_do_not_name_needs_no_occurrence():
+    reg = prepared()
+    reg["fact"][0]["in"] = {"plan": 2}
+    assert checks.check(reg, docs(summary=("within **30** days", "within a month"))) == []
 
 
 def stale(note, text, line=None):
@@ -694,6 +738,11 @@ RENDERS = [
 @pytest.mark.parametrize("copy, payload", [row[1:] for row in RENDERS], ids=[row[0] for row in RENDERS])
 def test_render(copy, payload):
     assert checks.render(notes_register(**copy), {"notes": NOTES}, "mirror") == payload
+
+
+def test_render_keeps_the_last_line_when_the_next_heading_follows_it():
+    texts = {"notes": "## Setup\nRun it.\n## Usage\n"}
+    assert checks.render(notes_register(section="setup"), texts, "mirror") == "## Setup\nRun it.\n"
 
 
 @pytest.mark.parametrize("old, new", [("Setup", "Install"), ("Usage", "Setup")], ids=["missing", "ambiguous"])

@@ -23,7 +23,22 @@ REFUSALS = [
     ("schema version", lambda r: r.update(schema_version=2), "schema_version must be 1"),
     ("date order", lambda r: r.update(date_order="ymd"), 'date_order must be "dmy" or "mdy"'),
     ("eleven months", lambda r: r["months"].pop(), "months must hold 12 lists of month words"),
+    (
+        "months as words, not lists",
+        lambda r: r.update(months=[words[0] for words in r["months"]]),
+        "months must hold 12 lists of month words",
+    ),
     ("id shared across tables", lambda r: r["fact"][1].update(id="plan"), "plan: id used twice in the register"),
+    (
+        "list id shared with a section",
+        lambda r: r["list"][0].update(id="open-questions"),
+        "open-questions: id used twice in the register",
+    ),
+    (
+        "reference id shared with a fact",
+        lambda r: r["reference"][0].update(id="payment-deadline"),
+        "payment-deadline: id used twice in the register",
+    ),
     ("entry without id", lambda r: r["copy"][0].pop("id"), "a [[copy]] entry: missing id"),
     (
         "section in a copy",
@@ -144,6 +159,11 @@ REFUSALS = [
         'findings: "^F\\d+\\." captures 0 values; it needs exactly one',
     ),
     (
+        "fact pattern without a placeholder",
+        lambda r: r["fact"][0]["pattern"][0].update(phrase="within 30 days", match=[{"text": "within 30 days"}]),
+        'payment-deadline: "within 30 days" captures 0 values; it needs exactly one',
+    ),
+    (
         "retired wording with two groups",
         lambda r: r["fact"][1]["pattern"][0].update(phrase="{id} {value}"),
         'old-provider-name: "{id} {value}" captures 2 values; it needs at most one',
@@ -210,6 +230,11 @@ REFUSALS = [
     ),
     ("rule without replace", lambda r: r["copy"][0]["rule"][0].pop("replace"), "ticket: missing replace"),
     (
+        "rule with a phrase and no regex",
+        lambda r: r["copy"][0].update(rule=[{"phrase": "x", "replace": "y", "match": [{"text": "x", "gives": "y"}]}]),
+        "ticket: missing regex",
+    ),
+    (
         "invalid regex",
         lambda r: r["fact"][0]["pattern"][1].update(regex=r"deadline of (\d+ days"),
         "payment-deadline: 'deadline of (\\\\d+ days' is not a valid regex or replacement: "
@@ -246,6 +271,12 @@ def test_refused(edit, message):
 def test_scope_record_loads():
     raw = tomllib.loads(REGISTER)
     raw.update(excluded=[{"at": "docs/source/", "why": "deprecated"}])
+    assert register.prepare(raw) is raw
+
+
+def test_month_first_register_loads():
+    raw = tomllib.loads(REGISTER)
+    raw.update(date_order="mdy")
     assert register.prepare(raw) is raw
 
 
@@ -313,6 +344,7 @@ DATES = [
     ("dashes", "3-11-2026", DMY, "2026-11-03"),
     ("month word", "3 November 2026", MONTHS, "2026-11-03"),
     ("dotted month word", "3. Nov. 2026", DOTTED, "2026-11-03"),
+    ("four-letter month word", "3 June 2026", MONTHS, "2026-06-03"),
     ("leap day", "29.02.2028", DMY, "2028-02-29"),
     ("leap day in a century divisible by 400", "29.02.2000", DMY, "2000-02-29"),
     ("January", "31.01.2026", DMY, "2026-01-31"),
