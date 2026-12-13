@@ -177,14 +177,14 @@ and without it the weaker model often did, behind a clean `check`. The stronger 
 runs, with the engine or without.
 
 **How this was measured.** The tables are `score.py` on the run folders. The project and the keys are those
-`generate.py` writes at commit `536fa74`. The sentences about what a run searched for
-and said come from reading logs of the first 36 runs: the three Haiku runs with five or more errors or with `kept`
-errors, and the commands of the twelve runs with no plugin. They are not part of the score. For the two
-bullets on why places were missed, two model readers went through logs of the later runs too: ten Haiku task 2 runs
-with `check` or no plugin, and fifteen task 2 runs with `where` or no plugin; one of their readings, the Haiku run
-with five errors, was checked against its log by a second reading. In every task 2 run the plan's list was renumbered 1 to 9 in the text, checked by looking. No
-run without a plugin ran an engine: of the first twelve, eleven looked for an `undrift` command and found none, and
-none of the eight later ones has a command that names the engine's script. Three pilot runs made before the matrix (Haiku,
+`generate.py` writes at commit `536fa74`. The sentences about what a run searched for and said come from reading logs
+of the first 36 runs: the three Haiku runs with five or more errors or with `kept` errors, and the commands of the
+twelve runs with no plugin. They are not part of the score. For the two bullets on why places were missed, two model
+readers went through logs of the later runs too: ten Haiku task 2 runs with `check` or no plugin, and fifteen task 2
+runs with `where` or no plugin; one of their readings, the Haiku run with five errors, was checked against its log by
+a second reading. In every task 2 run the plan's list was renumbered 1 to 9 in the text, checked by looking. No run
+without a plugin ran an engine: of the first twelve, eleven looked for an `undrift` command and found none, and none
+of the eight later ones has a command that names the engine's script. Three pilot runs made before the matrix (Haiku,
 task 2, one per arm) are not counted: each missed "Qs 4 and 5" and nothing else.
 
 ## Result of 2026-12-13: step 2 reworded
@@ -213,9 +213,9 @@ difference is proven at six to twelve runs a cell.
 
 - *Opus.* Five of six runs are complete, against two of six with the old wording, and the logs show the step being
   followed: four of the six runs searched for the numbers themselves, one of them after it had found the sentence
-  another way, where one of six did before. The run that
-  missed searched for `Qs` with a digit straight after it, and for a number only at the start of a line. Six runs a
-  cell do not prove the difference: it is a lead with a mechanism behind it.
+  another way, where one of six did before. The run that missed searched for `Qs` with a digit straight after it, and
+  for a number only at the start of a line. Six runs a cell do not prove the difference: it is a lead with a
+  mechanism behind it.
 - *Haiku.* No run that loaded the skill searched the documents for the numbers on their own; one did so in the
   plan alone. The three complete runs found the sentence through `Qs` in a label search or through the topic word
   "cover". Three of the eight runs that loaded the skill are complete, against one of six before: no difference

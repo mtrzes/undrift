@@ -16,8 +16,7 @@ no new error.
 install by the short form `mtrzes/undrift`, which can be tried only once the repository is public. The hand-scored eval
 ran on 2026-12-11 and 2026-12-12, and both runs with the skill passed
 ([score sheet](evals/seeded-round/checklist.md#score-sheet)). Hand-written Markdown and Google Docs' Markdown
-export are tested: the export passed the parser gate on 2026-12-11 on one real document and on two synthetic ones that
-are kept as fixtures. No other platform's export is tested.
+export are tested, and no other platform's export is.
 
 [Apache-2.0](LICENSE) · [Changelog](CHANGELOG.md)
 

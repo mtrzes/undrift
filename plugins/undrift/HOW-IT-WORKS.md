@@ -50,9 +50,9 @@ undrift.py where    REGISTER TARGET [--dir DIR]
   `<alias>.md` in the register's folder [R8]. An alias whose `[[source]]` entry has a `path` is read from that path
   instead, relative to the register's folder, so a local document is checked where it lives [R50]. With `--dir`,
   every alias is read from `<alias>.md` in DIR, whatever its source: that is how a kept round replays. All files are
-  read as UTF-8. Every command reads every file, so `render` also needs the copy's own file to exist, even empty.
-  The exceptions read the documents and no copy: `where`, and `check` and `selftest` with `--no-copies`. Such a check
-  runs no copy check and prints `copies not read` in its summary line; such a selftest plants in no copy [R28].
+  read as UTF-8. Every command reads every file. The exceptions read the documents and no copy: `where`, and
+  `check` and `selftest` with `--no-copies`. Such a check runs no copy check and prints `copies not read` in its
+  summary line; such a selftest plants in no copy [R28].
 - **Loading.** The register is validated and every example in it is run [R12]. The first failure prints one line,
   `undrift: <message>`, on stderr and exits 2 with nothing checked. A file that is missing, a register that is not TOML
   and a table of the wrong shape fail the same way. Two malformed regexes do not: see "Known limits".
@@ -252,7 +252,7 @@ only in the source (item)
 only in the copy (item)
 ```
 
-- The source is the whole document, or one section with its heading line [R23]. The copy is `<copy id>.md`.
+- The source is the whole document, or one section with its heading line [R23].
 - The copy's rules are applied in order to each block's `text`, on both sides. A block is then compared as its kind
   and that text. The list number and the level are not compared, so a renumbered or re-indented copy is equal, and
   so is a section the destination nests under a deeper heading. A rule cannot reach the kind.
