@@ -110,6 +110,16 @@ def test_missing_document_exits_2(tmp_path):
     )
 
 
+def test_document_that_is_not_utf8_exits_2(tmp_path):
+    write(tmp_path)
+    (tmp_path / "summary.md").write_bytes(b"\xff\n")
+    assert run("check", "register.toml", cwd=tmp_path) == (
+        2,
+        "undrift 0.1.0\n",
+        "undrift: summary.md: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte\n",
+    )
+
+
 WRONG_SHAPES = [
     (
         "pattern as one table",
