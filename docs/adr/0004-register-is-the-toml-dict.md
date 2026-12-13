@@ -1,7 +1,7 @@
 # ADR-0004: The register stays the dict TOML gave; values are namedtuples; nothing mirrors the schema
 
 - Status: Accepted
-- Enforced by: review; test_register `test_prepare_compiles_every_pattern_in_place` (`prepare` returns the dict it
+- Enforced by: review; test_register `test_scope_record_loads` (`prepare` returns the dict it
   was given) and test_selftest `test_callers_documents_are_left_as_they_were`
 
 ## Context

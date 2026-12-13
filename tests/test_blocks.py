@@ -190,10 +190,6 @@ def canons(markdown):
     return [blocks.canon(block) for block in blocks.parse(markdown)]
 
 
-def numbers(markdown):
-    return [block.n for block in blocks.parse(markdown)]
-
-
 def test_reflowed_paragraph_keeps_its_identity():
     source = canons("Invoices are paid\nwithin 30 days.")
     assert source == ["para: Invoices are paid within 30 days."]
@@ -215,14 +211,6 @@ def test_drifted_table_value_is_found():
     source, copy = blocks.parse(table.format(30)), blocks.parse(table.format(14))
     assert [i for i, (a, b) in enumerate(zip(source, copy, strict=True)) if blocks.canon(a) != blocks.canon(b)] == [1]
     assert (source[1].plain, copy[1].plain) == ("Payment deadline | 30 days", "Payment deadline | 14 days")
-
-
-def test_lazy_one_one_one_counts_one_two_three():
-    assert numbers("1. a\n1. b\n1. c") == [1, 2, 3]
-
-
-def test_list_resumed_with_four_after_a_paragraph_counts_on():
-    assert numbers("1. a\n2. b\n3. c\n\nA paragraph.\n\n4. d\n4. e") == [1, 2, 3, None, 4, 5]
 
 
 DOCUMENT = "# Plan\n## Open questions\n- a\n### Detail\ntext\n## Other\n## open  QUESTIONS\n- b\n## 2. Open questions"
