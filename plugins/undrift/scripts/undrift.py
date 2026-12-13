@@ -3,7 +3,7 @@
 # requires-python = ">=3.11"
 # dependencies = []
 # ///
-"""Check that documents still agree with what their register says (R8, R28-R30)."""
+"""Check that documents still agree with what their register says (R8, R28-R30, R51)."""
 
 import argparse
 import sys
@@ -59,7 +59,7 @@ def main(argv):
     where = commands.add_parser("where", help="print every place the register ties to a fact, an item or a line")
     for command in (check, render, planted, where):
         command.add_argument("register")
-        command.add_argument("--dir", help="the folder holding <alias>.md for every document and copy")
+        command.add_argument("--dir", help="the folder holding <alias>.md for every document and every copy read")
     for command in (check, planted):
         command.add_argument("--no-copies", action="store_true", help="read the documents only and no copy")
     render.add_argument("copy_id")

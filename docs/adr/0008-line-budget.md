@@ -7,8 +7,7 @@
 ## Context
 The engine exists to bring drift that mechanical checks can catch to the agent's attention. It need not be complete:
 the agent's own reading covers the rest, and a simple check that works beats an elaborate one that breaks (P5, P6).
-Review rounds tend to add code, and each added pattern over free text opens new cases to review. reweigh's ADR 0007
-set a budget per approved item for the same reason.
+Review rounds tend to add code, and each added pattern over free text opens new cases to review.
 
 ## Decision
 - Each commit names the requirement ids it builds, and reports its net production and test lines. A requirement that
@@ -26,9 +25,9 @@ set a budget per approved item for the same reason.
   [HOW-IT-WORKS.md](../../plugins/undrift/HOW-IT-WORKS.md), not closed in code.
 
 ## Consequences
-At version 0.1.0 the engine was 700 production lines. The scope record (R50) and the lookup before an edit (R51) took
-it to 778, over the soft cap, with the owner's approval. The parser (R41) and the id check (R15) each passed the
-100-line flag with the owner's approval. Some drift stays with the agent's reading, and the known limits stay open
+Before the scope record the engine was 700 production lines. The scope record (R50) and the lookup before an edit
+(R51) took it to 778, over the soft cap, with the owner's approval. The parser (R41) and the id check (R15) each passed
+the 100-line flag with the owner's approval. Some drift stays with the agent's reading, and the known limits stay open
 until a round shows one of them costing more than its fix.
 
 ## Reconsider if

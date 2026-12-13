@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "undrift",
-  "description": "Keep hand-edited documents consistent across editing rounds: a deterministic check of Markdown exports against a small register, with fixes proposed by your coding agent.",
+  "description": "Keep hand-edited documents consistent: before an edit, list every registered place that depends on the text; after it, catch what drifted with a deterministic check, and let your coding agent propose the fixes.",
   "version": "0.1.0",
   "author": {
     "name": "mtrzes",

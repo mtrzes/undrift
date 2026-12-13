@@ -1,7 +1,7 @@
 {
   "name": "undrift",
   "version": "0.1.0",
-  "description": "Keep hand-edited documents consistent across editing rounds: a deterministic check of Markdown exports against a small register, with fixes proposed by your coding agent.",
+  "description": "Keep hand-edited documents consistent: before an edit, list every registered place that depends on the text; after it, catch what drifted with a deterministic check, and let your coding agent propose the fixes.",
   "author": {
     "name": "mtrzes",
     "url": "https://github.com/mtrzes"
@@ -14,7 +14,7 @@
   "interface": {
     "displayName": "undrift",
     "shortDescription": "Catch drift between hand-edited documents",
-    "longDescription": "Keep hand-edited documents consistent across editing rounds: a deterministic check of Markdown exports against a small register, with fixes proposed by your coding agent.",
+    "longDescription": "Keep hand-edited documents consistent: before an edit, list every registered place that depends on the text; after it, catch what drifted with a deterministic check, and let your coding agent propose the fixes.",
     "developerName": "mtrzes",
     "category": "Developer Tools",
     "capabilities": ["Interactive"]

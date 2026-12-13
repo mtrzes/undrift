@@ -31,8 +31,8 @@ uv run --no-project --no-config --script ../../scripts/undrift.py where REGISTER
   that hold each place. It reads no copy. Run it before an edit: see "Before an edit".
 - `--no-copies`, on `check` and on `selftest`, reads the documents only and no copy file: for an edit outside a round.
 
-Every document and copy is read from `<alias>.md` in DIR. Without `--dir`, a document whose `[[source]]` entry has a
-`path` is read where it lives, and anything else from `<alias>.md` beside the register; a copy's alias is its id.
+Every document and copy is read from `<alias>.md` in DIR. Without `--dir`, a document or copy whose `[[source]]` entry
+has a `path` is read where it lives, and anything else from `<alias>.md` beside the register; a copy's alias is its id.
 Name `--dir` in every run of a round, so that none reads an older export.
 
 | Exit | `check` | `selftest` | What you do |
@@ -40,7 +40,7 @@ Name `--dir` in every run of a round, so that none reads an older export.
 | 0 | no errors | no plant missed | Go on. Read each warning. Report each `skipped` entry as unproven. |
 | 1 | errors | a plant missed | Put each error in the findings note. A missed entry cannot report drift: fix it. |
 | 2 | one message, nothing checked | the same | The register or an input is invalid: fix it and rerun. |
-| 2 | a report with `config` findings | the same | The other findings still count. See below. |
+| 2 | a report with `config` findings | its plants, marked incomplete | The other findings still count. See below. |
 
 A `config` finding (`section-missing`, `section-ambiguous`, `key-ambiguous`) means a registered heading or key phrase
 could not be placed in the document. Its fix is a document edit or a change of the register's `heading` or `key`, and

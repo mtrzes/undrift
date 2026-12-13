@@ -1,4 +1,4 @@
-"""The checks: a prepared register and parsed documents in, findings out (R15 to R24). Pure: values in, values out."""
+"""The checks and the lookup: a prepared register and parsed documents in, findings out (R15-R24, R51). Pure."""
 
 import difflib
 from collections import namedtuple

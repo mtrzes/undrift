@@ -20,8 +20,8 @@ updates the plugin (R31), so a report has to say which engine wrote it. The engi
 - Tests, `examples/`, `evals/`, `dev/` and `docs/` stay at the repository root, so an install holds the manifests, the
   skill with its references, the engine, and the plugin's `README.md` and `HOW-IT-WORKS.md`, and nothing else.
 - The plugin has no MCP server (D1) and no lock file: the entry script declares no dependencies.
-- The register and every round folder live in the user's project, never in this repository or in the plugin (R4,
-  R10).
+- A user's register and round folders live in the user's project, never in this repository or in the plugin (R4,
+  R10). The synthetic ones in `examples/` and `evals/` are the exception.
 
 ## Consequences
 Until the first release the changelog holds only `## Unreleased`, so the test reads three places and the fourth is

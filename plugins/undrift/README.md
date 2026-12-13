@@ -1,12 +1,12 @@
 # undrift plugin
 
 Checks hand-edited Markdown documents against a small register in your project and reports every place they disagree
-with it or with each other. Your coding agent runs the check once per editing round and proposes the fixes; nothing is
-generated or rewritten.
+with it or with each other. Your coding agent runs it before an edit, to list every place the register ties to the
+text, after the edit and in every editing round, to check, and proposes the fixes; nothing is generated or rewritten.
 
-**Not released yet.** Both installs below worked on 2026-12-11. Claude Code's was run in its CLI form,
-`claude plugin marketplace add mtrzes/undrift` and `claude plugin install undrift@undrift`. The repository is private
-for now, so Codex's first line was run with the SSH address,
+Both installs below worked on 2026-12-11. Claude Code's was run in its CLI form,
+`claude plugin marketplace add mtrzes/undrift` and `claude plugin install undrift@undrift`. The repository was private
+then, so Codex's first line was run with the SSH address,
 `codex plugin marketplace add git@github.com:mtrzes/undrift.git`; the `mtrzes/undrift` short form was not tried in
 Codex.
 
@@ -50,8 +50,9 @@ uv run --no-project --no-config --script <plugin>/scripts/undrift.py where REGIS
 - `where` prints, before an edit, every place the register ties to a fact, an item or one paragraph.
 - `--no-copies`, on `check` and `selftest`, reads the documents only and no copy file, for an edit outside a round.
 
-`--dir` names the folder holding the exports when it is not the register's folder. Without it, a document whose
-`[[source]]` entry has a `path` is read where it lives, with no export.
+`--dir` names the folder holding the exports when it is not the register's folder, and every alias is then read from
+`<alias>.md` in it. Without it, a document or copy whose `[[source]]` entry has a `path` is read where it lives, with no
+export.
 
 `check` and `selftest` exit 0 when clean and 1 on an error or a missed plant. Every command exits 2 when the register
 or an input is invalid or the run was incomplete. [HOW-IT-WORKS.md](HOW-IT-WORKS.md) has the exit codes in full, the
@@ -63,7 +64,7 @@ A paraphrase that triggers no warning goes uncaught. The engine matches exact va
 
 ## References
 
-- [SKILL.md](skills/undrift/SKILL.md), the round an agent runs
+- [SKILL.md](skills/undrift/SKILL.md), the procedure an agent runs
 - [register-schema.md](skills/undrift/references/register-schema.md)
 - [markdown-model.md](skills/undrift/references/markdown-model.md)
 - [exporting.md](skills/undrift/references/exporting.md), how to export each source to Markdown

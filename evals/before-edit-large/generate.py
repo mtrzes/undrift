@@ -2,8 +2,8 @@
 
 content.toml holds the text; this script lays it out as project/ (40 documents, their register, a README) and as
 keys/ (per task one full key, and one key per class of place), both for reading and neither committed: run.py and
-score.py build their own copies. It then proves the keys with the engine: the untouched project scores one error per
-place a task must change, and the project as each task must leave it scores nothing.
+score.py build their own copies. It then proves the keys with the engine: the untouched project scores no configuration
+error, and the project as each task must leave it scores nothing.
 """
 
 import json

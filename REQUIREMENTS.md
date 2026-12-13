@@ -82,8 +82,8 @@ What the code enforces. Each requirement here is code with tests, and grows the 
 - R9. One register covers a set of documents. References between documents are checked like references within one. An
   item's identity is its document alias, its item list and its local id. Each item list has one home document, and each
   reference pattern is bound to one item list. A reference that could land on more than one item is an error.
-- R10. The register is a TOML file in the user's project folder, with a `schema_version`. It is never stored in the
-  undrift repository.
+- R10. The register is a TOML file in the user's project folder, with a `schema_version`. A user's register is never
+  stored in the undrift repository.
 - R11. Agents write the register's patterns, not people. A pattern is a literal phrase where one is enough, matched on
   word boundaries, and a regex only where needed. A literal phrase marks the part it captures with one of three
   placeholders: `{id}`, `{value}`, or `{date}`. `{date}` always matches ISO dates; it matches numeric dates only when
@@ -162,7 +162,8 @@ What the code enforces. Each requirement here is code with tests, and grows the 
   entry reads is not an error; a target that names no fact, item or place is a configuration error, and so is a
   registered section that does not resolve, since its items could not be listed. It lists only what is registered,
   which is the limit R27 states.
-- R29. Output is human-readable and opens with the engine version. Each finding shows its code, severity, register id
+- R29. Output is human-readable. The output of `check`, `selftest` and `where` opens with the engine version; `render`
+  prints only the copy's text. Each finding shows its code, severity, register id
   and document alias, plus evidence: the paragraph and its line number, or for a finding about something absent, the
   expected id, the count against the minimum, or the side of the diff. Each finding shows the matches that caused it,
   with matched text and captured value, and a warning about too few occurrences lists the ones found. Machine-readable
@@ -170,12 +171,14 @@ What the code enforces. Each requirement here is code with tests, and grows the 
 - R30. Exit codes: 0 when the check completed with no errors, 1 when it found errors, 2 when the register or the inputs
   are invalid or the run was incomplete. A configuration error found while loading the register stops the run. One found
   while checking, such as a missing named section, is reported with the other findings, and the exit code is 2.
-  `selftest` exits 0 when no plant was missed, 1 when any was missed, and 2 on a configuration error.
+  `selftest` exits 0 when no plant was missed, 1 when any was missed, and 2 on a configuration error. `render` and
+  `where` exit 0, or 2 on a configuration error or an unknown copy or target.
 
 ## Part B: the procedure
 
-What the skill asks of the agent. Each requirement here is SKILL.md text, proved by the agent-level eval (R38), and
-adds no engine code beyond the commands Part A already names.
+What the skill asks of the agent. Each requirement here is SKILL.md text and adds no engine code beyond the commands
+Part A already names. The round is proved by the seeded-round eval (R38). The lookup before an edit (R53) is measured,
+with no pass threshold, by the large before-edit eval. The scope step (R52) has no eval yet.
 
 - R2. An agent runs undrift once per editing round, in this order: fetch each copy from its destination and check it, so
   an edit made in a copy is seen before anything overwrites it; check the documents before editing; update the register
@@ -245,9 +248,9 @@ adds no engine code beyond the commands Part A already names.
 
 ## Part D: building
 
-- R44. Each commit names the requirement ids it builds. When a requirement is done, its net production and test lines
-  are reported. One requirement taking more than about 100 net production lines is flagged to the owner, with the count
-  and what the lines buy, and the owner decides.
+- R44. Each commit names the requirement ids it builds and reports its net production and test lines. One requirement
+  taking more than about 100 net production lines is flagged to the owner, with the count and what the lines buy, and
+  the owner decides.
 - R45. The engine, selftest included, has a soft cap of about 700 production lines. It steers agents away from bloat and
   never blocks what the architecture needs to do its work. Crossing it is a warning: the agent says why the lines are
   needed or proposes a simpler design, and the owner decides whether to go over.
@@ -308,7 +311,8 @@ adds no engine code beyond the commands Part A already names.
 - D12. Telling an edit in a copy from a removal in its source (formerly part of R24): a three-way comparison against the
   last pushed render. Added when a copy-only line is misjudged in a real round.
 - D13. An automated eval harness on Claude Code and Codex (formerly part of R38): added when the procedure text
-  regresses in a way a hand-scored run missed.
+  regresses in a way a hand-scored run missed. The large before-edit eval (R53) already starts Claude Code runs headless
+  and scores them by the engine; Codex and the seeded round have none.
 - D14. An engine command that verifies a findings note's anchors (formerly in R25): added when an edit lands on the
   wrong paragraph despite the search before and the diff after.
 - D15. Checking decision labels at mentions outside a decision's home list (formerly part of R19): added when the

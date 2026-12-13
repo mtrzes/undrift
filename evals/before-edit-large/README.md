@@ -19,9 +19,9 @@ the places are written in several spellings and some are split across a line bre
 `project/` and `keys/` are generated and not committed: `run.py` writes the project into each run folder and
 `score.py` writes the keys for each scoring, both from `content.toml` as it stands. To read them, or after a change
 to `content.toml`, run `python3 evals/before-edit-large/generate.py`: it writes both folders here and exits 1 unless
-the project agrees with its own register and, under every key, the untouched project scores only errors and the
-project as the task must leave it scores nothing. A result is tied to the commit its project was generated at, named
-with the result.
+the project agrees with its own register and, under every key, the untouched project scores no configuration error
+and the project as the task must leave it scores nothing. A result is tied to the commit its project was generated at,
+named with the result.
 
 ## The project
 
@@ -40,9 +40,9 @@ on the earlier move of the go-live. Each place has a class, and each class has i
 | `kept` | a place the task must leave alone | the survey that closes on 15 March 2027, `risk 4`, the word `urgent` as a flag |
 | `list` | task 2 only: the nine questions in their new order | |
 
-The register reads the three date spellings under one `{date}` pattern, and the two citation spellings under two
-reference patterns bound to one list. A plain text search for one spelling misses the others, and misses every
-`split` place; the engine reads them all.
+The register reads the three date spellings through the `{date}` placeholder of the go-live patterns, and the two
+citation spellings under two reference patterns bound to one list. A plain text search for one spelling misses the
+others, and misses every `split` place; the engine reads them all.
 
 ## The tasks
 
@@ -236,7 +236,8 @@ more spellings to search for. And Haiku will not drive this skill, so later runs
 model only.
 
 **The wording without the example, arm `where3`.** Six Opus runs on task 2, the same day, with the plugin of commit
-`93b8420`: step 2 without the example, and the other steps as the skill now has them.
+`93b8420`: step 2 without the example, and the other steps as they stood then. Commit `aadb03b` later changed steps 1
+and 4 of "Before an edit", and that text has not been run.
 
 | Model | Arm | Runs | Skill loaded | Complete edits | `split` errors | `unregistered` errors | Cost per run |
 |---|---|---|---|---|---|---|---|

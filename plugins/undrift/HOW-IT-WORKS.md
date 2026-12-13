@@ -2,7 +2,7 @@
 
 undrift checks hand-edited Markdown documents against a register and reports every place where they disagree with it.
 This page describes what the engine does today. [README.md](README.md) has the install steps,
-[SKILL.md](skills/undrift/SKILL.md) the round an agent runs,
+[SKILL.md](skills/undrift/SKILL.md) the procedure an agent runs,
 [register-schema.md](skills/undrift/references/register-schema.md) every register key, and
 [markdown-model.md](skills/undrift/references/markdown-model.md) how Markdown becomes blocks. An id in brackets, such
 as [R30], names the requirement a behaviour implements, in
@@ -279,18 +279,16 @@ any other. It lists nothing while a registered section does not resolve to exact
 section and the copies of it cannot be found, so a list would be short without saying so. It then exits 2 with what
 `check` reports for the section.
 
+`where examples/round/register.toml plan:17`, on the repository's example round, prints the item the line holds:
+
 ```text
 undrift 0.1.0
-fact    payment-deadline   value "30", minimum plan 2, summary 1
-    plan:5       matched "within 30 days"
-    plan:26      matched "deadline of 30 days"
-    summary:3    matched "within 30 days"
 item    questions.2        key "cut-over date"
-    plan:10      the item, in copy ticket
-    plan:5       cited: matched "question 2"
+    plan:17      the item, in copy ticket
+    plan:3       cited: matched "question 2"
     summary:5    cited: matched "question 2"
 
-2 entries
+1 entry
 ```
 
 | TARGET | Names | Prints |

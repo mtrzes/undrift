@@ -8,16 +8,15 @@
 ## Context
 Findings must be deterministic and self-proving (P3), and the public repository can hold no real document (R4). Four
 of the engine's five modules are pure ([ADR 0003](0003-module-boundaries.md)), so almost every behaviour can be proved
-without a file or a process. reweigh's ADR 0002 is the model: each path is proved once, at the lowest level that can
-prove it.
+without a file or a process. Each path is proved once, at the lowest level that can prove it.
 
 ## Decision
 - `tests/support.py` holds the clean set as strings: two documents, one copy and one register that agree in every
   entry (R37). `check` on it gives no finding, and `selftest` catches every entry.
 - A finding code is proved by one edit to the clean set and the one finding it must cause, written out in full. The
   edit stands in the test, so the test shows the drift it plants.
-- The pure modules are tested table-driven, with no file and no process: `test_blocks`, `test_register`,
-  `test_checks` and `test_selftest`.
+- The pure modules are tested table-driven, with no process and no file but the export fixtures `test_blocks` reads:
+  `test_blocks`, `test_register`, `test_checks` and `test_selftest`.
 - `test_cli` runs the shipped script as a process, in a temporary folder written from the clean set. It proves only
   what needs a file or a process: `--dir`, a source's `path` read in place, the version line, the exit codes, the
   messages on stderr, what `render` and `where` print, and that `--no-copies` and `where` read no copy.
