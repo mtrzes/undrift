@@ -260,5 +260,31 @@ It makes `MODEL_ARM_TASK_rN`, writes the project with the arm's register into it
 large eval's runner, unchanged: the same `claude -p` flags, the arm's plugin from its commit, the budget of $8, and
 the environment passed through as it is.
 
-Cost: not yet measured. Classification runs cost $0.32 to $0.64, and the large eval's task 1 runs on Opus $0.49 to
-$0.72; expect about $0.50 to $1.50 a run, at most $8, so roughly $20 to $55 for the 36 runs.
+Cost: $0.30 to $0.59 a run, $16.29 for the 36 runs.
+
+### Edit-stage results
+
+Run on 2026-12-15 with `claude-opus-5-5`, billed to an API key, the arms interleaved: 36 runs, all finished.
+
+| Arm | Runs | Complete edits | Runs with a stale dependent | Dependent errors | Two-link errors | Kept errors | Skill loaded | Ran `where` | Cost per run |
+|---|---|---|---|---|---|---|---|---|---|
+| `current` | 12 | 4 | 8 | 19 | 5 | 0 | 11 | 11 | $0.40 |
+| `v0` | 12 | 12 | 0 | 0 | 0 | 0 | 11 | 11 | $0.46 |
+| `vmin` | 12 | 12 | 0 | 0 | 0 | 0 | 12 | 12 | $0.50 |
+
+`current` left a stale dependent in 3 of 6 go-live runs and 5 of 6 vendor runs. The threshold fails: V-min has no fewer
+runs with a stale dependent than V0, so the engine change is not merged, and V0's skill text is adopted (R54, R56).
+
+A model read the final vendor dependents of the six V0 runs, as the threshold asks: all 36 were real fixes, 34
+rewritten to fit the data team running the migration and 2 dropped with their section, none a one-word change, and no
+kept sentence touched. It also found a sentence that rests on the vendor assumption and was not planted: data-brief's
+"Nobody on the data team changes shift pattern because of the move." It contradicts the rewritten rota sentences, and
+it was changed in 2 of 6 `current` runs, 1 of 6 `v0` runs and 1 of 6 `vmin` runs. A registered dependent is kept in
+step; one the register misses is found no better, and perhaps worse, than without the register: the agent leans on
+what is registered. Step 2's reading for unregistered dependents (R53, R56) is what covers it.
+
+What the edit stage does not show:
+- Both registered arms start from a register holding every dependent and nothing false, so their gain over `current`
+  is an upper bound; the classification stage (98 percent found, none false) says how close a bootstrap gets.
+- Whether a transitive walk is needed: both registered arms record a two-link dependent against the assumption
+  underneath (D17).

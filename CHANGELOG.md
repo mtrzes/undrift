@@ -41,3 +41,7 @@
 - `SKILL.md` gains two procedures: "Scope", where the agent lists what a source holds and the user decides what is
   guarded, and "Before an edit", the lookup with `where`, the reading for what is not registered, and the check
   after, in a round or for a single edit outside one.
+- `SKILL.md` gains "Assumptions and dependents": a sentence true only while a registered item or fact holds is kept
+  in the register as a `[[dependent]]` table, which the engine does not read, and when an edit changes that item or
+  fact, the agent edits, justifies or drops each dependent resting on it (R54, R56). The assumptions eval chose this
+  over listing dependents with `where` (R57).
