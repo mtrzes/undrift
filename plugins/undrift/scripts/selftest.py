@@ -53,6 +53,8 @@ def plant_item(reg, docs, lst, item):
 
 
 def plant_fact(reg, docs, fact):
+    if "value" not in fact and not fact.get("retired"):
+        return "it states no value"  # a dependent (R54): no capture to change, and its wording is not retired
     aliases, runs, reason = reg.get("documents", []), [], "no occurrence in any document"
     for table in fact["pattern"]:  # one run per pattern, so a blind pattern cannot hide behind a live one
         wanted = {None: f'pattern "{table.get("phrase") or table["regex"]}"'}

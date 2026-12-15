@@ -53,16 +53,21 @@ def prepare(reg):
     for ref in reg.get("reference", []):
         _resolve(ref, "list", [lst["id"] for lst in reg.get("list", [])], "list")
         _pattern(ref, ref["id"], "capture", reg)
+    known = names(reg)
     for fact in reg.get("fact", []):
         minimums, retired = fact.get("in", {}), fact.get("retired")
         if not isinstance(minimums, dict) or not all(type(n) is int and n >= 0 for n in minimums.values()):
             raise ConfigError(f"{fact['id']}: in must be a table of document alias and minimum, such as {{ plan = 2 }}")
         if not set(minimums) <= set(docs):
             raise ConfigError(f"{fact['id']}: in names an alias that is not a document")
-        value = None if retired else _need(fact, "value", fact["id"])
+        for name in (name for name in fact.get("rests_on", []) if name not in known):
+            raise ConfigError(f'{fact["id"]}: rests_on lists items (list.id) and facts, and "{name}" names none')
+        # Retired wording and a dependent (R54) state no value, so their patterns need no capture.
+        bare = retired or ("rests_on" in fact and "value" not in fact)
+        value = None if bare else _need(fact, "value", fact["id"])
         for table in _need(fact, "pattern", fact["id"]):
-            _pattern(table, fact["id"], "optional" if retired else "capture", reg)
-            if not retired and "{date}" in table.get("phrase", ""):
+            _pattern(table, fact["id"], "optional" if bare else "capture", reg)
+            if not bare and "{date}" in table.get("phrase", ""):
                 _iso(value, fact["id"])
     for copy in reg.get("copy", []):
         _resolve(copy, "of", docs, "document")
@@ -71,6 +76,12 @@ def prepare(reg):
         for table in copy.get("rule", []):
             _pattern(table, copy["id"], "rule", reg)
     return reg
+
+
+def names(reg):
+    # What a finding, `where` and `rests_on` call a fact or a registered item: its id, or list.id.
+    items = {f"{lst['id']}.{item['id']}" for lst in reg.get("list", []) for item in lst["items"]}
+    return items | {fact["id"] for fact in reg.get("fact", [])}
 
 
 def compile_pattern(table, reg):

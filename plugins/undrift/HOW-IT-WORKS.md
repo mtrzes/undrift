@@ -240,6 +240,10 @@ matched "Acme Pay"
 - Every document is searched. A document that `in` does not name has no minimum, and its mismatches still count.
 - `fact-thin` has no line. Its note lists the lines that did match.
 - Copies are never searched for facts or retired wording [R21].
+- A **dependent** is a fact with `rests_on` and no `value`: a sentence that holds only while the entries it lists
+  hold [R54]. It states no value, so it is never a `fact-mismatch`, and its patterns need no capture. Its occurrences
+  count against its minimums, so a reworded dependent raises `fact-thin`. A `rests_on` entry that names no fact and no
+  registered item (`list.id`) stops the load. Whether a dependent still holds is the agent's reading, never a check.
 
 ### Copies
 
@@ -293,12 +297,14 @@ item    questions.2        key "cut-over date"
 
 | TARGET | Names | Prints |
 |---|---|---|
-| `payment-deadline` | a fact, by its id | the fact |
-| `questions.2` | a registered item, as a finding names it | the item |
-| `plan:5` | a place: a document's alias and a line | each fact the block states, each item it belongs to or cites |
+| `payment-deadline` | a fact, by its id | the fact, and each dependent that rests on it |
+| `questions.2` | a registered item, as a finding names it | the item, and each dependent that rests on it |
+| `plan:5` | a place: a document's alias and a line | each fact the block states, each item it belongs to or cites, and each dependent that rests on one of them |
 
 - A **fact** is printed with its value and minimums, or `retired`, and with every occurrence in every document, as
-  the fact check counts them.
+  the fact check counts them. A dependent is printed with what it rests on in place of a value.
+- A **dependent** is listed under each entry its `rests_on` names, with its occurrences [R55]. Only direct links are
+  listed: a dependent that rests on another dependent is not listed under the entry that one rests on.
 - An **item** is named as a finding names it and printed with its key phrase, or `no register entry`, then the
   item's own block, then every citation that lands on it, in any document. A registered item that its document does
   not hold prints nothing, and neither does a block of a keyed list that holds no key phrase: it has no id.
@@ -356,8 +362,8 @@ Plants are listed in register order: the items of every list, then facts, refere
   narrow to read the planted id, and a copy rule that erases the difference.
 - **`skipped`** gives the reason, and the entry stays unproven. It does not fail the run. The reasons are
   `the section did not resolve`, `the document holds no such item`, `no occurrence in any document`,
-  `its value has no digit and reads the same reversed`, `matches no citation in any document` and
-  `the copy holds no block that is not already stale`.
+  `its value has no digit and reads the same reversed`, `it states no value` (a dependent [R54]),
+  `matches no citation in any document` and `the copy holds no block that is not already stale`.
 
 What a clean selftest does not prove:
 

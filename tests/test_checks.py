@@ -1,5 +1,7 @@
+import tomllib
+
 import pytest
-from support import TEXTS, blocks, checks, docs, prepared, register
+from support import DEPENDENT, REGISTER, TEXTS, blocks, checks, docs, prepared, register
 
 Finding, Match, Item = checks.Finding, checks.Match, checks.Item
 
@@ -47,6 +49,15 @@ DRIFTS = [
 @pytest.mark.parametrize("edits, finding", [row[1:] for row in DRIFTS], ids=[row[0] for row in DRIFTS])
 def test_one_edit_gives_one_finding(edits, finding):
     assert checks.check(prepared(), docs(**edits)) == [finding]
+
+
+def test_dependent_is_checked_for_its_minimum_alone():
+    reg = register.prepare(tomllib.loads(REGISTER + DEPENDENT))
+    assert checks.check(reg, docs()) == []
+    reworded = docs(plan=("Refunds are affected first", "Refunds go first"))
+    assert checks.check(reg, reworded) == [
+        Finding("fact-thin", "warning", "refunds-first", "plan", None, None, "0 occurrences, minimum 1")
+    ]
 
 
 def test_copy_is_never_scanned_for_facts():
@@ -870,6 +881,27 @@ def test_keyed_item_is_named_by_its_register_id_as_written():
     ]
     ambiguous = checks.check_refs(reg, docs(summary=("its date.", "its date." + TWO_KEYS)))
     assert [finding.note.rpartition(": ")[2] for finding in ambiguous] == ["single provider, soft-launch"]
+
+
+REFUNDS = (
+    "fact",
+    "refunds-first",
+    "rests on findings.F1, payment-deadline, minimum plan 1",
+    [("plan", 22, 'matched "Refunds are affected first"')],
+)
+# Each row: a target in the clean set with the dependent added, and every entry the register ties to it (R55).
+DEPENDENTS = [
+    ("a fact lists the dependents that rest on it", "payment-deadline", [DEADLINE, REFUNDS]),
+    ("an item lists the dependents that rest on it", "findings.F1", [REFUNDS, FINDING_1]),
+    ("a place lists a dependent stated there with what it rests on", "plan:22", [REFUNDS, QUESTION_1, FINDING_1]),
+    ("a place lists the dependents of a fact it states", "plan:5", [DEADLINE, REFUNDS, QUESTION_2]),
+    ("an entry no dependent rests on lists none", "questions.2", [QUESTION_2]),
+]
+
+
+@pytest.mark.parametrize("target, tied", [row[1:] for row in DEPENDENTS], ids=[row[0] for row in DEPENDENTS])
+def test_where_lists_dependents(target, tied):
+    assert checks.where(register.prepare(tomllib.loads(REGISTER + DEPENDENT)), docs(), target) == tied
 
 
 @pytest.mark.parametrize("target", ["deadline", "questions.9", "questions", "ticket:3", "plan:x"])

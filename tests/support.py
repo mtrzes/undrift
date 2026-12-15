@@ -121,6 +121,18 @@ replace = '\1'
 match = [{ text = 'snake\_case', gives = "snake_case" }]
 """
 
+# A dependent (R54), added to REGISTER where a test needs one: a sentence of the plan that holds only while finding F1
+# and the payment deadline stand. It states no value, so its pattern captures nothing.
+DEPENDENT = """
+[[fact]]
+id = "refunds-first"
+rests_on = ["findings.F1", "payment-deadline"]
+in = { plan = 1 }
+[[fact.pattern]]
+phrase = "Refunds are affected first"
+match = [{ text = "Refunds are affected first, see question 1." }]
+"""
+
 # The clean set (R37): two documents and one copy that agree with REGISTER in every entry, so no check reports anything.
 PLAN = """\
 # Checkout migration plan
@@ -181,4 +193,16 @@ def docs(**edits):
     return {alias: blocks.parse(text) for alias, text in texts.items()}
 
 
-__all__ = ["EXPORTS", "REGISTER", "TEXTS", "UNDRIFT", "blocks", "checks", "docs", "prepared", "register", "selftest"]
+__all__ = [
+    "DEPENDENT",
+    "EXPORTS",
+    "REGISTER",
+    "TEXTS",
+    "UNDRIFT",
+    "blocks",
+    "checks",
+    "docs",
+    "prepared",
+    "register",
+    "selftest",
+]

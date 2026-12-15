@@ -38,7 +38,8 @@ def check_facts(reg, docs):
             wrong = [
                 match
                 for match in _matches(fact["pattern"], blocks)
-                if register.capture(match.pattern, match.captured, reg)
+                if "value" in fact  # a dependent states no value, so only its minimums are checked
+                and register.capture(match.pattern, match.captured, reg)
                 != register.capture(match.pattern, fact["value"], reg)
             ]
             for hit in hits:
@@ -198,14 +199,15 @@ def where(reg, docs, target):
             if (home == alias and item.index <= at < blocks.extent(docs[alias], item.index))
             or any(lands(lst, item, hit) for doc, hit in cites if doc == alias and hit.index == at)
         }
-    elif target not in [fact["id"] for fact in facts] + [
-        f"{lst['id']}.{e['id']}" for lst in lists for e in lst["items"]
-    ]:
+    elif target not in register.names(reg):
         raise register.ConfigError(f'"{target}" names no fact, no item (list.id) and no place (alias:line)')
+    wanted |= {fact["id"] for fact in facts if wanted & set(fact.get("rests_on", []))}  # direct dependents (R55)
     found = []
     for fact in (fact for fact in facts if fact["id"] in wanted):
         minimum = ", ".join(f"{doc} {n}" for doc, n in fact.get("in", {}).items())
-        note = "retired" if fact.get("retired") else f'value "{fact["value"]}", minimum {minimum or "none"}'
+        said = [f'value "{fact["value"]}"'] if "value" in fact else []
+        said += [f"rests on {', '.join(fact['rests_on'])}"] if "rests_on" in fact else []
+        note = "retired" if fact.get("retired") else ", ".join([*said, f"minimum {minimum or 'none'}"])
         hits = [(alias, hit) for alias in aliases for hit in stated[fact["id"], alias]]
         found.append(
             ("fact", fact["id"], note, [place(alias, hit.index, f'matched "{hit.matched}"') for alias, hit in hits])

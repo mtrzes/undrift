@@ -27,8 +27,9 @@ uv run --no-project --no-config --script ../../scripts/undrift.py where REGISTER
 - `selftest` plants a drift, in memory, for each item, fact, reference and copy in the register, and reports each
   `caught`, `missed` or `skipped`.
 - `where` prints what the register ties to a fact (`go-live`), an item (`questions.3`) or one paragraph
-  (`ALIAS:LINE`): every place that states the fact, the item and every citation that lands on it, and the copies
-  that hold each place. It reads no copy. Run it before an edit: see "Before an edit".
+  (`ALIAS:LINE`): every place that states the fact, the item and every citation that lands on it, each dependent
+  that rests on them, and the copies that hold each place. It reads no copy. Run it before an edit: see "Before an
+  edit".
 - `--no-copies`, on `check` and on `selftest`, reads the documents only and no copy file: for an edit outside a round.
 
 Every document and copy is read from `<alias>.md` in DIR. Without `--dir`, a document or copy whose `[[source]]` entry
@@ -134,24 +135,20 @@ let the draft replace the document only when that check is clean.
 An **assumption** is a registered entry that other text rests on: an item (a working assumption, an open question, a
 decision) or a fact. A **dependent** is a sentence that is true, or makes sense, only while an assumption holds as
 registered, whether or not it cites it: "Training ends the Friday before the switch" rests on the go-live date and
-states no date. No search finds it, so the register keeps each one as a `[[dependent]]` table. The engine does not
-read these tables: they are yours to read and keep.
-
-```toml
-[[dependent]]
-doc = "plan"                                    # the alias of the document that holds the sentence
-quote = "Training ends the Friday before"       # an exact substring of the sentence, found nowhere else
-rests_on = ["go-live"]                          # what it rests on: items as list.id, facts by id
-```
+states no date. No search finds it, so the register keeps each one as a fact with `rests_on` and no `value` (see
+"Dependents" in [references/register-schema.md](references/register-schema.md)). Its pattern quotes the sentence and
+needs no capture; its minimum in `in` makes a reworded dependent raise `fact-thin`.
 
 - **Find them by reading.** At bootstrap, and in step 2 of "Before an edit", read the documents for assumptions and
   dependents yourself, never with a pattern over prose, and propose each dependent as a register addition. A sentence
-  that rests on another dependent is registered against the assumption underneath. A sentence that rests on
-  something no entry holds gets that assumption proposed first, as an item or a fact; what cannot be registered goes
-  in the unproven observations.
-- **Carry them through an edit.** When an edit changes an assumption, read every `[[dependent]]` whose `rests_on`
-  names it. For each one, propose an anchored edit of its sentence, say why it still holds, or propose dropping it.
-  The edit's register change updates the table's `quote` to the new sentence, or removes the table with the sentence.
+  that rests on another dependent is registered against the assumption underneath: `where` lists direct links only.
+  A sentence that rests on something no entry holds gets that assumption proposed first, as an item or a fact; what
+  cannot be registered goes in the unproven observations.
+- **Carry them through an edit.** When an edit changes an assumption, run `where REGISTER <its id>`: it lists every
+  dependent that rests on it, with its occurrences. For each one, propose an anchored edit of its sentence, say why it
+  still holds, or propose dropping or retiring it. The edit's register change gives a rewritten dependent a pattern
+  for its new sentence, and removes or retires one whose sentence goes. Removing an assumption leaves its dependents'
+  `rests_on` naming nothing, which stops the load: settle each dependent first.
 
 ## Scope
 

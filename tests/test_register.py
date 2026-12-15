@@ -1,7 +1,7 @@
 import tomllib
 
 import pytest
-from support import REGISTER, register
+from support import DEPENDENT, REGISTER, register
 
 SOURCE = "a source names one document or copy, once, with a path or an at"
 DMY = {"date_order": "dmy"}
@@ -129,6 +129,11 @@ REFUSALS = [
         "payment-deadline: in must be a table of document alias and minimum, such as { plan = 2 }",
     ),
     ("fact without value", lambda r: r["fact"][0].pop("value"), "payment-deadline: missing value"),
+    (
+        "dependent resting on nothing registered",
+        lambda r: r["fact"][0].update(rests_on=["questions.1", "questions.3"]),
+        'payment-deadline: rests_on lists items (list.id) and facts, and "questions.3" names none',
+    ),
     (
         "fact date not ISO",
         lambda r: r["fact"][0].update(
@@ -272,6 +277,11 @@ def test_scope_record_loads():
     raw = tomllib.loads(REGISTER)
     raw.update(excluded=[{"at": "docs/source/", "why": "deprecated"}])
     assert register.prepare(raw) is raw
+
+
+def test_dependent_states_no_value_and_its_pattern_needs_no_capture():
+    raw = tomllib.loads(REGISTER + DEPENDENT)
+    assert register.prepare(raw)["fact"][2]["pattern"][0]["rx"].groups == 0
 
 
 def test_month_first_register_loads():

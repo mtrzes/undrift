@@ -1,7 +1,7 @@
 import tomllib
 
 import pytest
-from support import REGISTER, TEXTS, docs, prepared, register, selftest
+from support import DEPENDENT, REGISTER, TEXTS, docs, prepared, register, selftest
 
 Plant = selftest.Plant
 
@@ -42,6 +42,12 @@ HEADED = (
 
 def test_every_entry_of_the_clean_set_is_caught():
     assert selftest.selftest(prepared(), docs()) == CAUGHT
+
+
+def test_dependent_is_skipped_for_it_states_no_value():
+    reg = register.prepare(tomllib.loads(REGISTER + DEPENDENT))
+    skipped = Plant("refunds-first", "skipped", "it states no value")
+    assert selftest.selftest(reg, docs()) == [*CAUGHT[:8], skipped, *CAUGHT[8:]]
 
 
 def test_callers_documents_are_left_as_they_were():

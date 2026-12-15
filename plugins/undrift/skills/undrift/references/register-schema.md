@@ -101,6 +101,25 @@ replace = '\1'
 match = [{ text = 'snake\_case', gives = "snake_case" }]
 ```
 
+## Dependents
+
+A dependent is a sentence that is true only while other entries hold as registered, and that need not state them. It
+is a fact with `rests_on` and no `value`:
+
+```toml
+[[fact]]
+id = "training-end"
+rests_on = ["go-live", "questions.2"]           # the entries it rests on: facts by id, items as list.id
+in = { plan = 1 }                               # the fewest occurrences: a reworded dependent raises fact-thin
+[[fact.pattern]]                                # needs no capture, as for retired wording
+phrase = "Training ends the Friday before"
+match = [{ text = "Training ends the Friday before the switch." }]
+```
+
+Every `rests_on` entry names a fact or a registered item, or the load stops. `where` on any of them lists the
+dependent with its occurrences. A dependent states no value, so the check counts its occurrences and compares
+nothing, and the selftest skips it.
+
 ## The scope record
 
 Optional tables that say where each guarded document lives and what was left out on purpose. Write them when the user
@@ -174,3 +193,4 @@ A message reads `undrift: <entry id>: <what is wrong>` and quotes the pattern an
 | `Unescaped '\' in a string` | A regex in double quotes. Use single quotes. |
 | `cannot read .../plan.md` | A document or copy has no `<alias>.md` beside the register, or its source's `path` is wrong: export it, fix the path or pass `--dir`. |
 | `has the wrong shape` | `[fact]` where `[[fact]]` belongs, or a number where a string belongs. |
+| `rests_on lists items (list.id) and facts, and "..." names none` | A dependent names an entry the register does not hold: the item was removed, renamed, or written without its list id. |
