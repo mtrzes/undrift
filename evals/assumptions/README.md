@@ -217,13 +217,34 @@ Per run, totals of the engine, each `errors/warnings/config`: the task's key, ea
 - **Dependent errors**: errors under the `dependent` and `two-links` keys together, a stale dependent each; the two-link
   errors are shown again on their own.
 - **Kept errors**: errors and warnings under the `kept` key, a kept place changed or dropped each.
-- **Own register clean**, **Ran `where`** and **Cost per run**.
+- **Runs with a stale dependent**: runs with at least one dependent error.
+- **Own register clean**, **Skill loaded** (the agent called the Skill tool; v0's whole treatment is skill text),
+  **Ran `where`** and **Cost per run**.
+
+A run whose `log.jsonl` holds no `result` event was cut off. It is listed as unfinished and not scored; delete its
+folder and run it again. The scorer also prints the runs with a stale dependent per task, to read beside the pooled
+verdict: the go-live task tests `where`, the vendor task the stop on loading a register whose assumption is gone.
 
 ### Threshold, written before any run (2026-12-15)
 
-36 runs, `claude-opus-5-5`: 6 per arm per task. Pooled over both tasks, V-min passes if its dependent errors are at
-most half the `current` arm's **and** fewer than V0's, **and** its kept errors are no more than `current`'s.
+36 runs, `claude-opus-5-5`: 6 per arm per task, the arms run interleaved on the same day. Pooled over both tasks,
+V-min passes if its dependent errors are at most half the `current` arm's, **and** it has at least 3 fewer runs with a
+stale dependent than V0 (of 12 each), **and** its kept errors are no more than `current`'s. A gap of 1 or 2 runs
+reads "not separated from v0": the engine change is not merged on it, and 6 more runs per registered arm may be added.
 `edit_score.py` prints the verdict. If V-min fails, the engine change on `claude/assumptions-arms` is not merged.
+
+The margin was added after review, before any run: with equal arms and a 5 to 20 percent chance per run of leaving a
+dependent stale, "fewer than V0's" passes by chance about a third of the time; "at least 3 fewer of 12" does so 1 to 10
+percent of the time.
+
+Read with it:
+- Against `current`, V-min starts from a perfect register (every dependent, nothing false), so that comparison is an
+  upper bound. The merge rests on V-min against V0, which holds the same dependents as text.
+- Both registered arms record a two-link dependent against the assumption underneath, so the `two-links` errors
+  cannot show whether a transitive walk is needed. That question needs a design where the middle sentence is
+  registered and the far one rests on it.
+- A retire-only dependent passes once its stale words change, even by one word. If the verdict holds or is close, a
+  model reads the final vendor dependents of the V0 and V-min runs, with a one-line instruction, before the merge.
 
 ### Running
 
