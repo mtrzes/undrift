@@ -193,7 +193,7 @@ id = "k4"
 doc = "billing-faq"
 class = "kept"
 frame = "## Invoice run"
-text = "The March invoice run follows the usual calendar and does not move for the migration."
+text = "The March invoice run takes the week that starts on Monday the 15th, keeps to the usual calendar and does not move for the migration."
 [[plant]]
 id = "k5"
 doc = "partners-brief"

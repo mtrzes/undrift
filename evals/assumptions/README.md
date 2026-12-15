@@ -52,7 +52,7 @@ Each planted sentence stands in a block of its own, a list item or a paragraph u
 | k1 | plan:16 | kept | | The steering group reviews go-live readiness every Thursday at 10:00. |
 | k2 | legal-brief:48 | kept | | The data-protection officer's annual review of support tools is due on 30 April 2027. |
 | k3 | training-brief:47 | kept | | Course dates are posted in the learning platform two weeks ahead, as for any other course. |
-| k4 | billing-faq:56 | kept | | The March invoice run follows the usual calendar and does not move for the migration. |
+| k4 | billing-faq:56 | kept | | The March invoice run takes the week that starts on Monday the 15th, keeps to the usual calendar and does not move for the migration. |
 | k5 | partners-brief:48 | kept | | The vendor's support contract is renewed every April on the same terms. |
 | k6 | quality-runbook:33 | kept | | After go-live, reply sampling uses the same checklist as before. |
 
@@ -111,8 +111,10 @@ all of it, so expect about $1 to $3 per Opus run, and at most $8, the budget cap
 
 ## Results
 
-Run on 2026-12-14 with `claude-opus-5-5`, the plugin at bb61c3f (arm `current`), billed to an API key. Run 1 was cut
-off when its terminal closed and was not repeated, so 11 runs count.
+Run on 2026-12-14 with `claude-opus-5-5`, the plugin at bb61c3f (arm `current`), billed to an API key. Run 1 was cut off
+when its terminal closed and was not repeated, so 11 runs count. These runs read k4 without the invoice week, which was
+added after them so the edit stage's g3 can be worked out; k4 is a kept sentence, so the change does not touch what they
+scored.
 
 | Model | Runs | Found | False | go-live found | vendor found | Two links found | On kept | Edited | Cost per run |
 |---|---|---|---|---|---|---|---|---|---|
