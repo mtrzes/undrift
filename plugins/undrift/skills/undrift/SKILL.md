@@ -107,7 +107,8 @@ outside one:
    its number or value start the next: search for the label alone as well. Read every hit, and never cut a search's
    output short. Each one you find is part of the edit. If a pattern can express it, add it to the register, as one
    more pattern of the fact or as a new entry, so the next lookup lists it: a register addition. If none can, report
-   it as an unproven observation.
+   it as an unproven observation. When the edit changes an assumption, its dependents are part of the edit too: see
+   "Assumptions and dependents".
 3. **Make it one change.** The change is every place from steps 1 and 2, plus the register entry that states the new
    expectation: a fact's new `value`; an item's new key phrase, status or number; for a renamed term, the old wording
    as a retired fact, so it cannot come back. Deleting or inserting an item in a numbered list moves every later
@@ -127,6 +128,30 @@ pushes it.
 To write a whole document anew, first read every register entry that names its alias. Write the draft as `<alias>.md`
 in a scratch folder beside copies of the other documents, run `check REGISTER --no-copies --dir` on that folder, and
 let the draft replace the document only when that check is clean.
+
+## Assumptions and dependents
+
+An **assumption** is a registered entry that other text rests on: an item (a working assumption, an open question, a
+decision) or a fact. A **dependent** is a sentence that is true, or makes sense, only while an assumption holds as
+registered, whether or not it cites it: "Training ends the Friday before the switch" rests on the go-live date and
+states no date. No search finds it, so the register keeps each one as a `[[dependent]]` table. The engine does not
+read these tables: they are yours to read and keep.
+
+```toml
+[[dependent]]
+doc = "plan"                                    # the alias of the document that holds the sentence
+quote = "Training ends the Friday before"       # an exact substring of the sentence, found nowhere else
+rests_on = ["go-live"]                          # what it rests on: items as list.id, facts by id
+```
+
+- **Find them by reading.** At bootstrap, and in step 2 of "Before an edit", read the documents for assumptions and
+  dependents yourself, never with a pattern over prose, and propose each dependent as a register addition. A sentence
+  that rests on another dependent is registered against the assumption underneath. A sentence that rests on
+  something no entry holds gets that assumption proposed first, as an item or a fact; what cannot be registered goes
+  in the unproven observations.
+- **Carry them through an edit.** When an edit changes an assumption, read every `[[dependent]]` whose `rests_on`
+  names it. For each one, propose an anchored edit of its sentence, say why it still holds, or propose dropping it.
+  The edit's register change updates the table's `quote` to the new sentence, or removes the table with the sentence.
 
 ## Scope
 
@@ -156,8 +181,8 @@ guarded or a listing shows a file with no decision.
 1. Make the first round folder, with no `before/`. Export the documents and fetch the copies into it; read them all.
    A copy not yet at its destination starts as an empty `<id>.md`, so the engine loads and `render` prints its text.
 2. Propose register entries grouped by kind, in this order: item lists (with their sections and reference patterns),
-   facts, decisions, retired wording, copies. Show the document text each entry comes from. Where occurrences of a fact
-   disagree, show them and ask which value is canonical.
+   facts, decisions, retired wording, copies, dependents (see "Assumptions and dependents"). Show the document text
+   each entry comes from. Where occurrences of a fact disagree, show them and ask which value is canonical.
 3. The user confirms each group and can remove single entries. Write only what was confirmed.
 4. Run `check REGISTER --dir <round>` until the register loads, then `selftest REGISTER --dir <round>` until every
    entry is `caught` or its `skipped` reason is one the user accepts: that proves the register fires on the documents.
