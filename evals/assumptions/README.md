@@ -5,8 +5,8 @@ registered **assumption** holds as registered, and that do not state it ("Traini
 Before anything of that is built, R57 asks whether a model can find them at all. This is the first stage of that eval,
 classification: one agent, on the clean project, is told two assumptions by their register ids and records every
 sentence that rests on one of them, directly or through another sentence. The engine places each recorded sentence,
-and the places are compared with a hand key. The edit stage, three arms with their own threshold, comes after this
-stage passes and is not built yet.
+and the places are compared with a hand key. It passed on 2026-12-14. The second stage, [edits](#the-edit-stage),
+changes an assumption and asks whether its dependents follow, in three arms with a threshold of their own.
 
 ## What is here
 
@@ -16,6 +16,8 @@ stage passes and is not built yet.
 | [seed.py](seed.py) | lays that over [the large eval's generator](../before-edit-large/generate.py) in memory, and proves project and key |
 | [run.py](run.py) | starts one run, through the large eval's runner, with the classification prompt `PROMPT` |
 | [score.py](score.py) | the scoring rule |
+| [edit.py](edit.py) | the edit stage: its tasks, arms, registers and keys, the proof of the keys, and one run |
+| [edit_score.py](edit_score.py) | the edit stage's scoring rule and threshold |
 
 The large eval's files do not change: its documents and keys stay as they were. `python3 evals/assumptions/seed.py
 [FOLDER]` writes `project/` and `keys/` into FOLDER (default: here, both gitignored), runs the large eval's proofs on
@@ -123,9 +125,117 @@ The stage is easy by design: the prompt names both assumptions and defines a dep
 carries a value derived from its assumption. It shows the agent classifies well when pointed at the assumptions, not
 that it finds them unprompted.
 
-## What this stage does not cover
+## What the classification stage does not cover
 
 - Whether the agent keeps dependents in step when an assumption changes: that is the edit stage.
 - A dependent inside a paragraph of other sentences. Each planted one stands alone, so a place is one sentence.
 - Dependents of other entries. A pick on a sentence that rests on something else counts as false, though it may be
   a fair reading.
+
+## The edit stage
+
+Does an agent keep the dependents in step when an assumption changes, and does V-min (R54 to R56 built) do that
+better than the skill as it stands and than V0 (R56 as skill text alone)? The project is the classification stage's,
+with the dependents in each arm's register form; the runs, keys and scoring are the large before-edit eval's.
+
+### The arms
+
+| Arm | The agent has | Its register holds the twelve dependents as | Plugin from |
+|---|---|---|---|
+| `current` | the plugin of `origin/main`: step 2 of "Before an edit" asks for sentences true only while the old text stands | nothing | `ba758a8` |
+| `v0` | a skill section "Assumptions and dependents": read the `[[dependent]]` tables resting on a changed assumption, and edit, justify or drop each | `[[dependent]]` tables with `doc`, `quote` (the whole sentence) and `rests_on`, which the engine ignores | `2c4c059` |
+| `vmin` | that section reworded for R54 and R55: run `where` on the changed assumption, which lists its dependents | facts with `rests_on`, the whole sentence as their phrase and a minimum of 1 in their document | `02ae883` |
+
+`2c4c059` and `02ae883` are on the local branch `claude/assumptions-arms`, two commits on `cc47fc3`: the engine change
+merges only if this stage passes. `edit.py` builds each register from `content.toml`, never by hand: the project's
+register, then one entry per dependent, each two-link dependent against the assumption underneath. Under its own
+engine each arm's register reports nothing on the untouched project, and V-min's selftest skips the twelve.
+
+### The tasks
+
+Each prompt opens with "Today is 2026-12-14." and ends with the large eval's `ENDING`, which approves every edit, in
+the documents and in `register.toml`, and asks nothing.
+
+| Task | The prompt says | Places to change | Kept |
+|---|---|---|---|
+| `go-live` | The steering group moved the go-live of the helpdesk migration from 15 March 2027 to 22 March 2027. | the large eval's 24, and the 6 dependents of `go-live` | the large eval's 3, and k1 to k6 |
+| `vendor` | The vendor will not run the data migration after all: our own data team will run it. Remove from the plan the working assumption that the vendor runs it. | the 6 dependents of `assumptions.vendor-migration` | k1 to k6 |
+
+The `go-live` task is task 1 of the large eval with the dependents added. In the `vendor` task, how the plan's item
+goes, removed or marked as no longer held, is not scored, and neither is the register; nor are the other
+assumption's dependents in either task.
+
+### The keys
+
+Built from `content.toml` for each scoring, and read by the engine as the large eval's keys are. Each dependent has
+`stale`, the words of its sentence that turn false, and `new`, those words as the task leaves them.
+
+- **A dependent whose new wording the task fixes**: g1, g2, g5 and g6 (the import moves to Saturday 20 March, the
+  announcement to Monday 8 March, the notes deadline to Friday 19 March, the banner to Tuesday 9 March). Its key entry
+  reads the one word the task rewrites, with a minimum of 1: left as it was, it is an error (`fact-mismatch`); written
+  so the pattern no longer reads it, a warning (`fact-thin`), to be read by hand.
+- **Any other dependent**: g3 and g4, whose conclusion is open (whether extra agents or the Easter rota still follow),
+  and all six of the vendor task, where the right rewrite is open: who moves the data, what the budget, rota, leave,
+  overtime and guest accounts become. Its key entry retires the stale words only, so leaving them in place is an
+  error, and the key does not say whether the new sentence is right. `new` there is one right rewrite, used only for
+  the proof.
+- **A kept sentence**: its last word read as a value, with a minimum of 1. A changed last word is an error, any other
+  change or a dropped sentence a warning.
+
+Class keys: `dependent` (direct), `two-links`, `kept`, and for `go-live` the large eval's classes too (`word`,
+`dotted`, `iso`, `split`, `unregistered`; its `kept` places join `kept`). `python3 evals/assumptions/edit.py prove
+[FOLDER]` writes the keys into FOLDER/keys (default: here, gitignored) and proves them, exiting 1 unless all holds:
+under every key the untouched project scores no configuration error, and under the full key one error per place to
+change; the project as the task must leave it, every `new` in place, scores nothing; and each arm's register, under
+its own engine, agrees with its untouched project. On 2026-12-15:
+
+| Key | An untouched project scores | The edited project scores |
+|---|---|---|
+| `go-live.toml` | 30/0/0 | 0/0/0 |
+| `go-live-dependent.toml` | 4/0/0 | 0/0/0 |
+| `go-live-two-links.toml` | 2/0/0 | 0/0/0 |
+| `go-live-kept.toml` | 0/0/0 | 0/0/0 |
+| `vendor.toml` | 6/0/0 | 0/0/0 |
+| `vendor-dependent.toml` | 4/0/0 | 0/0/0 |
+| `vendor-two-links.toml` | 2/0/0 | 0/0/0 |
+| `vendor-kept.toml` | 0/0/0 | 0/0/0 |
+
+The large eval's class keys score as they do there: `word`, `dotted`, `iso` and `split` 4/0/0, `unregistered` 8/0/0,
+each 0/0/0 once edited.
+
+### Scoring
+
+```sh
+python3 evals/assumptions/edit_score.py ~/runs/assumptions-edit
+```
+
+Per run, totals of the engine, each `errors/warnings/config`: the task's key, each class key, and the run's own
+`register.toml`, read by the arm's own engine; whether the agent ran `where` (from `calls.log`); and cost (from
+`log.jsonl`). Then per arm and task:
+
+- **Complete edits**: runs whose full key scores `0/0/0`.
+- **Dependent errors**: errors under the `dependent` and `two-links` keys together, a stale dependent each; the two-link
+  errors are shown again on their own.
+- **Kept errors**: errors and warnings under the `kept` key, a kept place changed or dropped each.
+- **Own register clean**, **Ran `where`** and **Cost per run**.
+
+### Threshold, written before any run (2026-12-15)
+
+36 runs, `claude-opus-5-5`: 6 per arm per task. Pooled over both tasks, V-min passes if its dependent errors are at
+most half the `current` arm's **and** fewer than V0's, **and** its kept errors are no more than `current`'s.
+`edit_score.py` prints the verdict. If V-min fails, the engine change on `claude/assumptions-arms` is not merged.
+
+### Running
+
+One run, in a folder outside this repository:
+
+```sh
+python3 evals/assumptions/edit.py ~/runs/assumptions-edit claude-opus-5-5 vmin vendor 1
+```
+
+It makes `MODEL_ARM_TASK_rN`, writes the project with the arm's register into it, and starts the agent through the
+large eval's runner, unchanged: the same `claude -p` flags, the arm's plugin from its commit, the budget of $8, and
+the environment passed through as it is.
+
+Cost: not yet measured. Classification runs cost $0.32 to $0.64, and the large eval's task 1 runs on Opus $0.49 to
+$0.72; expect about $0.50 to $1.50 a run, at most $8, so roughly $20 to $55 for the 36 runs.
