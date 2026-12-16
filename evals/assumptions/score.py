@@ -1,4 +1,4 @@
-"""Score classification runs of the assumptions eval (R57): python3 evals/assumptions/score.py RUNS
+"""Score classification runs of the assumptions eval (R61): python3 evals/assumptions/score.py RUNS
 
 RUNS holds one folder per run, as run.py makes them, with the agent's picks in `helpdesk/dependents.toml`. The engine
 places each pick's quote (seed.places), never a match written here. A pick is right when its quote has exactly one

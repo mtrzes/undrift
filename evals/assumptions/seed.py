@@ -1,4 +1,4 @@
-"""Lay the assumptions eval (R57) over the large before-edit project: python3 evals/assumptions/seed.py [FOLDER]
+"""Lay the assumptions eval (R61) over the large before-edit project: python3 evals/assumptions/seed.py [FOLDER]
 
 content.toml here adds a working assumption to the plan and its register, and one sentence in a block of its own per
 plant. Importing this module lays them over generate.py's text, in memory, so the large eval's files do not change.

@@ -1,4 +1,4 @@
-"""Start one classification run of the assumptions eval (R57): python3 evals/assumptions/run.py RUNS MODEL ARM N
+"""Start one classification run of the assumptions eval (R61): python3 evals/assumptions/run.py RUNS MODEL ARM N
 
 It makes RUNS/MODEL_ARM_rN, which must be outside this repository, writes the layered project into it as `helpdesk/`,
 and starts the agent there with PROMPT through the large before-edit eval's runner: the same flags and budget, the

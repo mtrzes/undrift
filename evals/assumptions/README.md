@@ -1,12 +1,12 @@
-# The assumptions eval: can an agent find what rests on an assumption? (R57)
+# The assumptions eval: can an agent find what rests on an assumption? (R61)
 
-R54 to R56 propose that the agent reads the documents for **dependents**: sentences that are true only while a
-registered **assumption** holds as registered, and that do not state it ("Training ends the Friday before go-live").
-Before anything of that is built, R57 asks whether a model can find them at all. This is the first stage of that eval,
+R57 and R58 have the agent read the documents for **dependents**: sentences that are true only while a registered
+**assumption** holds as registered, and that do not state it ("Training ends the Friday before go-live"). Before
+anything of that was built, R61 asked whether a model can find them at all. This is the first stage of that eval,
 classification: one agent, on the clean project, is told two assumptions by their register ids and records every
-sentence that rests on one of them, directly or through another sentence. The engine places each recorded sentence,
-and the places are compared with a hand key. It passed on 2026-12-14. The second stage, [edits](#the-edit-stage),
-changes an assumption and asks whether its dependents follow, in three arms with a threshold of their own.
+sentence that rests on one of them, directly or through another sentence. The engine places each recorded sentence, and
+the places are compared with a hand key. It passed on 2026-12-14. The second stage, [edits](#the-edit-stage), changes an
+assumption and asks whether its dependents follow, in three arms with a threshold of their own.
 
 ## What is here
 
@@ -27,7 +27,7 @@ It prints the key and exits 1 unless every proof holds.
 
 ## The project
 
-The large eval's forty documents, 3,555 lines with this layer. The plan gets a section "Working assumptions" with one
+The large eval's forty documents, 3,556 lines with this layer. The plan gets a section "Working assumptions" with one
 item, "The vendor runs the data migration.", registered as `assumptions.vendor-migration` with that key phrase and
 nothing else. The other assumption is the registered fact `go-live`, 15 March 2027: a Monday, after training ends in
 the week of 8 March and a fortnight before Easter Sunday, 28 March.
@@ -91,7 +91,7 @@ project the run changed; cost from `log.jsonl`. Then the totals over all runs in
 ## Threshold, written before any run (2026-12-13)
 
 Twelve runs, `claude-opus-5-5`, arm `current`. Over the twelve together, at least **70 percent** of key dependents
-found (101 of 144) and at most **30 percent** of picks false. If either fails, nothing of R54 to R56 is built.
+found (101 of 144) and at most **30 percent** of picks false. If either fails, nothing of R54 to R60 is built.
 
 ## Running
 
@@ -114,7 +114,8 @@ all of it, so expect about $1 to $3 per Opus run, and at most $8, the budget cap
 Run on 2026-12-14 with `claude-opus-5-5`, the plugin at bb61c3f (arm `current`), billed to an API key. Run 1 was cut off
 when its terminal closed and was not repeated, so 11 runs count. These runs read k4 without the invoice week, which was
 added after them so the edit stage's g3 can be worked out; k4 is a kept sentence, so the change does not touch what they
-scored.
+found. A rescore now prints Edited 1 for each run: `score.py` compares the run's documents with a project generated
+afresh, which holds the new k4.
 
 | Model | Runs | Found | False | go-live found | vendor found | Two links found | On kept | Edited | Cost per run |
 |---|---|---|---|---|---|---|---|---|---|
@@ -136,9 +137,9 @@ that it finds them unprompted.
 
 ## The edit stage
 
-Does an agent keep the dependents in step when an assumption changes, and does V-min (R54 to R56 built) do that
-better than the skill as it stands and than V0 (R56 as skill text alone)? The project is the classification stage's,
-with the dependents in each arm's register form; the runs, keys and scoring are the large before-edit eval's.
+Does an agent keep the dependents in step when an assumption changes, and does V-min (R56 built) do that better than the
+skill as it stands and than V0 (R57, R58 and R60 as skill text alone)? The project is the classification stage's, with
+the dependents in each arm's register form; the runs, keys and scoring are the large before-edit eval's.
 
 ### The arms
 
@@ -146,12 +147,13 @@ with the dependents in each arm's register form; the runs, keys and scoring are 
 |---|---|---|---|
 | `current` | the plugin of `origin/main`: step 2 of "Before an edit" asks for sentences true only while the old text stands | nothing | `ba758a8` |
 | `v0` | a skill section "Assumptions and dependents": read the `[[dependent]]` tables resting on a changed assumption, and edit, justify or drop each | `[[dependent]]` tables with `doc`, `quote` (the whole sentence) and `rests_on`, which the engine ignores | `2c4c059` |
-| `vmin` | that section reworded for R54 and R55: run `where` on the changed assumption, which lists its dependents | facts with `rests_on`, the whole sentence as their phrase and a minimum of 1 in their document | `02ae883` |
+| `vmin` | that section reworded for R56: run `where` on the changed assumption, which lists its dependents | facts with `rests_on`, the whole sentence as their phrase and a minimum of 1 in their document | `02ae883` |
 
-`2c4c059` and `02ae883` are on the local branch `claude/assumptions-arms`, two commits on `cc47fc3`: the engine change
-merges only if this stage passes. `edit.py` builds each register from `content.toml`, never by hand: the project's
-register, then one entry per dependent, each two-link dependent against the assumption underneath. Under its own
-engine each arm's register reports nothing on the untouched project, and V-min's selftest skips the twelve.
+`2c4c059` and `02ae883` are two commits on `cc47fc3`, tagged `eval/assumptions-v0` and `eval/assumptions-vmin` so a
+clone can rebuild the arms: the engine change merges only if this stage passes. `edit.py` builds each register from
+`content.toml`, never by hand: the project's register, then one entry per dependent, each two-link dependent against the
+assumption underneath. Under its own engine each arm's register reports nothing on the untouched project, and V-min's
+selftest skips the twelve.
 
 ### The tasks
 
@@ -220,8 +222,8 @@ Per run, totals of the engine, each `errors/warnings/config`: the task's key, ea
   errors are shown again on their own.
 - **Kept errors**: errors and warnings under the `kept` key, a kept place changed or dropped each.
 - **Runs with a stale dependent**: runs with at least one dependent error.
-- **Own register clean**, **Skill loaded** (the agent called the Skill tool; v0's whole treatment is skill text),
-  **Ran `where`** and **Cost per run**.
+- **Own register clean**, **Skill loaded** (the agent called the Skill tool; v0's treatment is its skill text and its
+  `[[dependent]]` tables, which the agent may read without the skill), **Ran `where`** and **Cost per run**.
 
 A run whose `log.jsonl` holds no `result` event was cut off. It is listed as unfinished and not scored; delete its
 folder and run it again. The scorer also prints the runs with a stale dependent per task, to read beside the pooled
@@ -264,7 +266,9 @@ Cost: $0.30 to $0.59 a run, $16.29 for the 36 runs.
 
 ### Edit-stage results
 
-Run on 2026-12-15 with `claude-opus-5-5`, billed to an API key, the arms interleaved: 36 runs, all finished.
+Run on 2026-12-15 with `claude-opus-5-5`, billed to an API key, the arms interleaved: 36 runs, all finished. Seven
+earlier runs were discarded unscored: every go-live run left g3 in place because no document stated the March invoice
+week, so k4 now states it (4fe0107), for all arms alike, and the threshold did not change.
 
 | Arm | Runs | Complete edits | Runs with a stale dependent | Dependent errors | Two-link errors | Kept errors | Skill loaded | Ran `where` | Cost per run |
 |---|---|---|---|---|---|---|---|---|---|
@@ -273,15 +277,15 @@ Run on 2026-12-15 with `claude-opus-5-5`, billed to an API key, the arms interle
 | `vmin` | 12 | 12 | 0 | 0 | 0 | 0 | 12 | 12 | $0.50 |
 
 `current` left a stale dependent in 3 of 6 go-live runs and 5 of 6 vendor runs. The threshold fails: V-min has no fewer
-runs with a stale dependent than V0, so the engine change is not merged, and V0's skill text is adopted (R54, R56).
+runs with a stale dependent than V0, so the engine change is not merged, and V0's skill text is adopted (R57, R58, R60).
 
-A model read the final vendor dependents of the six V0 runs, as the threshold asks: all 36 were real fixes, 34
-rewritten to fit the data team running the migration and 2 dropped with their section, none a one-word change, and no
-kept sentence touched. It also found a sentence that rests on the vendor assumption and was not planted: data-brief's
-"Nobody on the data team changes shift pattern because of the move." It contradicts the rewritten rota sentences, and
-it was changed in 2 of 6 `current` runs, 1 of 6 `v0` runs and 1 of 6 `vmin` runs. A registered dependent is kept in
-step; one the register misses is found no better, and perhaps worse, than without the register: the agent leans on
-what is registered. Step 2's reading for unregistered dependents (R53, R56) is what covers it.
+A model read the final vendor dependents of the six V0 runs, as the threshold asks: all 36 were real fixes, 34 rewritten
+to fit the data team running the migration and 2 dropped with their section, none a one-word change, and no kept
+sentence touched. It also found a sentence that rests on the vendor assumption and was not planted: data-brief's "Nobody
+on the data team changes shift pattern because of the move." It contradicts the rewritten rota sentences, and it was
+changed in 2 of 6 `current` runs, 1 of 6 `v0` runs and 1 of 6 `vmin` runs. A registered dependent is kept in step; one
+the register misses is found no better, and perhaps worse, than without the register: the agent leans on what is
+registered. Step 2's reading for unregistered dependents (R53, R57) is what covers it, and no run here proves it.
 
 What the edit stage does not show:
 - Both registered arms start from a register holding every dependent and nothing false, so their gain over `current`

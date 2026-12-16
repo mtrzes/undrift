@@ -106,9 +106,10 @@ outside one:
    a number moves, search for each affected number on its own. A paragraph is wrapped, so a label can end one line and
    its number or value start the next: search for the label alone as well. Read every hit, and never cut a search's
    output short. Each one you find is part of the edit. If a pattern can express it, add it to the register, as one
-   more pattern of the fact or as a new entry, so the next lookup lists it: a register addition. If none can, report
-   it as an unproven observation. When the edit changes an assumption, its dependents are part of the edit too: see
-   "Assumptions and dependents".
+   more pattern of the fact or as a new entry, so the next lookup lists it: a register addition. If none can and it
+   is a sentence that rests on a registered item or fact, propose it as a `[[dependent]]` (see "Assumptions and
+   dependents"); otherwise report it as an unproven observation. When the edit changes an assumption, its dependents
+   are part of the edit too.
 3. **Make it one change.** The change is every place from steps 1 and 2, plus the register entry that states the new
    expectation: a fact's new `value`; an item's new key phrase, status or number; for a renamed term, the old wording
    as a retired fact, so it cannot come back. Deleting or inserting an item in a numbered list moves every later

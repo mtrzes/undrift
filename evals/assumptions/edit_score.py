@@ -1,4 +1,4 @@
-"""Score edit runs of the assumptions eval (R57): python3 evals/assumptions/edit_score.py RUNS
+"""Score edit runs of the assumptions eval (R61): python3 evals/assumptions/edit_score.py RUNS
 
 RUNS holds one folder per run, as edit.py makes them: MODEL_ARM_TASK_rN with the edited project as `helpdesk/`, the
 agent's log as `log.jsonl` and the engine's record of its calls as `calls.log`. A run is scored by totals lines of the

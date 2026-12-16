@@ -4,7 +4,7 @@ Status: settled 2026-12-08, revised after two independent reviews, trimmed, spli
 amended with the design decisions now recorded in docs/adr/ and five review fixes (dates, list numbering, reference
 selftest, diff alignment, duplicate ids), on 2026-12-12 with the scope record and the lookup before an edit (R50 to
 R53), on 2026-12-13 with two review fixes (R28, R51), and on 2026-12-15 with assumptions and their dependents as
-skill text, after an eval (R54 to R57). The engine is built at version 0.1.0;
+skill text, after an eval (R54 to R61). The engine is built at version 0.1.0;
 plugins/undrift/HOW-IT-WORKS.md describes what it does. Ids (R, P, N, D, Q) never change, a new entry takes the next
 free number in its series, and a dropped entry stays in place marked "Withdrawn:". Entries are grouped by part, so ids
 are not in order.
@@ -179,8 +179,9 @@ What the code enforces. Each requirement here is code with tests, and grows the 
 
 What the skill asks of the agent. Each requirement here is SKILL.md text and adds no engine code beyond the commands
 Part A already names. The round is proved by the seeded-round eval (R38). The lookup before an edit (R53) is measured,
-with no pass threshold, by the large before-edit eval. Assumptions and their dependents (R54, R56) are proved by the
-assumptions eval (R57). The scope step (R52) has no eval yet.
+with no pass threshold, by the large before-edit eval. Carrying dependents through an edit (R58, R60) is proved by
+the assumptions eval (R61), from a complete register; finding them (R57) is not proved yet. The scope step (R52) has
+no eval yet.
 
 - R2. An agent runs undrift once per editing round, in this order: fetch each copy from its destination and check it, so
   an edit made in a copy is seen before anything overwrites it; check the documents before editing; update the register
@@ -205,7 +206,7 @@ assumptions eval (R57). The scope step (R52) has no eval yet.
   deprecation notice, and decides nothing. The user says what is in and what is out, and the agent records both in the
   register (R50). A file with no decision shows as undecided in every later listing.
 - R14. Bootstrap: the agent reads the documents and proposes register entries, grouped by kind (item lists, facts,
-  decisions, retired wording, copies, dependents under R54). The user confirms each group and can remove single
+  decisions, retired wording, copies, dependents under R60). The user confirms each group and can remove single
   entries. The selftest then proves the register fires on the real documents.
 - R25. The agent proposes anchored edits in the findings note, each naming its document alias, quoting the whole
   paragraph it changes, and naming an anchor: a plain-text substring of that paragraph, without Markdown syntax. An
@@ -232,28 +233,37 @@ assumptions eval (R57). The scope step (R52) has no eval yet.
   kept copy (R4).
 - R42. Observations the agent cannot express as a pattern go in a separate "unproven observations" section of the
   findings note. They have no severity, never block a round, and are never mixed with the engine's findings.
-- R54. An **assumption** is a registered entry that other text rests on: an item (a working assumption, an open
-  question, a decision) or a fact. A **dependent** is a sentence that is true, or makes sense, only while an assumption
-  holds as registered, whether or not it cites it ("one week after training ends"). It holds no token a search can
-  find, so the register keeps each one as a `[[dependent]]` table: the document alias, an exact quote found nowhere
-  else, and `rests_on`, the entries it rests on (items as `list.id`, facts by id). The engine does not read these
-  tables (P4: telling a dependent apart is judgement about language); they are the agent's to read and keep.
-- R55. Withdrawn: `where` listing the dependents of an item or fact, with dependents registered as facts with
-  `rests_on`, was not built. The assumptions eval (R57) found it no better than R54 and R56 as skill text (D17).
-- R56. The agent's reading. At bootstrap and in step 2 of "Before an edit" (R53), the agent reads for assumptions and
-  dependents with a model, never with a pattern over prose, and proposes each dependent as an addition under R40. A
-  sentence that rests on another dependent is registered against the assumption underneath. A sentence that rests on
-  something no entry holds gets that assumption proposed first, as an item or a fact; what cannot be registered goes in
-  the unproven observations (R42). When an edit changes an assumption, the agent reads every `[[dependent]]` resting on
-  it and, for each, proposes an anchored edit (R25), says why it still holds, or proposes dropping it; the register
-  change updates the table's quote or removes the table.
-- R57. The assumptions eval (`evals/assumptions/`) proves R54 and R56 on a seeded project whose dependents do not state
-  what they rest on, some through another sentence, beside sentences that must stay. Its classification stage scores
-  the dependents the agent proposes against a hand key; its edit stage changes an assumption and counts the dependents
-  left stale, in three arms with a threshold written before the runs: the skill without R54 to R56, R54 and R56 as
-  skill text, and R55 built in the engine. On 2026-12-14 and 2026-12-15 with Claude Opus 5.5, the agent found 98
-  percent of the dependents with none false, and both registered arms left none stale in 24 runs where the skill
-  without them left 8 of 12 runs stale, so R55 was not built.
+- R54. Withdrawn: a `[[dependent]]` entry the engine reads, with a key phrase and the state each edge was confirmed
+  against. The table the agent keeps instead is R60; the engine design is D17.
+- R55. Withdrawn: the checks `dependent-missing`, `dependent-unconfirmed` and `rests-on-open` (D17).
+- R56. Withdrawn: `where` listing every node that rests on an assumption, and a selftest plant per dependent (D17).
+  The assumptions eval (R61) found the engine listing dependents no better than R60 as skill text.
+- R57. Classification is the agent's reading. An **assumption** is a registered entry that other text rests on: an item
+  (a working assumption, an open question, a decision) or a fact. A **dependent** is a sentence that is true, or makes
+  sense, only while an assumption holds as registered, whether or not it cites it ("one week after training ends"). At
+  bootstrap and in step 2 of "Before an edit" (R53), the agent reads for assumptions and dependents with a model, never
+  with a pattern over prose, and proposes each dependent as a `[[dependent]]` table (R60), listed as an addition under
+  R40. A sentence that rests on another dependent is registered against the assumption underneath. A sentence that
+  rests on something no entry holds gets that assumption proposed first, as an item or a fact; what cannot be
+  registered goes in the unproven observations (R42).
+- R58. Re-confirmation. When an edit changes an assumption, the agent reads every `[[dependent]]` resting on it and,
+  for each, proposes an anchored edit (R25), says why it still holds, or proposes dropping it. The edit's register
+  change updates the table's quote or removes the table. No confirmed state is kept (D17).
+- R59. Withdrawn: proof before building the engine design, replaced by the assumptions eval (R61).
+- R60. The register keeps each dependent as a `[[dependent]]` table: the document alias (`doc`), an exact quote of the
+  sentence found nowhere else (`quote`), and the entries it rests on (`rests_on`: items as `list.id`, facts by id). The
+  engine does not read these tables (P4: telling a dependent apart is judgement about language); they are the
+  agent's to read and keep.
+- R61. The assumptions eval (`evals/assumptions/`), on a seeded project whose dependents do not state what they rest
+  on, some through another sentence, beside sentences that must stay. Its classification stage scores the dependents
+  the agent proposes when the prompt names the assumptions and defines a dependent; its edit stage changes an
+  assumption and counts the dependents left stale, in three arms with a threshold written before the runs: the skill
+  without R57, R58 and R60; R57, R58 and R60 as skill text; and the engine listing dependents with `where` (R56). On
+  2026-12-14 and 2026-12-15 with Claude Opus 5.5, the agent found 98 percent of the dependents with none false when
+  pointed at the assumptions, and both registered arms, starting from a register that held every dependent, left none
+  stale in 24 runs where the skill without them left 8 of 12 runs stale. So the engine design was not built. The eval
+  proves R58 from a complete register. It does not show that the agent finds dependents unprompted under R57: a
+  dependent the eval did not plant was fixed in 1 of 6 runs of each registered arm and 2 of 6 without them.
 
 ## Part C: packaging and distribution
 
@@ -343,7 +353,7 @@ assumptions eval (R57). The scope step (R52) has no eval yet.
   agent's own search for a decision's key phrase misses a contradicting label in a real round.
 - D16. A PyPI release (formerly R31's distribution): `uvx undrift` for CI, plain use and agents without plugins.
   Prepared separately; it never blocks a plugin release.
-- D17. Dependents the engine reads (formerly R55): a dependent as a fact with `rests_on` and no value, listed by
+- D17. Dependents the engine reads (formerly R54 to R56): a dependent as a fact with `rests_on` and no value, listed by
   `where` on what it rests on, at about 11 net production lines; beyond it, a state each dependent was confirmed
   against, with an error when its assumption's state differs (a confirmation flow that is not a rubber stamp, D4),
   dependents resting on dependents with a transitive walk and a cycle check, and a warning for a decision resting on

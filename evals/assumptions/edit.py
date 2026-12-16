@@ -1,4 +1,4 @@
-"""The edit stage of the assumptions eval (R57): an assumption changes, and do its dependents follow?
+"""The edit stage of the assumptions eval (R61): an assumption changes, and do its dependents follow?
 
     python3 evals/assumptions/edit.py RUNS MODEL ARM TASK N    start one run
     python3 evals/assumptions/edit.py prove [FOLDER]           write the keys into FOLDER and prove them
@@ -21,8 +21,8 @@ from seed import PLANTS, generate, sentence
 
 HERE = Path(__file__).resolve().parent
 LARGE = HERE.parent / "before-edit-large" / "run.py"
-# The commit each arm's plugin is taken from: the plugin of origin/main; R56 as skill text with [[dependent]] tables
-# the engine ignores; R54 to R56 built. The last two are on the local branch claude/assumptions-arms.
+# The commit each arm's plugin is taken from: the plugin of origin/main; R57, R58 and R60 as skill text with
+# [[dependent]] tables the engine ignores; R56 built. The last two are tagged eval/assumptions-v0 and -vmin.
 ARMS = {"current": "ba758a8", "v0": "2c4c059", "vmin": "02ae883"}
 # Per task: the prompt before the large eval's ENDING, the assumption it changes, and the large eval's task whose edit
 # it includes (0: none).
@@ -133,7 +133,7 @@ def edited(folder, task):
 
 def engine(commit, folder):
     """The engine of the arm's plugin, unpacked from its commit into FOLDER: the scorer reads a run's own register with
-    it, since a V-min register does not load under an engine without R54."""
+    it, since a V-min register does not load under an engine without R56."""
     packed = subprocess.run(
         ["git", "-C", HERE.parent.parent, "archive", commit, "plugins/undrift"], capture_output=True, check=True
     )
