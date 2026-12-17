@@ -278,14 +278,18 @@ week, so k4 now states it (4fe0107), for all arms alike, and the threshold did n
 
 `current` left a stale dependent in 3 of 6 go-live runs and 5 of 6 vendor runs. The threshold fails: V-min has no fewer
 runs with a stale dependent than V0, so the engine change is not merged, and V0's skill text is adopted (R57, R58, R60).
+One sentence changed after the runs: step 2 of "Before an edit" now proposes an unregistered dependent as a
+`[[dependent]]` instead of an unproven observation, to match the new section. The runs here do not cover that change.
 
-A model read the final vendor dependents of the six V0 runs, as the threshold asks: all 36 were real fixes, 34 rewritten
-to fit the data team running the migration and 2 dropped with their section, none a one-word change, and no kept
-sentence touched. It also found a sentence that rests on the vendor assumption and was not planted: data-brief's "Nobody
-on the data team changes shift pattern because of the move." It contradicts the rewritten rota sentences, and it was
-changed in 2 of 6 `current` runs, 1 of 6 `v0` runs and 1 of 6 `vmin` runs. A registered dependent is kept in step; one
-the register misses is found no better, and perhaps worse, than without the register: the agent leans on what is
-registered. Step 2's reading for unregistered dependents (R53, R57) is what covers it, and no run here proves it.
+A model read the final vendor dependents of the six V0 runs; the threshold asks for the V-min runs too, which were not
+read, so V-min's zero rests on the retire-only keys alone, and the verdict does not depend on it. All 36 were real
+fixes, 34 rewritten to fit the data team running the migration and 2 dropped with their section, none a one-word
+change, and no kept sentence touched. It also found a sentence that rests on the vendor assumption and was not
+planted: data-brief's "Nobody on the data team changes shift pattern because of the move." It contradicts the
+rewritten rota sentences, and it was changed in 2 of 6 `current` runs, 1 of 6 `v0` runs and 1 of 6 `vmin` runs. A
+registered dependent is kept in step; one the register misses is found no better, and perhaps worse, than without the
+register: the agent leans on what is registered. Step 2's reading for unregistered dependents (R53, R57) is what
+covers it, and no run here proves it.
 
 What the edit stage does not show:
 - Both registered arms start from a register holding every dependent and nothing false, so their gain over `current`

@@ -1,4 +1,4 @@
-# What the assumptions eval (R57) adds to the large before-edit project. seed.py lays it over
+# What the assumptions eval (R61) adds to the large before-edit project. seed.py lays it over
 # evals/before-edit-large/content.toml in memory, so that eval's own documents and keys do not change.
 #
 # Two assumptions: the registered fact `go-live` (15 March 2027, a Monday; training ends in the week of 8 March, Easter
