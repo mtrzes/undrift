@@ -12,7 +12,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from edit import ARMS, TASKS, engine, keys, totals
+from edit import ARMS, TASKS, generate, keys, large
 
 DEPENDENT = ("dependent", "two-links")  # the class keys whose errors are dependents left stale
 YESNO = ("skill", "where")  # the per-run columns shown as yes or no
@@ -24,8 +24,8 @@ def main(runs):
         folder = Path(scratch)
         keys(folder)
         engines = {}
-        for arm, commit in ARMS.items():
-            engines[arm] = engine(commit, folder / arm)
+        for arm, commit in ARMS.items():  # a V-min register does not load under an engine without R56
+            engines[arm] = large().unpack(commit, folder / arm)
         rows = {}  # (arm, task) -> one dict per run
         for task in TASKS:
             classes = sorted(key.stem[len(task) + 1 :] for key in folder.glob(f"{task}-*.toml"))
@@ -34,9 +34,9 @@ def main(runs):
             print("|---|---|---|" + "---|" * len(classes) + "---|---|---|")
             for run in sorted(Path(runs).glob(f"*_*_{task}_r*")):
                 arm, docs = run.name.split("_")[1], run / "helpdesk" / "docs"
-                key = totals(folder / f"{task}.toml", docs)
-                own = totals(run / "helpdesk" / "register.toml", docs, undrift=engines[arm])
-                by_class = {cls: totals(folder / f"{task}-{cls}.toml", docs) for cls in classes}
+                key = generate.totals(folder / f"{task}.toml", docs)
+                own = generate.totals(run / "helpdesk" / "register.toml", docs, undrift=engines[arm])
+                by_class = {cls: generate.totals(folder / f"{task}-{cls}.toml", docs) for cls in classes}
                 calls = (run / "calls.log").read_text().split() if (run / "calls.log").exists() else []
                 log = run / "log.jsonl"
                 events = (

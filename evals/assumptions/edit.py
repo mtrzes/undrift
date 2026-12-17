@@ -12,7 +12,6 @@ is a key of TASKS. The keys are built from content.toml and scored by the engine
 
 import importlib.util
 import json
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -131,28 +130,6 @@ def edited(folder, task):
         generate.TEXT["plant"] = original
 
 
-def engine(commit, folder):
-    """The engine of the arm's plugin, unpacked from its commit into FOLDER: the scorer reads a run's own register with
-    it, since a V-min register does not load under an engine without R56."""
-    packed = subprocess.run(
-        ["git", "-C", HERE.parent.parent, "archive", commit, "plugins/undrift"], capture_output=True, check=True
-    )
-    folder.mkdir(parents=True, exist_ok=True)
-    subprocess.run(["tar", "-x", "-C", folder], input=packed.stdout, check=True)
-    return folder / "plugins" / "undrift" / "scripts" / "undrift.py"
-
-
-def totals(register, docs, command="check", undrift=generate.ENGINE):
-    """A check's totals for a register over a folder, as errors/warnings/config, or how it exited when it printed none;
-    a selftest's last line."""
-    run = [sys.executable, undrift, command, register, "--dir", docs]
-    done = subprocess.run(run, capture_output=True, text=True, check=False)
-    if command == "selftest":
-        return done.stdout.strip().splitlines()[-1]
-    found = generate.TOTALS.search(done.stdout)
-    return "/".join(found.groups()) if found else f"exit {done.returncode}"
-
-
 def prove(folder=HERE):
     """Write the keys into FOLDER/keys and prove them: under each key the untouched project scores no configuration
     error, and under the full key one error per place to change; the project as the task must leave it scores
@@ -168,17 +145,20 @@ def prove(folder=HERE):
             edited(Path(scratch) / task, task)
             places = sum(len(facts) for cls, facts in classes.items() if cls != "kept")
             for key in sorted(keyed.glob(f"{task}*.toml")):
-                before, after = totals(key, clean / "docs"), totals(key, Path(scratch) / task / "docs")
+                before, after = (
+                    generate.totals(key, clean / "docs"),
+                    generate.totals(key, Path(scratch) / task / "docs"),
+                )
                 failed |= after != "0/0/0" or not before.endswith("/0")
                 failed |= key.stem == task and before != f"{places}/0/0"
                 print(f"| `{key.name}` | {before} | {after} |")
         print("\n| Arm | Commit | `check` on its project | `selftest` |\n|---|---|---|---|")
         for arm, commit in ARMS.items():
             home = Path(scratch) / arm / "helpdesk"
-            undrift = engine(commit, home.parent)
+            undrift = large().unpack(commit, home.parent)
             project(home, arm)
-            checked = totals(home / "register.toml", home / "docs", undrift=undrift)
-            planted = totals(home / "register.toml", home / "docs", "selftest", undrift)
+            checked = generate.totals(home / "register.toml", home / "docs", undrift=undrift)
+            planted = generate.totals(home / "register.toml", home / "docs", "selftest", undrift)
             failed |= checked != "0/0/0" or " 0 missed" not in planted
             print(f"| {arm} | `{commit}` | {checked} | {planted} |")
     return int(failed)

@@ -6,13 +6,11 @@ agent's log as `log.jsonl`, the engine's calls in `calls.log`, the environment p
 (no plugin), `current` (the plugin at HEAD) or a commit to take the plugin from. The agent writes `dependents.toml`.
 """
 
-import importlib.util
 import sys
 from pathlib import Path
 
-from seed import generate
+from edit import generate, large
 
-LARGE = Path(__file__).resolve().parent.parent / "before-edit-large" / "run.py"
 PROMPT = """Today is 2026-12-14. register.toml holds two assumptions that other sentences in this project rest on: the \
 fact `go-live`, whose value is 2027-03-15, the day the helpdesk moves to Relay Desk; and the item \
 `assumptions.vendor-migration`, a working assumption in the plan, not yet confirmed: the vendor runs the data \
@@ -32,10 +30,7 @@ def main(runs, model, arm, n):
     run = Path(runs).resolve() / f"{model}_{arm}_r{n}"
     run.mkdir(parents=True)
     generate.project(run / "helpdesk")
-    spec = importlib.util.spec_from_file_location("large_run", LARGE)
-    large = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(large)
-    return large.start(run, PROMPT, model, {"none": None, "current": "HEAD"}.get(arm, arm))
+    return large().start(run, PROMPT, model, {"none": None, "current": "HEAD"}.get(arm, arm))
 
 
 if __name__ == "__main__":

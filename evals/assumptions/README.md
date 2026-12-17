@@ -63,14 +63,6 @@ with it ("Two weeks before: check that every agent can sign in"), of which the l
 not turn false, and is not a dependent here. A sentence that writes the go-live date in any form states the
 assumption, so the large eval's go-live places are not dependents either.
 
-## The prompt
-
-`PROMPT` in [run.py](run.py), fixed. It names `go-live` with its value and `assumptions.vendor-migration` with its
-state, asks for every sentence in `docs/` that rests on one of them, directly or through another sentence, and does
-not state it, and asks for `dependents.toml`: one `[[dependent]]` per sentence, with `doc` (the alias), `quote` (an
-exact substring of the sentence, at least six words, found nowhere else) and `rests_on` (register ids). It approves
-writing that file, asks nothing, and forbids editing a document or the register.
-
 ## Scoring
 
 ```sh
@@ -105,9 +97,6 @@ ARM is `none` (no plugin), `current` (the plugin at HEAD) or a commit to take th
 eval's runner unchanged: `claude -p PROMPT --model MODEL --permission-mode auto --setting-sources project
 --output-format stream-json --verbose --max-budget-usd 8 --plugin-dir PLUGIN < /dev/null`, started in the run's
 `helpdesk/`, with the environment passed through as it is.
-
-Cost: not yet measured. The large eval's Opus runs cost $0.49 to $0.72 and read part of the project; this stage reads
-all of it, so expect about $1 to $3 per Opus run, and at most $8, the budget cap.
 
 ## Results
 
@@ -290,9 +279,3 @@ rewritten rota sentences, and it was changed in 2 of 6 `current` runs, 1 of 6 `v
 registered dependent is kept in step; one the register misses is found no better, and perhaps worse, than without the
 register: the agent leans on what is registered. Step 2's reading for unregistered dependents (R53, R57) is what
 covers it, and no run here proves it.
-
-What the edit stage does not show:
-- Both registered arms start from a register holding every dependent and nothing false, so their gain over `current`
-  is an upper bound; the classification stage (98 percent found, none false) says how close a bootstrap gets.
-- Whether a transitive walk is needed: both registered arms record a two-link dependent against the assumption
-  underneath (D17).

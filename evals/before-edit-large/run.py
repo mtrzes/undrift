@@ -36,17 +36,23 @@ def start(run, prompt, model, commit):
     command += ["--permission-mode", "auto", "--setting-sources", "project", "--output-format", "stream-json"]
     command += ["--verbose", "--max-budget-usd", "8"]
     if commit:
-        packed = subprocess.run(
-            ["git", "-C", HERE.parent.parent, "archive", commit, "plugins/undrift"], capture_output=True, check=True
-        )
-        subprocess.run(["tar", "-x", "-C", run], input=packed.stdout, check=True)
-        engine = run / "plugins" / "undrift" / "scripts" / "undrift.py"
+        engine = unpack(commit, run)
         log = f"    open({str(run / 'calls.log')!r}, 'a').write(args.command + '\\n')\n"
         engine.write_text(engine.read_text(encoding="utf-8").replace(PARSED, PARSED + log), encoding="utf-8")
         command += ["--plugin-dir", str(run / "plugins" / "undrift")]
     with open(run / "log.jsonl", "w", encoding="utf-8") as out:
         done = subprocess.run(command, cwd=run / "helpdesk", stdin=subprocess.DEVNULL, stdout=out, check=False)
     return done.returncode
+
+
+def unpack(commit, folder):
+    """Unpack the plugin of `commit` into `folder`; its engine's path."""
+    packed = subprocess.run(
+        ["git", "-C", HERE.parent.parent, "archive", commit, "plugins/undrift"], capture_output=True, check=True
+    )
+    folder.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["tar", "-x", "-C", folder], input=packed.stdout, check=True)
+    return folder / "plugins" / "undrift" / "scripts" / "undrift.py"
 
 
 if __name__ == "__main__":

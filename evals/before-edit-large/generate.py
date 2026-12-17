@@ -339,11 +339,14 @@ def project(folder):
     (folder / "register.toml").write_text(register(), encoding="utf-8")
 
 
-def totals(register, folder):
-    """The engine's totals for a register over a folder, as errors/warnings/configuration errors."""
+def totals(register, folder, command="check", undrift=ENGINE):
+    """The engine's totals for a register over a folder, as errors/warnings/configuration errors; a selftest's last
+    line."""
     done = subprocess.run(
-        [sys.executable, ENGINE, "check", register, "--dir", folder], capture_output=True, text=True, check=False
+        [sys.executable, undrift, command, register, "--dir", folder], capture_output=True, text=True, check=False
     )
+    if command == "selftest":
+        return done.stdout.strip().splitlines()[-1]
     found = TOTALS.search(done.stdout)
     return "/".join(found.groups()) if found else f"exit {done.returncode}"
 
