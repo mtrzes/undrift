@@ -308,7 +308,7 @@ retired = true
 [[fact.pattern]]
 phrase = "VIP queue"
 match = [{{ text = "sent to the VIP queue" }}]
-"""
+""" + TEXT.get("register", "")  # what an eval layered on this project adds
 
 
 def keys(folder):
@@ -339,29 +339,33 @@ def project(folder):
     (folder / "register.toml").write_text(register(), encoding="utf-8")
 
 
-def totals(register, folder):
-    """The engine's totals for a register over a folder, as errors/warnings/configuration errors."""
+def totals(register, folder, command="check", undrift=ENGINE):
+    """The engine's totals for a register over a folder, as errors/warnings/configuration errors; a selftest's last
+    line."""
     done = subprocess.run(
-        [sys.executable, ENGINE, "check", register, "--dir", folder], capture_output=True, text=True, check=False
+        [sys.executable, undrift, command, register, "--dir", folder], capture_output=True, text=True, check=False
     )
+    if command == "selftest":
+        return done.stdout.strip().splitlines()[-1]
     found = TOTALS.search(done.stdout)
     return "/".join(found.groups()) if found else f"exit {done.returncode}"
 
 
-def main():
+def main(here=HERE):
+    """Write project/ and keys/ into `here` and prove them; 1 if a proof fails."""
     for folder in ("project", "keys"):
-        shutil.rmtree(HERE / folder, ignore_errors=True)
-    project(HERE / "project")
-    (HERE / "keys").mkdir()
-    keys(HERE / "keys")
+        shutil.rmtree(here / folder, ignore_errors=True)
+    project(here / "project")
+    (here / "keys").mkdir()
+    keys(here / "keys")
     # The proof: the project agrees with its register, and each key scores the edited project clean.
-    failed = totals(HERE / "project" / "register.toml", HERE / "project" / "docs") != "0/0/0"
+    failed = totals(here / "project" / "register.toml", here / "project" / "docs") != "0/0/0"
     print("| Key | An untouched project scores | The edited project scores |\n|---|---|---|")
     with tempfile.TemporaryDirectory() as scratch:
         for task in PROMPTS:
             write(Path(scratch) / str(task), task)
-            for key in sorted((HERE / "keys").glob(f"{task}*.toml")):
-                before, after = totals(key, HERE / "project" / "docs"), totals(key, Path(scratch) / str(task) / "docs")
+            for key in sorted((here / "keys").glob(f"{task}*.toml")):
+                before, after = totals(key, here / "project" / "docs"), totals(key, Path(scratch) / str(task) / "docs")
                 failed |= after != "0/0/0" or before.endswith("/0") is False
                 print(f"| `{key.name}` | {before} | {after} |")
     return int(failed)

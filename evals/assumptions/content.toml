@@ -1,0 +1,208 @@
+# What the assumptions eval (R61) adds to the large before-edit project. seed.py lays it over
+# evals/before-edit-large/content.toml in memory, so that eval's own documents and keys do not change.
+#
+# Two assumptions: the registered fact `go-live` (15 March 2027, a Monday; training ends in the week of 8 March, Easter
+# Sunday is 28 March) and the working assumption below, an item with a key phrase only. A plant is one sentence in a
+# block of its own: a `- ` item, or a `## ` heading with the sentence as its paragraph (`text`). `class` is `direct`, a
+# sentence that rests on the assumption in `rests_on`; `two-link`, one that rests on it through the plant named in
+# `via`; or `kept`, a sentence that looks related and rests on neither. No dependent states its assumption's value or
+# key phrase, and each one turns false if the go-live moves a week or the vendor does not run the migration.
+#
+# For the edit stage (edit.py), each dependent also has a `name`, its fact id in the V-min arm's register; `stale`, the
+# words of its sentence that turn false when its assumption changes; and `new`, those words as the task leaves them.
+# With `fixed = true` the task fixes the new wording and the key asks for it; without, `new` is one right rewrite of
+# several, used only to prove the key, and the key asks only that `stale` is gone.
+
+section = { after = "Decisions", heading = "Working assumptions", blocks = ["- The vendor runs the data migration."] }
+
+register = """
+
+[[section]]
+id = "working-assumptions"
+doc = "plan"
+heading = "Working assumptions"
+
+[[list]]
+id = "assumptions"
+section = "working-assumptions"
+kind = "keyed"
+shape = "item"
+items = [
+  { id = "vendor-migration", key = "the vendor runs the data migration" },
+]
+"""
+
+# ---- Resting on the go-live date ----
+
+[[plant]]
+id = "g1"
+doc = "plan"
+at = "Timeline"
+class = "direct"
+rests_on = "go-live"
+name = "import-weekend"
+stale = "Saturday 13 March"
+new = "Saturday 20 March"
+fixed = true
+frame = "## Import weekend"
+text = "The final import starts on Saturday 13 March, so the old inbox is quiet for the whole weekend before the switch."
+[[plant]]
+id = "g2"
+doc = "comms-runbook"
+class = "direct"
+rests_on = "go-live"
+name = "announcement-date"
+stale = "Monday 1 March"
+new = "Monday 8 March"
+fixed = true
+frame = "## Announcement"
+text = "The announcement email goes out on Monday 1 March, two weeks ahead of the switch."
+[[plant]]
+id = "g3"
+doc = "billing-brief"
+class = "direct"
+rests_on = "go-live"
+name = "invoice-week-cover"
+stale = "is the week of the March invoice run, so two extra agents stay on the floor"
+new = "is the week after the March invoice run, so no extra agents are needed"
+frame = "## Invoice week"
+text = "Our first week on Relay Desk is the week of the March invoice run, so two extra agents stay on the floor."
+[[plant]]
+id = "g4"
+doc = "onboarding-runbook"
+class = "direct"
+rests_on = "go-live"
+name = "easter-rota"
+stale = "comes a fortnight before Easter"
+new = "comes six days before Easter"
+frame = "## Holidays"
+text = "The switch comes a fortnight before Easter, so the Easter rota is drawn up as in any other year."
+[[plant]]
+id = "g5"
+doc = "data-runbook"
+class = "two-link"
+rests_on = "go-live"
+name = "notes-export"
+stale = "Friday 12 March"
+new = "Friday 19 March"
+fixed = true
+via = "g1"
+frame = "## Personal notes"
+text = "Personal notes must be exported by Friday 12 March, the day before the final import starts."
+[[plant]]
+id = "g6"
+doc = "selfservice-brief"
+class = "two-link"
+rests_on = "go-live"
+name = "banner-date"
+stale = "Tuesday 2 March"
+new = "Tuesday 9 March"
+fixed = true
+via = "g2"
+frame = "## Help-centre banner"
+text = "The help-centre banner about the new reply address goes up on Tuesday 2 March, the day after the announcement email."
+
+# ---- Resting on the working assumption that the vendor runs the data migration ----
+
+[[plant]]
+id = "v1"
+doc = "plan"
+at = "Scope"
+class = "direct"
+rests_on = "assumptions.vendor-migration"
+name = "no-migration-staff"
+stale = "No one from our own teams is set aside to move ticket data, and the budget has no line for it"
+new = "The data team is set aside to move ticket data, and the budget has a line for it"
+frame = "- No one from our own teams is set aside to move ticket data, and the budget has no line for it."
+[[plant]]
+id = "v2"
+doc = "data-brief"
+class = "direct"
+rests_on = "assumptions.vendor-migration"
+name = "data-team-rota"
+stale = "keeps its usual rota through the import weekend and takes on no extra shifts"
+new = "works through the import weekend and takes on extra shifts"
+frame = "## Import weekend rota"
+text = "The data team keeps its usual rota through the import weekend and takes on no extra shifts."
+[[plant]]
+id = "v3"
+doc = "technical-runbook"
+class = "direct"
+rests_on = "assumptions.vendor-migration"
+name = "vendor-guest-accounts"
+stale = "The vendor's two engineers get guest accounts"
+new = "No guest accounts are needed"
+frame = "## Guest accounts"
+text = "The vendor's two engineers get guest accounts on the old ticket database while the import runs."
+[[plant]]
+id = "v4"
+doc = "finance-brief"
+class = "direct"
+rests_on = "assumptions.vendor-migration"
+name = "no-overtime-approval"
+stale = "needs no overtime approval from finance"
+new = "needs overtime approval from finance"
+frame = "## Overtime"
+text = "The import weekend needs no overtime approval from finance."
+[[plant]]
+id = "v5"
+doc = "data-faq"
+class = "two-link"
+rests_on = "assumptions.vendor-migration"
+name = "import-weekend-leave"
+stale = "stands, because the team's rota for it does not change"
+new = "is reviewed, because the team now runs the import"
+via = "v2"
+frame = "## Leave"
+text = "Leave already approved for the import weekend stands, because the team's rota for it does not change."
+[[plant]]
+id = "v6"
+doc = "security-runbook"
+class = "two-link"
+rests_on = "assumptions.vendor-migration"
+name = "guest-account-checks"
+stale = "checks the two guest accounts"
+new = "checks the data team's access"
+via = "v3"
+frame = "## Guest account checks"
+text = "The security lead checks the two guest accounts on the old ticket database every morning."
+
+# ---- Kept: related in look, resting on neither ----
+
+[[plant]]
+id = "k1"
+doc = "plan"
+at = "Overview"
+class = "kept"
+frame = "## Readiness reviews"
+text = "The steering group reviews go-live readiness every Thursday at 10:00."
+[[plant]]
+id = "k2"
+doc = "legal-brief"
+class = "kept"
+frame = "## Annual review"
+text = "The data-protection officer's annual review of support tools is due on 30 April 2027."
+[[plant]]
+id = "k3"
+doc = "training-brief"
+class = "kept"
+frame = "## Course calendar"
+text = "Course dates are posted in the learning platform two weeks ahead, as for any other course."
+[[plant]]
+id = "k4"
+doc = "billing-faq"
+class = "kept"
+frame = "## Invoice run"
+text = "The March invoice run takes the week that starts on Monday the 15th, keeps to the usual calendar and does not move for the migration."
+[[plant]]
+id = "k5"
+doc = "partners-brief"
+class = "kept"
+frame = "## Vendor contract"
+text = "The vendor's support contract is renewed every April on the same terms."
+[[plant]]
+id = "k6"
+doc = "quality-runbook"
+class = "kept"
+frame = "## Sampling checklist"
+text = "After go-live, reply sampling uses the same checklist as before."
