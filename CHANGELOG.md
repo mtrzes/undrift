@@ -44,4 +44,5 @@
 - `SKILL.md` gains "Assumptions and dependents": a sentence true only while a registered item or fact holds is kept in
   the register as a `[[dependent]]` table, which the engine does not read, and when an edit changes that item or fact,
   the agent edits, justifies or drops each dependent resting on it (R57, R58, R60). The assumptions eval chose this over
-  listing dependents with `where` (R61).
+  listing dependents with `where` (R61). Only a sentence that would mislead a reader once it is out of date is
+  registered (R57).

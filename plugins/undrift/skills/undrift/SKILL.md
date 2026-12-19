@@ -150,6 +150,12 @@ rests_on = ["go-live"]                          # what it rests on: items as lis
   that rests on another dependent is registered against the assumption underneath. A sentence that rests on
   something no entry holds gets that assumption proposed first, as an item or a fact; what cannot be registered goes
   in the unproven observations.
+- **Register only what would mislead.** Propose a dependent only if a plausible change of its assumption would leave
+  a reader who trusts the sentence with a wrong figure, a wrong action or a false belief, and that would matter to a
+  decision. "The trip costs 900 in all" counts: the fare in it can change. "The low fare was a pleasant surprise"
+  does not: it goes stale when the fare rises, but nobody decides anything by it. Keep such a sentence out of the
+  register and out of the unproven observations. This limits what you register, never what you edit: when an edit
+  makes any sentence false, its correction is part of that edit.
 - **Carry them through an edit.** When an edit changes an assumption, read every `[[dependent]]` whose `rests_on`
   names it. For each one, propose an anchored edit of its sentence, say why it still holds, or propose dropping it.
   The edit's register change updates the table's `quote` to the new sentence, or removes the table with the sentence.

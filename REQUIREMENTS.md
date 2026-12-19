@@ -3,8 +3,9 @@
 Status: settled 2026-12-08, revised after two independent reviews, trimmed, split and signed off on 2026-12-10, then
 amended with the design decisions now recorded in docs/adr/ and five review fixes (dates, list numbering, reference
 selftest, diff alignment, duplicate ids), on 2026-12-12 with the scope record and the lookup before an edit (R50 to
-R53), on 2026-12-13 with two review fixes (R28, R51), and on 2026-12-15 with assumptions and their dependents as
-skill text, after an eval (R54 to R61). The engine is built at version 0.1.0;
+R53), on 2026-12-13 with two review fixes (R28, R51), on 2026-12-15 with assumptions and their dependents as skill
+text, after an eval (R54 to R61), and on 2026-12-19 with the limit on which dependents are registered (R42, R57).
+The engine is built at version 0.1.0;
 plugins/undrift/HOW-IT-WORKS.md describes what it does. Ids (R, P, N, D, Q) never change, a new entry takes the next
 free number in its series, and a dropped entry stays in place marked "Withdrawn:". Entries are grouped by part, so ids
 are not in order.
@@ -232,7 +233,8 @@ no eval yet.
   applied only on the user's approval. The findings note includes a diff of the register against the previous round's
   kept copy (R4).
 - R42. Observations the agent cannot express as a pattern go in a separate "unproven observations" section of the
-  findings note. They have no severity, never block a round, and are never mixed with the engine's findings.
+  findings note. They have no severity, never block a round, and are never mixed with the engine's findings. A
+  dependent that R57 leaves out is not listed there.
 - R54. Withdrawn: a `[[dependent]]` entry the engine reads, with a key phrase and the state each edge was confirmed
   against. The table the agent keeps instead is R60; the engine design is D17.
 - R55. Withdrawn: the checks `dependent-missing`, `dependent-unconfirmed` and `rests-on-open` (D17).
@@ -245,7 +247,10 @@ no eval yet.
   with a pattern over prose, and proposes each dependent as a `[[dependent]]` table (R60), listed as an addition under
   R40. A sentence that rests on another dependent is registered against the assumption underneath. A sentence that
   rests on something no entry holds gets that assumption proposed first, as an item or a fact; what cannot be
-  registered goes in the unproven observations (R42).
+  registered goes in the unproven observations (R42). A dependent is proposed only if a plausible change of its
+  assumption would leave a reader with a wrong figure, a wrong action or a false belief, and that would matter to a
+  decision; any other is left out of the register, because a list too long to review protects nothing. This limits
+  what is registered, not what is edited: a sentence an edit makes false is part of that edit (R53).
 - R58. Re-confirmation. When an edit changes an assumption, the agent reads every `[[dependent]]` resting on it and,
   for each, proposes an anchored edit (R25), says why it still holds, or proposes dropping it. The edit's register
   change updates the table's quote or removes the table. No confirmed state is kept (D17).
