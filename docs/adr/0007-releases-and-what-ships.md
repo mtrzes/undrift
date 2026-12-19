@@ -1,8 +1,8 @@
 # ADR-0007: A release has one version in four places, and only `plugins/undrift/` ships
 
 - Status: Accepted
-- Enforced by: test_repository `test_both_manifests_and_the_engine_name_one_version` (both manifests and `VERSION`);
-  review for the changelog heading and the tag, which no test or workflow job reads
+- Enforced by: test_repository `test_the_manifests_the_engine_and_the_changelog_name_one_version` (all four places);
+  review for the tag, which no test or workflow job reads
 
 ## Context
 Users install the plugin from this repository's two marketplaces, one for Claude Code and one for Codex, and the
@@ -24,12 +24,12 @@ updates the plugin (R31), so a report has to say which engine wrote it. The engi
   R10). The synthetic ones in `examples/` and `evals/` are the exception.
 
 ## Consequences
-Until the first release the changelog holds only `## Unreleased`, so the test reads three places and the fourth is
-checked by hand at release. A document that ships cannot link to a file outside the plugin by a relative path: the
-plugin's documents link to each other, and reach `REQUIREMENTS.md` by its GitHub address on `main`, which is not
+A version change lands in all four places in one commit, or the test fails. The release tag is `v` and the version,
+checked by hand when it is pushed. A document that ships cannot link to a file outside the plugin by a relative path:
+the plugin's documents link to each other, and reach `REQUIREMENTS.md` by its GitHub address on `main`, which is not
 pinned to a release. An agent without plugin support reads `SKILL.md` and runs the engine from a checkout (R32).
 
 ## Reconsider if
-The first release is tagged (extend the test to the changelog heading, and check that a `v*` tag names the version),
-the documents on `main` drift from a released plugin (pin the plugin's outside links to the release tag), or a second
-distribution channel such as PyPI needs its own version (D16).
+A tag is pushed that does not name the version (add a workflow job that compares them), the documents on `main` drift
+from a released plugin (pin the plugin's outside links to the release tag), or a second distribution channel such as
+PyPI needs its own version (D16).

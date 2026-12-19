@@ -20,7 +20,7 @@ ADRS = ROOT / "docs" / "adr"
 DOCUMENTS = [ROOT / "README.md", ROOT / "AGENTS.md", PLUGIN / "README.md", PLUGIN / "HOW-IT-WORKS.md"]
 
 
-def test_both_manifests_and_the_engine_name_one_version():
+def test_the_manifests_the_engine_and_the_changelog_name_one_version():
     manifests = [PLUGIN / folder / "plugin.json" for folder in (".claude-plugin", ".codex-plugin")]
     versions = [json.loads(path.read_text(encoding="utf-8"))["version"] for path in manifests]
     # Read from the source: the entry script is never imported.
@@ -30,7 +30,10 @@ def test_both_manifests_and_the_engine_name_one_version():
         for node in tree.body
         if isinstance(node, ast.Assign) and [ast.unparse(target) for target in node.targets] == ["VERSION"]
     ]
-    assert len(versions) == 3, versions
+    # The newest release heading, "## 0.1.0 - 2026-12-19"; "## Unreleased" may stand above it.
+    headings = [line.split() for line in (ROOT / "CHANGELOG.md").read_text(encoding="utf-8").splitlines()]
+    versions += [words[1] for words in headings if words[:1] == ["##"] and words[1:] != ["Unreleased"]][:1]
+    assert len(versions) == 4, versions
     assert len(set(versions)) == 1, versions
 
 
