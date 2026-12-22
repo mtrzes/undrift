@@ -55,7 +55,7 @@ undrift.py where    REGISTER TARGET [--dir DIR]
   summary line; such a selftest plants in no copy [R28].
 - **Loading.** The register is validated and every example in it is run [R12]. The first failure prints one line,
   `undrift: <message>`, on stderr and exits 2 with nothing checked. A file that is missing, a register that is not TOML
-  and a table of the wrong shape fail the same way.
+  and a table of the wrong shape fail the same way. Output is UTF-8, whatever the locale.
 - **`check`** prints the version line, a summary line, each finding and the totals [R29].
 - **`selftest`** prints the version line, one line per plant and the totals [R36].
 - **`render`** prints the text a copy should hold and nothing else, with no version line [R23].
@@ -369,8 +369,14 @@ What a clean selftest does not prove:
 
 ## Known limits
 
+- **A register is trusted input.** Its aliases and paths can name any file you can read, `check` and `render` print
+  from those files, and its regexes run with no time limit. Read a register you did not write before you run it.
 - **A paraphrase goes uncaught** when it matches no pattern and trips no minimum [R27]. undrift checks consistency
   with the register, not truth.
+- **A reference-style link and a footnote mark stay as written.** `[30][terms]` and `30[^1]` keep their brackets, so a
+  value there needs an inline link or a regex that allows for them.
+- **Code indented by four spaces is not read as code.** A line in it that starts with a list marker is a list item.
+  Fence such code.
 - **One marker per item.** The marker is read at its first match in an item. A second marker in the same item, with
   another date, is not compared.
 - **A table header is told by position.** In a keyed list of rows, the row after a block that is not a row is never

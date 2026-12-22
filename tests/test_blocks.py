@@ -188,6 +188,7 @@ PLAIN = [
     ("a \\* b \\_c\\_ \\(d\\)", "a * b _c_ (d)"),
     ("see [the label](https://x.com/a_(b)) here", "see the label here"),
     ("![alt text](img.png)", "alt text"),
+    ('[![terms](b.svg)](https://x.com/y "within 45 days") apply', "terms apply"),
     ("<https://example.com/a_b>", "https://example.com/a_b"),
     ("<ops@example.com>", "ops@example.com"),
     ("`a *b* \\c` and ``x ` y``", "a *b* \\c and x ` y"),

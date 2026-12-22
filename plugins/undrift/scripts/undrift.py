@@ -78,7 +78,8 @@ def main(argv):
     except register.ConfigError as exc:
         print(f"undrift: {exc}", file=sys.stderr)
         return 2
-    except (TypeError, AttributeError, KeyError) as exc:  # a table where a list belongs, a number for a string
+    # A table where a list belongs, a number for a string, a regex or a nesting Python cannot take.
+    except (TypeError, AttributeError, KeyError, ValueError, RecursionError) as exc:
         print(f"undrift: {args.register} has the wrong shape: {type(exc).__name__}: {exc}", file=sys.stderr)
         return 2
     if args.command == "where":
@@ -121,4 +122,5 @@ def _count(n, word, plural=None):
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")  # the documents are UTF-8, and the locale may not be
     sys.exit(main(sys.argv[1:]))

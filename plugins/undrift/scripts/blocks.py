@@ -15,7 +15,9 @@ CELL_EDGE = re.compile(r"(?<!\\)\|")
 CODE_SPAN = re.compile(r"(`+)(.+?)\1")
 STASHED = re.compile(r"\x00(\d+)\x01")
 INLINE = (
-    (re.compile(r"!?\[([^\]]*)\]\((?:[^()]|\([^()]*\))*\)"), r"\1"),  # a link keeps its label, an image its alt text
+    # An image keeps its alt text, then a link its label: in that order, a linked image leaves its alt text.
+    (re.compile(r"!\[([^\]]*)\]\((?:[^()]|\([^()]*\))*\)"), r"\1"),
+    (re.compile(r"\[([^\]]*)\]\((?:[^()]|\([^()]*\))*\)"), r"\1"),
     (re.compile(r"<([A-Za-z][\w+.-]{1,31}:[^<>\s]*|[^<>\s@]+@[^<>\s]+)>"), r"\1"),
     # A marker counts as emphasis only next to a non-space, so "2 * 3" keeps its asterisk.
     (re.compile(r"(?<!\\)(?:\*+|~~)(?=\S)|(?<=\S)(?<!\\)(?:\*+|~~)"), ""),

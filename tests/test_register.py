@@ -29,6 +29,7 @@ REFUSALS = [
         "months must hold 12 lists of month words",
     ),
     ("id shared across tables", lambda r: r["fact"][1].update(id="plan"), "plan: id used twice in the register"),
+    ("id as a number", lambda r: r["copy"][0].update(id=12), "12: a document alias or an id must be a string"),
     (
         "list id shared with a section",
         lambda r: r["list"][0].update(id="open-questions"),

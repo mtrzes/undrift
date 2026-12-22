@@ -51,6 +51,15 @@ def test_drifted_document_exits_1_and_prints_each_finding(tmp_path):
     )
 
 
+def test_report_is_utf8_whatever_the_locale(tmp_path, monkeypatch):
+    write(tmp_path)
+    (tmp_path / "plan.md").write_text(TEXTS["plan"].replace("within 30 days", "\u2192 within 14 days"))
+    monkeypatch.setenv("PYTHONIOENCODING", "ascii")
+    code, out, err = run("check", "register.toml", cwd=tmp_path)
+    assert (code, err) == (1, "")
+    assert "    | Invoices are paid \u2192 within 14 days of receipt." in out
+
+
 def test_warning_alone_exits_0(tmp_path):
     write(tmp_path)
     (tmp_path / "plan.md").write_text(TEXTS["plan"].replace("deadline of 30 days", "deadline"))
@@ -131,6 +140,8 @@ WRONG_SHAPES = [
         "section as one table",
         'schema_version = 1\ndocuments = ["plan"]\n[section]\nid = "s"\ndoc = "plan"\nheading = "H"\n',
     ),
+    ("regex with two charset flags", REGISTER.replace("regex = '", "regex = '(?a)(?u)", 1)),
+    ("arrays nested too deep", "x = " + "[" * 100_000 + "]" * 100_000 + "\n"),
 ]
 
 

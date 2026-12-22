@@ -25,7 +25,8 @@ Each block has a `line` (where it starts, as findings cite it), a `level` and tw
 - `plain`: `text` with emphasis markers (`*`, `**`, `_`, `__`, `~~`) and backslash escapes removed, a link reduced to
   its label, an autolink to its address, an image to its alt text, and inline code to its content. Underscores inside a
   word stay (`snake_case`), and an asterisk between spaces stays (`2 * 3`). **Every pattern and key phrase matches
-  `plain`**, so `within **30** days` matches `within {value} days`. A code block's `plain` is its `text`.
+  `plain`**, so `within **30** days` matches `within {value} days`. A code block's `plain` is its `text`. A
+  reference-style link (`[text][ref]`) and a footnote mark (`[^1]`) stay as written.
 
 ## Levels and numbering
 

@@ -3,7 +3,14 @@
 ## Unreleased
 
 - Fixed: a copy rule whose `replace` names a group its regex does not have, and a regex whose repeat count is too large
-  for Python, are refused with one line and exit 2, not a traceback and exit 1.
+  for Python, are refused with one line and exit 2, not a traceback and exit 1. So are a regex with two charset flags
+  and a register nested too deep.
+- Fixed: a document alias or an id written as a number (`id = 12`) is refused; it could end a check in a traceback.
+- Fixed: a linked image, such as a badge, is read as its alt text; its link's address and title used to stay.
+- Fixed: output is UTF-8 whatever the locale, so a finding that quotes a character the locale lacks no longer ends in a
+  traceback.
+- The documents say that a register is trusted input, and how reference-style links, footnote marks and indented code
+  are read.
 
 ## 0.1.0 - 2026-12-19
 

@@ -33,6 +33,8 @@ def prepare(reg):
         raise ConfigError("months must hold 12 lists of month words")
     docs = reg.get("documents", [])
     ids = [*docs, *(_need(entry, "id", f"a [[{name}]] entry") for name in TABLES for entry in reg.get(name, []))]
+    for other in (each for each in ids if not isinstance(each, str)):
+        raise ConfigError(f"{other}: a document alias or an id must be a string")
     for twice in (each for each in ids if ids.count(each) > 1):
         raise ConfigError(f"{twice}: id used twice in the register")
     # The scope record (R50): where each document or copy lives, and what was left out. Only a path is ever read.

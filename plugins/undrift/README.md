@@ -62,6 +62,12 @@ report's layout, every finding code and the known limits.
 
 A paraphrase that triggers no warning goes uncaught. The engine matches exact values and wording, not meaning.
 
+## Registers you did not write
+
+A register is trusted input: it can name any file you can read, and `check` and `render` print from the files it names.
+Read a register from someone else before you or your agent run it. The engine writes no file and runs no code from a
+register.
+
 ## References
 
 - [SKILL.md](skills/undrift/SKILL.md), the procedure an agent runs
