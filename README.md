@@ -3,7 +3,7 @@
 [![Tests](https://github.com/mtrzes/undrift/actions/workflows/tests.yml/badge.svg)](https://github.com/mtrzes/undrift/actions/workflows/tests.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-A deterministic consistency checker for hand-edited documents (plans, specs, decision logs) and the copies of them held
+A deterministic consistency checker for edited documents (plans, specs, decision logs) and the copies of them held
 elsewhere, such as a ticket. Before an edit, it lists every place its register ties to the text you are about to change.
 After the edit, it catches renumbered items, broken citations, a value changed in one place only, retired wording that
 came back, and stale copies.

@@ -3,8 +3,10 @@
 ## 0.1.2 - 2026-12-22
 
 - The plugin's README gains three example prompts, a statement of what the plugin runs, sends, fetches and writes, and
-  where to get support or report a security problem. The engine and the skill are unchanged.
-- The plugin has an icon.
+  where to get support or report a security problem. The engine is unchanged.
+- The descriptions say "edited documents", not "hand-edited": an agent could read the old words as leaving out text it
+  edited itself. The skill's description changes with them.
+- The plugin has an icon, and its author is named.
 
 ## 0.1.1 - 2026-12-22
 

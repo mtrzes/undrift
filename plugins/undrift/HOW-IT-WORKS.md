@@ -1,6 +1,6 @@
 # How undrift works
 
-undrift checks hand-edited Markdown documents against a register and reports every place where they disagree with it.
+undrift checks edited Markdown documents against a register and reports every place where they disagree with it.
 This page describes what the engine does today. [README.md](README.md) has the install steps,
 [SKILL.md](skills/undrift/SKILL.md) the procedure an agent runs,
 [register-schema.md](skills/undrift/references/register-schema.md) every register key, and

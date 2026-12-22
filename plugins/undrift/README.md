@@ -86,11 +86,6 @@ A paraphrase that triggers no warning goes uncaught. The engine matches exact va
   compiled copies of the scripts in `scripts/__pycache__`. Your agent writes the register, the round folder and the
   edits you approve.
 
-## Registers you did not write
-
-A register is trusted input: it can name any file you can read, and `check` and `render` print from the files it names.
-Read a register from someone else before you or your agent run it. The engine runs no code from a register.
-
 ## Support and security
 
 Ask a question or report a fault or a security problem in

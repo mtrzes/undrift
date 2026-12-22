@@ -1,9 +1,9 @@
 {
   "name": "undrift",
   "version": "0.1.2",
-  "description": "Keep hand-edited documents consistent: before an edit, list every registered place that depends on the text; after it, catch what drifted with a deterministic check, and let your coding agent propose the fixes.",
+  "description": "Keep edited documents consistent: before an edit, list every tracked place that depends on the text; after it, catch what drifted with a deterministic check, and let your agent propose the fixes.",
   "author": {
-    "name": "mtrzes",
+    "name": "Michal Trzesimiech",
     "url": "https://github.com/mtrzes"
   },
   "homepage": "https://github.com/mtrzes/undrift",
@@ -13,9 +13,9 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "undrift",
-    "shortDescription": "Catch drift between hand-edited documents",
-    "longDescription": "Keep hand-edited documents consistent: before an edit, list every registered place that depends on the text; after it, catch what drifted with a deterministic check, and let your coding agent propose the fixes.",
-    "developerName": "mtrzes",
+    "shortDescription": "Catch drift between edited documents",
+    "longDescription": "Keep edited documents consistent: before an edit, list every tracked place that depends on the text; after it, catch what drifted with a deterministic check, and let your agent propose the fixes.",
+    "developerName": "Michal Trzesimiech",
     "category": "Developer Tools",
     "capabilities": ["Interactive"]
   }

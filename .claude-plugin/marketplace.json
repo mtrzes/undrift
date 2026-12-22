@@ -1,17 +1,17 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "undrift",
-  "description": "Keep hand-edited documents consistent: before an edit, list every registered place that depends on the text; after it, catch what drifted with a deterministic check, and let your coding agent propose the fixes.",
+  "description": "Keep edited documents consistent: before an edit, list every tracked place that depends on the text; after it, catch what drifted with a deterministic check, and let your agent propose the fixes.",
   "owner": {
-    "name": "mtrzes",
+    "name": "Michal Trzesimiech",
     "url": "https://github.com/mtrzes"
   },
   "plugins": [
     {
       "name": "undrift",
       "source": "./plugins/undrift",
-      "description": "Keep hand-edited documents consistent: before an edit, list every registered place that depends on the text; after it, catch what drifted with a deterministic check, and let your coding agent propose the fixes.",
-      "author": { "name": "mtrzes", "url": "https://github.com/mtrzes" },
+      "description": "Keep edited documents consistent: before an edit, list every tracked place that depends on the text; after it, catch what drifted with a deterministic check, and let your agent propose the fixes.",
+      "author": { "name": "Michal Trzesimiech", "url": "https://github.com/mtrzes" },
       "category": "development"
     }
   ]
