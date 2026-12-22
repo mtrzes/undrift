@@ -46,7 +46,8 @@ error   fact-mismatch   payment-deadline   summary:3
     | Customers still pay within 45 days.
 ```
 
-`selftest` plants a drift for each register entry and fails when one raises no new error.
+`selftest` plants a drift for each item, fact, reference and copy in the register and fails when one raises no new
+error.
 
 ## Install
 

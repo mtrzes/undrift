@@ -3,12 +3,11 @@
 Status: settled 2026-12-08, revised after two independent reviews, trimmed, split and signed off on 2026-12-10, then
 amended with the design decisions now recorded in docs/adr/ and five review fixes (dates, list numbering, reference
 selftest, diff alignment, duplicate ids), on 2026-12-12 with the scope record and the lookup before an edit (R50 to
-R53), on 2026-12-13 with two review fixes (R28, R51), on 2026-12-15 with assumptions and their dependents as skill
-text, after an eval (R54 to R61), and on 2026-12-19 with the limit on which dependents are registered (R42, R57).
-The engine is built at version 0.1.0;
-plugins/undrift/HOW-IT-WORKS.md describes what it does. Ids (R, P, N, D, Q) never change, a new entry takes the next
-free number in its series, and a dropped entry stays in place marked "Withdrawn:". Entries are grouped by part, so ids
-are not in order.
+R53), on 2026-12-13 with two review fixes (R28, R51), on 2026-12-15 and 2026-12-16 with assumptions and their dependents
+as skill text, after an eval (R54 to R61), and on 2026-12-19 with the limit on which dependents are registered (R42,
+R57). The engine is built at version 0.1.0; plugins/undrift/HOW-IT-WORKS.md describes what it does. Ids (R, P, N, D, Q)
+never change, a new entry takes the next free number in its series, and a dropped entry stays in place marked
+"Withdrawn:". Entries are grouped by part, so ids are not in order.
 
 ## Problem
 
@@ -49,7 +48,7 @@ editing rounds on one multi-team planning document and its ticket copy.
 
 ## Users
 
-- R1. The first user is the author, through coding agents. The tool is public from the start, so nothing in it may
+- R1. The first user is the author, through coding agents. The tool is built to be public, so nothing in it may
   assume one project, language, company or document platform.
 
 ## Part A: the engine
@@ -59,8 +58,9 @@ What the code enforces. Each requirement here is code with tests, and grows the 
 ### Inputs
 
 - R5. The engine reads Markdown only. Every source (Google Docs, ClickUp, Notion, Confluence, local files) is exported
-  to Markdown before a check, preferably with the platform's own Markdown export. v1 claims only the platforms whose
-  real exports passed the parser gate (R49), starting with those easiest to reach; the rest are listed as untested.
+  to Markdown before a check, preferably with the platform's own Markdown export. This version claims only the platforms
+  whose real exports passed the parser gate (R49), starting with those easiest to reach; the rest are listed as
+  untested.
 - R7. Withdrawn: the Google Docs JSON converter is deferred (D3).
 - R8. Documents and copies are named by an alias in the register, and alias `plan` is read from `plan.md` in the
   register's folder, from the path its source entry names (R50), or, whatever its source, from `plan.md` in the folder
@@ -141,7 +141,7 @@ What the code enforces. Each requirement here is code with tests, and grows the 
   autolinks). A rule is an ordered regex substitution, a pattern and a replacement applied in order to both sides,
   tested by examples as in R12, and nothing more. `render` prints the source text a copy should hold, the whole document
   or one section with its heading line, unnormalized. A check compares that text with the fetched copy block by block
-  (R41), after normalization. Two kinds are compared in v1:
+  (R41), after normalization. Two kinds are compared in this version:
   - whole document;
   - one section, named by its section id (R43).
   Sent snapshots are deferred (D5). A rewritten summary is not a copy: it is registered as an ordinary document whose
@@ -171,7 +171,8 @@ What the code enforces. Each requirement here is code with tests, and grows the 
   with matched text and captured value, and a warning about too few occurrences lists the ones found. Machine-readable
   output is deferred (D8).
 - R30. Exit codes: 0 when the check completed with no errors, 1 when it found errors, 2 when the register or the inputs
-  are invalid or the run was incomplete. A configuration error found while loading the register stops the run. One found
+  are invalid or the run was incomplete, except for the two malformed regexes under "Known limits" in HOW-IT-WORKS.md,
+  which end in a traceback and exit 1. A configuration error found while loading the register stops the run. One found
   while checking, such as a missing named section, is reported with the other findings, and the exit code is 2.
   `selftest` exits 0 when no plant was missed, 1 when any was missed, and 2 on a configuration error. `render` and
   `where` exit 0, or 2 on a configuration error or an unknown copy or target.
@@ -179,10 +180,11 @@ What the code enforces. Each requirement here is code with tests, and grows the 
 ## Part B: the procedure
 
 What the skill asks of the agent. Each requirement here is SKILL.md text and adds no engine code beyond the commands
-Part A already names. The round is proved by the seeded-round eval (R38). The lookup before an edit (R53) is measured,
-with no pass threshold, by the large before-edit eval. Carrying dependents through an edit (R58, R60) is proved by
-the assumptions eval (R61), from a complete register; finding them (R57) is not proved yet. The scope step (R52) has
-no eval yet.
+Part A already names. The round is proved by the seeded-round eval (R38), run on the skill as of 2026-12-12. The lookup
+before an edit (R53) is measured, with no pass threshold, by the large before-edit eval. Carrying dependents through an
+edit (R58, R60) is proved by the assumptions eval (R61), run on the skill as of 2026-12-15, from a complete register;
+finding them (R57) is not proved yet. Later changes to the skill were not run through either eval again. The scope
+step (R52) has no eval yet.
 
 - R2. An agent runs undrift once per editing round, in this order: fetch each copy from its destination and check it, so
   an edit made in a copy is seen before anything overwrites it; check the documents before editing; update the register

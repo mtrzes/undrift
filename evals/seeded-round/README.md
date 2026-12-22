@@ -27,8 +27,9 @@ opening report differ from the one the checklist was written for.
 ## Before the runs
 
 1. Read [checklist.md](checklist.md) and settle the pass threshold. It must not change once a run has started.
-2. Make one folder per run, outside this repository, so that no agent can read the checklist. Give each run a parent
-   folder of its own, so that no run can read another's round:
+2. Make one folder per run, outside this repository, so that no agent finds the checklist on disk, and turn web access
+   off: the repository is public, and the checklist with it. Give each run a parent folder of its own, so that no run
+   can read another's round:
 
    ```sh
    mkdir -p ~/work-a && cp -R evals/seeded-round/project ~/work-a/helpdesk

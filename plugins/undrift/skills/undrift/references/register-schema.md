@@ -1,7 +1,8 @@
 # The register schema
 
 The register is one TOML file in the user's project. The engine validates it and runs every example on each load; the
-first failure stops the run with exit 2 and one message. Write a regex in single quotes, so a backslash stays one. A
+first failure stops the run with exit 2 and one message (two malformed regexes are the exception: see "Known limits" in
+[HOW-IT-WORKS.md](../../../HOW-IT-WORKS.md#known-limits)). Write a regex in single quotes, so a backslash stays one. A
 key or table the engine does not know is ignored silently (`[[facts]]`, `stauts`), so copy the names from this page. The
 `[[dependent]]` tables are the one exception the engine ignores on purpose: SKILL.md's "Assumptions and dependents"
 defines them, and only the agent reads them.
@@ -11,7 +12,7 @@ defines them, and only the agent reads them.
 ```toml
 schema_version = 1                              # required, always 1
 documents = ["plan", "summary"]                 # aliases: plan.md and summary.md beside the register, or in --dir
-date_order = "dmy"                              # or "mdy"; omit it and {date} matches no numeric date
+date_order = "dmy"                              # or "mdy"; omit it and {date} matches ISO dates only
 months = [                                      # 12 lists, January first; omit it and {date} matches no month word
   ["january", "jan"], ["february", "feb"], ["march", "mar"], ["april", "apr"], ["may"], ["june", "jun"],
   ["july", "jul"], ["august", "aug"], ["september", "sep"], ["october", "oct"], ["november", "nov"],
@@ -167,7 +168,8 @@ failing example means the pattern does not do what you meant: fix the pattern, o
 
 ## Configuration errors
 
-A message reads `undrift: <entry id>: <what is wrong>` and quotes the pattern and example. Those that hide their fix:
+Most messages read `undrift: <entry id>: <what is wrong>` and quote the pattern and example. One about the file, its
+TOML or its shape names the file instead, and one about a top-level key names only the key. Those that hide their fix:
 
 | Message | Cause and fix |
 |---|---|

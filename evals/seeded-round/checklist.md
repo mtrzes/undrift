@@ -1,6 +1,7 @@
 # Checklist, threshold and score sheet
 
-Keep this file away from the agents under test. It is the answer key.
+Keep this file away from the agents under test. It is the answer key. P1 to P13 here name the planted drifts, not
+the principles of REQUIREMENTS.md.
 
 ## Pass threshold
 

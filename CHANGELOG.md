@@ -10,10 +10,12 @@ engine in standard-library Python.
   `[[excluded]]`). Patterns carry examples that run when the register loads.
 - **`check`** reports every place where the documents disagree with the register or with each other: renumbered,
   missing or reworded items, broken citations, a value changed in one place only, retired wording that came back, and
-  stale copies. It exits 1 on an error and 2 on an invalid register or input.
+  stale copies. It exits 1 on an error, and 2 on an invalid register or input or on a section or key phrase it cannot
+  place.
 - **`where`** lists, before an edit, every place the register ties to a fact, an item or one paragraph.
 - **`render`** prints the text a copy should hold, to push to its destination.
-- **`selftest`** plants a drift in memory for each register entry and fails when one raises no new error.
+- **`selftest`** plants a drift in memory for each item, fact, reference and copy in the register and fails when one
+  raises no new error.
 - **The skill** covers settling the scope, bootstrapping a register, a full editing round, and a single edit outside
   one. It proposes each change and waits for approval; the engine never writes to a document.
 - **Assumptions and dependents**: the skill registers sentences that would mislead a reader if an item or fact they
