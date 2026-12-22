@@ -4,6 +4,7 @@
 
 - The plugin's README gains three example prompts, a statement of what the plugin runs, sends, fetches and writes, and
   where to get support or report a security problem. The engine and the skill are unchanged.
+- The plugin has an icon.
 
 ## 0.1.1 - 2026-12-22
 
