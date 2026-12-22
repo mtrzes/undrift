@@ -11,7 +11,7 @@ came back, and stale copies.
 It ships as one plugin for Claude Code and Codex, whose skill runs the procedure and proposes each fix for your
 approval. The engine never writes to a document.
 
-**Status:** version 0.1.0. undrift reads each document as Markdown: hand-written Markdown and Google Docs' Markdown
+**Status:** version 0.1.1. undrift reads each document as Markdown: hand-written Markdown and Google Docs' Markdown
 export are tested, and no other export is yet. undrift checks consistency with the register, not truth: a paraphrase
 that no pattern matches and that triggers no warning goes uncaught, before an edit and after it.
 
@@ -72,6 +72,7 @@ uv run --no-project --no-config --script plugins/undrift/scripts/undrift.py chec
   [SKILL.md](plugins/undrift/skills/undrift/SKILL.md): the procedure the agent runs.
 - [HOW-IT-WORKS.md](plugins/undrift/HOW-IT-WORKS.md): every check, finding code and known limit.
   [REQUIREMENTS.md](REQUIREMENTS.md): the contract and non-goals. [docs/adr/](docs/adr/): the design.
-- Evals: [the round](evals/seeded-round/README.md), passed on Claude Code and Codex, and
-  [an edit in a forty-document project](evals/before-edit-large/README.md), with what `where` did and did not change.
+- Evals: [the round](evals/seeded-round/README.md), passed on Claude Code and Codex;
+  [an edit in a forty-document project](evals/before-edit-large/README.md), with what `where` did and did not change;
+  and [sentences that rest on an assumption](evals/assumptions/README.md), with what is not proved yet.
 - [Changelog](CHANGELOG.md). [Apache-2.0](LICENSE).

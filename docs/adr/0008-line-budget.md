@@ -17,7 +17,7 @@ Review rounds tend to add code, and each added pattern over free text opens new 
 - A production line is a line of the five scripts in `plugins/undrift/scripts/` that is neither blank nor a comment.
   Tests are reported, not capped.
 - A new function, parameter or constant needs a non-test caller; a parameter only a test passes is refused (R46).
-- A mechanism is added when real rounds show the drift it prevents. Each deferred mechanism (D1 to D16 in
+- A mechanism is added when real rounds show the drift it prevents. Each deferred mechanism (the D entries in
   [REQUIREMENTS.md](../../REQUIREMENTS.md)) names the evidence that brings it back.
 - Deterministic code reads exact tokens and structure. A judgement about language goes to the agent or the owner,
   never to one more pattern in the engine.

@@ -4,7 +4,7 @@ import sys
 import pytest
 from support import REGISTER, TEXTS, UNDRIFT, bounded
 
-CLEAN = "undrift 0.1.0\nregister.toml: schema 1, 2 documents, 1 copy\n\n0 errors, 0 warnings, 0 configuration errors\n"
+CLEAN = "undrift 0.1.1\nregister.toml: schema 1, 2 documents, 1 copy\n\n0 errors, 0 warnings, 0 configuration errors\n"
 
 
 def run(*args, cwd):
@@ -35,7 +35,7 @@ def test_drifted_document_exits_1_and_prints_each_finding(tmp_path):
     (tmp_path / "plan.md").write_text(drifted)
     assert run("check", "register.toml", cwd=tmp_path) == (
         1,
-        "undrift 0.1.0\n"
+        "undrift 0.1.1\n"
         "register.toml: schema 1, 2 documents, 1 copy\n"
         "\n"
         "error   fact-mismatch   payment-deadline   plan:5\n"
@@ -65,7 +65,7 @@ def test_warning_alone_exits_0(tmp_path):
     (tmp_path / "plan.md").write_text(TEXTS["plan"].replace("deadline of 30 days", "deadline"))
     assert run("check", "register.toml", cwd=tmp_path) == (
         0,
-        "undrift 0.1.0\n"
+        "undrift 0.1.1\n"
         "register.toml: schema 1, 2 documents, 1 copy\n"
         "\n"
         "warning fact-thin       payment-deadline   plan\n"
@@ -82,7 +82,7 @@ def test_missing_section_exits_2_and_prints_with_the_other_findings(tmp_path):
     (tmp_path / "plan.md").write_text(drifted)
     assert run("check", "register.toml", cwd=tmp_path) == (
         2,
-        "undrift 0.1.0\n"
+        "undrift 0.1.1\n"
         "register.toml: schema 1, 2 documents, 1 copy\n"
         "\n"
         "error   fact-mismatch   payment-deadline   plan:5\n"
@@ -100,7 +100,7 @@ def test_bad_register_exits_2_with_one_message(tmp_path):
     write(tmp_path, REGISTER.replace("schema_version = 1", "schema_version = 2"))
     assert run("check", str(tmp_path / "register.toml"), cwd=tmp_path.parent) == (
         2,
-        "undrift 0.1.0\n",
+        "undrift 0.1.1\n",
         "undrift: schema_version must be 1\n",
     )
 
@@ -108,7 +108,7 @@ def test_bad_register_exits_2_with_one_message(tmp_path):
 def test_register_that_is_not_toml_exits_2(tmp_path):
     write(tmp_path, "schema_version = \n")
     code, out, err = run("check", "register.toml", cwd=tmp_path)
-    assert (code, out, err.count("\n")) == (2, "undrift 0.1.0\n", 1)
+    assert (code, out, err.count("\n")) == (2, "undrift 0.1.1\n", 1)
     assert err.startswith("undrift: register.toml: Invalid value")
 
 
@@ -116,7 +116,7 @@ def test_missing_document_exits_2(tmp_path):
     write(tmp_path, aliases=("plan", "ticket"))
     assert run("check", "register.toml", cwd=tmp_path) == (
         2,
-        "undrift 0.1.0\n",
+        "undrift 0.1.1\n",
         "undrift: cannot read summary.md: No such file or directory\n",
     )
 
@@ -126,7 +126,7 @@ def test_document_that_is_not_utf8_exits_2(tmp_path):
     (tmp_path / "summary.md").write_bytes(b"\xff\n")
     assert run("check", "register.toml", cwd=tmp_path) == (
         2,
-        "undrift 0.1.0\n",
+        "undrift 0.1.1\n",
         "undrift: summary.md: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte\n",
     )
 
@@ -149,7 +149,7 @@ WRONG_SHAPES = [
 def test_register_of_the_wrong_shape_exits_2(tmp_path, text):
     write(tmp_path, text)
     code, out, err = run("check", "register.toml", cwd=tmp_path)
-    assert (code, out, err.count("\n")) == (2, "undrift 0.1.0\n", 1)
+    assert (code, out, err.count("\n")) == (2, "undrift 0.1.1\n", 1)
     assert err.startswith("undrift: register.toml has the wrong shape: ")
 
 
@@ -173,7 +173,7 @@ def test_render_of_an_unknown_copy_exits_2_with_one_message(tmp_path):
 
 
 PLANTS = (
-    "undrift 0.1.0\n"
+    "undrift 0.1.1\n"
     "caught  questions.1        item-missing\n"
     "caught  questions.2        item-missing\n"
     "caught  findings.F1        item-missing\n"
@@ -282,7 +282,7 @@ def test_where_prints_each_entry_and_its_places_and_reads_no_copy(tmp_path):
     write(tmp_path, aliases=("plan", "summary"))
     assert run("where", "register.toml", "plan:5", cwd=tmp_path) == (
         0,
-        "undrift 0.1.0\n"
+        "undrift 0.1.1\n"
         'fact    payment-deadline   value "30", minimum plan 2, summary 1\n'
         '    plan:5       matched "within 30 days"\n'
         '    plan:26      matched "deadline of 30 days"\n'
@@ -299,12 +299,12 @@ def test_where_prints_each_entry_and_its_places_and_reads_no_copy(tmp_path):
 
 def test_where_of_a_place_no_entry_reads_exits_0(tmp_path):
     write(tmp_path)
-    assert run("where", "register.toml", "plan:1", cwd=tmp_path) == (0, "undrift 0.1.0\n0 entries\n", "")
+    assert run("where", "register.toml", "plan:1", cwd=tmp_path) == (0, "undrift 0.1.1\n0 entries\n", "")
 
 
 def test_where_of_one_entry_counts_it_in_the_singular(tmp_path):
     write(tmp_path)
-    expected = "undrift 0.1.0\nfact    old-provider-name  retired\n\n1 entry\n"
+    expected = "undrift 0.1.1\nfact    old-provider-name  retired\n\n1 entry\n"
     assert run("where", "register.toml", "old-provider-name", cwd=tmp_path) == (0, expected, "")
 
 
@@ -312,7 +312,7 @@ def test_where_of_a_target_that_names_nothing_exits_2(tmp_path):
     write(tmp_path)
     assert run("where", "register.toml", "deadline", cwd=tmp_path) == (
         2,
-        "undrift 0.1.0\n",
+        "undrift 0.1.1\n",
         'undrift: "deadline" names no fact, no item (list.id) and no place (alias:line)\n',
     )
 
@@ -321,7 +321,7 @@ def test_no_copies_checks_the_documents_and_reads_no_copy(tmp_path):
     write(tmp_path, aliases=("plan", "summary"))
     assert run("check", "register.toml", "--no-copies", cwd=tmp_path) == (
         0,
-        "undrift 0.1.0\nregister.toml: schema 1, 2 documents, copies not read\n\n"
+        "undrift 0.1.1\nregister.toml: schema 1, 2 documents, copies not read\n\n"
         "0 errors, 0 warnings, 0 configuration errors\n",
         "",
     )
