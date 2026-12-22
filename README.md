@@ -12,9 +12,8 @@ It ships as one plugin for Claude Code and Codex, whose skill runs the procedure
 approval. The engine never writes to a document.
 
 **Status:** version 0.1.0. undrift reads each document as Markdown: hand-written Markdown and Google Docs' Markdown
-export are tested, and no other export is yet. The Codex install by the short form `mtrzes/undrift` is not yet tried.
-undrift checks consistency with the register, not truth: a paraphrase that no pattern matches and that triggers no
-warning goes uncaught, before an edit and after it.
+export are tested, and no other export is yet. undrift checks consistency with the register, not truth: a paraphrase
+that no pattern matches and that triggers no warning goes uncaught, before an edit and after it.
 
 ## Example
 

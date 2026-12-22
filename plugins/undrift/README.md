@@ -4,11 +4,8 @@ Checks hand-edited Markdown documents against a small register in your project a
 with it or with each other. Your coding agent runs it before an edit, to list every place the register ties to the
 text, after the edit and in every editing round, to check, and proposes the fixes; nothing is generated or rewritten.
 
-Both installs below worked on 2026-12-11. Claude Code's was run in its CLI form,
-`claude plugin marketplace add mtrzes/undrift` and `claude plugin install undrift@undrift`. The repository was private
-then, so Codex's first line was run with the SSH address,
-`codex plugin marketplace add git@github.com:mtrzes/undrift.git`; the `mtrzes/undrift` short form was not tried in
-Codex.
+Both installs below worked on 2026-12-22 from the public repository. Claude Code's was run in its CLI form,
+`claude plugin marketplace add mtrzes/undrift` and `claude plugin install undrift@undrift`.
 
 ## Requirements
 
