@@ -1,8 +1,9 @@
 # undrift plugin
 
-Checks hand-edited Markdown documents against a small register in your project and reports every place they disagree
-with it or with each other. Your coding agent runs it before an edit, to list every place the register ties to the
-text, after the edit and in every editing round, to check, and proposes the fixes; nothing is generated or rewritten.
+Edit one document, and the others that repeat it go stale. undrift finds them. Your agent records what has to stay
+consistent across your Markdown documents (dates, numbers, numbered lists, citations) in one small file, the register,
+and a deterministic check compares every document with it. The agent proposes each fix, and no document changes without
+your approval.
 
 Both installs below worked on 2026-12-22 from the public repository. Claude Code's was run in its CLI form,
 `claude plugin marketplace add mtrzes/undrift` and `claude plugin install undrift@undrift`.
@@ -29,18 +30,16 @@ codex plugin add undrift@undrift
 
 Restart the app to load the skill.
 
-## Example prompts
+## Try it on your own documents
 
-Start your agent in the folder that holds your Markdown documents, and put your own file names and values in place of
-the ones here. To try the prompts as they stand, on sample data, copy
-[examples/round](https://github.com/mtrzes/undrift/tree/main/examples/round) from the repository and start your agent
-in the copy; for the third prompt, delete its `register.toml` and `ticket.md` first.
+Pick two Markdown documents you maintain that repeat each other, such as a plan and its summary, and use their names in
+the prompts.
 
-- **Check what has drifted.** "Use undrift to check these documents against register.toml, and explain each finding."
-- **Look before an edit.** "The payment deadline moves from 30 to 45 days. Use undrift to list every place that depends
-  on it, then propose the edits and wait for my approval."
-- **Start on documents that have no register.** "Set up undrift for plan.md and summary.md: both are in scope. Propose
-  the register entries group by group and wait for my answer before you write any."
+1. **Set it up.** "Use undrift to keep plan.md and summary.md consistent. Show me what you will track, and wait for my
+   OK." What you confirm goes into `register.toml`, which every later check compares your documents with.
+2. **Make them drift.** Change a date or a number in one document only, then say: "I changed plan.md. Use undrift to
+   find what no longer agrees, and propose the fixes." The answer should name each place that still has the old value.
+3. **Fix it.** "Apply the fixes, then check again." The check should come back clean.
 
 ## Commands
 

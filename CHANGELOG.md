@@ -2,8 +2,8 @@
 
 ## 0.1.2 - 2026-12-22
 
-- The plugin's README gains three example prompts, a statement of what the plugin runs, sends, fetches and writes, and
-  where to get support or report a security problem. The engine is unchanged.
+- The plugin's README opens with what undrift is for, and gains three prompts to try, a statement of what the plugin
+  runs, sends, fetches and writes, and where to get support or report a security problem. The engine is unchanged.
 - The descriptions say "edited documents", not "hand-edited": an agent could read the old words as leaving out text it
   edited itself. The skill's description changes with them.
 - The plugin has an icon, and its author is named.
