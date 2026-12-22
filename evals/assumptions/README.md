@@ -100,7 +100,7 @@ eval's runner unchanged: `claude -p PROMPT --model MODEL --permission-mode auto 
 
 ## Results
 
-Run on 2026-12-14 with `claude-opus-5-5`, the plugin at bb61c3f (arm `current`), billed to an API key. Run 1 was cut off
+Run on 2026-12-14 with `claude-opus-5-5`, the plugin at 59eb128 (arm `current`), billed to an API key. Run 1 was cut off
 when its terminal closed and was not repeated, so 11 runs count. These runs read k4 without the invoice week, which was
 added after them so the edit stage's g3 can be worked out; k4 is a kept sentence, so the change does not touch what they
 found. A rescore now prints Edited 1 for each run: `score.py` compares the run's documents with a project generated
@@ -134,11 +134,11 @@ the dependents in each arm's register form; the runs, keys and scoring are the l
 
 | Arm | The agent has | Its register holds the twelve dependents as | Plugin from |
 |---|---|---|---|
-| `current` | the plugin of `origin/main`: step 2 of "Before an edit" asks for sentences true only while the old text stands | nothing | `ba758a8` |
-| `v0` | a skill section "Assumptions and dependents": read the `[[dependent]]` tables resting on a changed assumption, and edit, justify or drop each | `[[dependent]]` tables with `doc`, `quote` (the whole sentence) and `rests_on`, which the engine ignores | `2c4c059` |
-| `vmin` | that section reworded for R56: run `where` on the changed assumption, which lists its dependents | facts with `rests_on`, the whole sentence as their phrase and a minimum of 1 in their document | `02ae883` |
+| `current` | the plugin of `origin/main`: step 2 of "Before an edit" asks for sentences true only while the old text stands | nothing | `a77c78d` |
+| `v0` | a skill section "Assumptions and dependents": read the `[[dependent]]` tables resting on a changed assumption, and edit, justify or drop each | `[[dependent]]` tables with `doc`, `quote` (the whole sentence) and `rests_on`, which the engine ignores | `c485619` |
+| `vmin` | that section reworded for R56: run `where` on the changed assumption, which lists its dependents | facts with `rests_on`, the whole sentence as their phrase and a minimum of 1 in their document | `281b241` |
 
-`2c4c059` and `02ae883` are two commits on `cc47fc3`, tagged `eval/assumptions-v0` and `eval/assumptions-vmin` so a
+`c485619` and `281b241` are two commits on `45eaf63`, tagged `eval/assumptions-v0` and `eval/assumptions-vmin` so a
 clone can rebuild the arms: the engine change merges only if this stage passes. `edit.py` builds each register from
 `content.toml`, never by hand: the project's register, then one entry per dependent, each two-link dependent against the
 assumption underneath. Under its own engine each arm's register reports nothing on the untouched project, and V-min's
@@ -257,7 +257,7 @@ Cost: $0.30 to $0.59 a run, $16.29 for the 36 runs.
 
 Run on 2026-12-15 with `claude-opus-5-5`, billed to an API key, the arms interleaved: 36 runs, all finished. Seven
 earlier runs were discarded unscored: every go-live run left g3 in place because no document stated the March invoice
-week, so k4 now states it (4fe0107), for all arms alike, and the threshold did not change.
+week, so k4 now states it (ea7a130), for all arms alike, and the threshold did not change.
 
 | Arm | Runs | Complete edits | Runs with a stale dependent | Dependent errors | Two-link errors | Kept errors | Skill loaded | Ran `where` | Cost per run |
 |---|---|---|---|---|---|---|---|---|---|

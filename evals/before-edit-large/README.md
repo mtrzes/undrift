@@ -68,10 +68,10 @@ Not scored, because more than one edit is right: the plan's decision line "Go-li
 | Arm | The agent has | Taken from |
 |---|---|---|
 | `none` | no plugin; the register and the README are in the project all the same | |
-| `check` | the plugin before `where`: `check`, `render`, `selftest`, and a skill with no "Before an edit" section | commit `ccdb179` |
-| `where` | the plugin with `where` and the "Before an edit" section | commit `c11b8e2` |
-| `where2` | the same plugin with step 2 of "Before an edit" reworded, see the result of 2026-12-13 | commit `829662e` |
-| `where3` | the plugin with step 2 as the skill now has it: reworded, without the example | commit `93b8420` |
+| `check` | the plugin before `where`: `check`, `render`, `selftest`, and a skill with no "Before an edit" section | commit `f78ee09` |
+| `where` | the plugin with `where` and the "Before an edit" section | commit `ee97107` |
+| `where2` | the same plugin with step 2 of "Before an edit" reworded, see the result of 2026-12-13 | commit `da0dbd1` |
+| `where3` | the plugin with step 2 as the skill now has it: reworded, without the example | commit `9493148` |
 
 ## Running and scoring
 
@@ -177,7 +177,7 @@ and without it the weaker model often did, behind a clean `check`. The stronger 
 runs, with the engine or without.
 
 **How this was measured.** The tables are `score.py` on the run folders. The project and the keys are those
-`generate.py` writes at commit `536fa74`. The sentences about what a run searched for and said come from reading logs
+`generate.py` writes at commit `4a7ce51`. The sentences about what a run searched for and said come from reading logs
 of the first 36 runs: the three Haiku runs with five or more errors or with `kept` errors, and the commands of the
 twelve runs with no plugin. They are not part of the score. For the two bullets on why places were missed, two model
 readers went through logs of the later runs too: ten Haiku task 2 runs with `check` or no plugin, and fifteen task 2
@@ -190,7 +190,7 @@ task 2, one per arm) are not counted: each missed "Qs 4 and 5" and nothing else.
 ## Result of 2026-12-13: step 2 reworded
 
 The logs above say why places no pattern reads were missed: the agents searched for spellings of the label. So the
-owner approved a new wording of step 2 of "Before an edit" (commit `829662e`). It adds that `where`'s list is never
+owner approved a new wording of step 2 of "Before an edit" (commit `da0dbd1`). It adds that `where`'s list is never
 the whole, that the search is for the thing itself, each moved number on its own, that a label is searched alone
 because paragraphs wrap, and that every hit is read and no output cut. Its example ("points 4 and 5", "nos. 4 to
 6") is no sentence of this project. Task 2 was run again with that plugin as arm `where2`: six runs on each model,
@@ -236,7 +236,7 @@ more spellings to search for. And Haiku will not drive this skill, so later runs
 model only.
 
 **The wording without the example, arm `where3`.** Six Opus runs on task 2, the same day, with the plugin of commit
-`93b8420`: step 2 without the example, and the other steps as they stood then. Commit `aadb03b` later changed steps 1
+`9493148`: step 2 without the example, and the other steps as they stood then. Commit `29fcba6` later changed steps 1
 and 4 of "Before an edit", and that text has not been run.
 
 | Model | Arm | Runs | Skill loaded | Complete edits | `split` errors | `unregistered` errors | Cost per run |
@@ -264,7 +264,7 @@ step's sentence about numbers that found the place. Read from the search command
 
 The first before-edit eval ran on 2026-12-12 on a project of three documents of about forty lines, with three tasks of
 the same kinds, scored the same way: the engine's totals under a task's answer key and under the run's own register.
-It was removed from the repository on 2026-12-13, because it cannot tell the arms apart; commit `d9e6c4f` holds it as
+It was removed from the repository on 2026-12-13, because it cannot tell the arms apart; commit `2299820` holds it as
 `evals/before-edit/`. Its result stays here, since the owner's choice of one skill rests on it.
 
 24 runs with Claude Code 2.1.346: two models, three tasks, four arms. `none` had no plugin. `today` had the plugin
