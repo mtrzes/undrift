@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2 - 2026-12-22
+
+- The plugin's README gains three example prompts, a statement of what the plugin runs, sends, fetches and writes, and
+  where to get support or report a security problem. The engine and the skill are unchanged.
+
 ## 0.1.1 - 2026-12-22
 
 - Fixed: a copy rule whose `replace` names a group its regex does not have, and a regex whose repeat count is too large

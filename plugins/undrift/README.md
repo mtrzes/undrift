@@ -29,6 +29,19 @@ codex plugin add undrift@undrift
 
 Restart the app to load the skill.
 
+## Example prompts
+
+Start your agent in the folder that holds your Markdown documents, and put your own file names and values in place of
+the ones here. To try the prompts as they stand, on sample data, copy
+[examples/round](https://github.com/mtrzes/undrift/tree/main/examples/round) from the repository and start your agent
+in the copy; for the third prompt, delete its `register.toml` and `ticket.md` first.
+
+- **Check what has drifted.** "Use undrift to check these documents against register.toml, and explain each finding."
+- **Look before an edit.** "The payment deadline moves from 30 to 45 days. Use undrift to list every place that depends
+  on it, then propose the edits and wait for my approval."
+- **Start on documents that have no register.** "Set up undrift for plan.md and summary.md: both are in scope. Propose
+  the register entries group by group and wait for my answer before you write any."
+
 ## Commands
 
 The skill runs the engine as
@@ -59,11 +72,30 @@ report's layout, every finding code and the known limits.
 
 A paraphrase that triggers no warning goes uncaught. The engine matches exact values and wording, not meaning.
 
+## What the plugin runs, sends and fetches
+
+- **Runs**: one program, the engine in `scripts/`, plain Python source that your agent starts through `uv` with the
+  commands above. The plugin has no hook, no MCP server and no background process.
+- **Sends**: nothing. The engine opens no network connection, and the plugin collects no data and has no telemetry. It
+  reads the register and the files the register names, and prints to your agent, which handles that text as it handles
+  any file it reads. When you ask for a round, your agent fetches and pushes copies with its own tools, and pushes one
+  only on your go-ahead.
+- **Fetches**: no package and no instructions. If your machine has no Python 3.11 or later, `uv` downloads one from its
+  own source, once.
+- **Writes**: the engine writes to none of your files. `uv` keeps an environment in its cache, and Python may keep
+  compiled copies of the scripts in `scripts/__pycache__`. Your agent writes the register, the round folder and the
+  edits you approve.
+
 ## Registers you did not write
 
 A register is trusted input: it can name any file you can read, and `check` and `render` print from the files it names.
-Read a register from someone else before you or your agent run it. The engine writes no file and runs no code from a
-register.
+Read a register from someone else before you or your agent run it. The engine runs no code from a register.
+
+## Support and security
+
+Ask a question or report a fault or a security problem in
+[GitHub issues](https://github.com/mtrzes/undrift/issues). Issues are public: describe a security problem without a
+working exploit, and never paste private document text; a made-up example that shows the same fault is enough.
 
 ## References
 
