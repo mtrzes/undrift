@@ -1,8 +1,7 @@
 # The register schema
 
 The register is one TOML file in the user's project. The engine validates it and runs every example on each load; the
-first failure stops the run with exit 2 and one message (two malformed regexes are the exception: see "Known limits" in
-[HOW-IT-WORKS.md](../../../HOW-IT-WORKS.md#known-limits)). Write a regex in single quotes, so a backslash stays one. A
+first failure stops the run with exit 2 and one message. Write a regex in single quotes, so a backslash stays one. A
 key or table the engine does not know is ignored silently (`[[facts]]`, `stauts`), so copy the names from this page. The
 `[[dependent]]` tables are the one exception the engine ignores on purpose: SKILL.md's "Assumptions and dependents"
 defines them, and only the agent reads them.

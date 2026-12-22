@@ -171,8 +171,7 @@ What the code enforces. Each requirement here is code with tests, and grows the 
   with matched text and captured value, and a warning about too few occurrences lists the ones found. Machine-readable
   output is deferred (D8).
 - R30. Exit codes: 0 when the check completed with no errors, 1 when it found errors, 2 when the register or the inputs
-  are invalid or the run was incomplete, except for the two malformed regexes under "Known limits" in HOW-IT-WORKS.md,
-  which end in a traceback and exit 1. A configuration error found while loading the register stops the run. One found
+  are invalid or the run was incomplete. A configuration error found while loading the register stops the run. One found
   while checking, such as a missing named section, is reported with the other findings, and the exit code is 2.
   `selftest` exits 0 when no plant was missed, 1 when any was missed, and 2 on a configuration error. `render` and
   `where` exit 0, or 2 on a configuration error or an unknown copy or target.

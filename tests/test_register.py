@@ -245,6 +245,17 @@ REFUSALS = [
         lambda r: r["copy"][0]["rule"][0].update(replace=r"\2"),
         "ticket: '\\\\\\\\([_*#])' is not a valid regex or replacement: invalid group reference 2 at position 1",
     ),
+    (
+        "replacement naming an unknown group",
+        lambda r: r["copy"][0]["rule"][0].update(replace=r"\g<esc>"),
+        "ticket: '\\\\\\\\([_*#])' is not a valid regex or replacement: unknown group name 'esc'",
+    ),
+    (
+        "repeat count too large",
+        lambda r: r["fact"][0]["pattern"][1].update(regex=r"deadline of (\d{99999999999}) days"),
+        "payment-deadline: 'deadline of (\\\\d{99999999999}) days' is not a valid regex or replacement: "
+        "the repetition number is too large",
+    ),
     ("source without alias", lambda r: r.update(source=[{"path": "plan.md"}]), "a [[source]] entry: missing alias"),
     ("source of no document", lambda r: r.update(source=[{"alias": "notes", "path": "n.md"}]), f"notes: {SOURCE}"),
     (

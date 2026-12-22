@@ -41,6 +41,10 @@ without a file or a process. Each path is proved once, at the lowest level that 
   (a spelling, a value split across a line break, a place no pattern reads, a place the task must leave alone), so
   the engine's totals say which kind of place a run missed. The runs are kept outside the repository; the result
   tables are in the eval's README.
+- `evals/assumptions/` is the eval of assumptions and their dependents (R61), in two stages: one asks which sentences
+  rest on an assumption, the other gives edits that change one. Scripts seed the projects and score both stages, the
+  edits with the engine. The two arms that register dependents stand at the tags `eval/assumptions-v0` and
+  `eval/assumptions-vmin`. The runs are kept outside the repository; the results are in the eval's README.
 
 ## Consequences
 Most changes need only a pure test, which runs in milliseconds. The clean set is shared, so a change to it moves the

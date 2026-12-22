@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Fixed: a copy rule whose `replace` names a group its regex does not have, and a regex whose repeat count is too large
+  for Python, are refused with one line and exit 2, not a traceback and exit 1.
+
 ## 0.1.0 - 2026-12-19
 
 The first release: one plugin for Claude Code and Codex, with a skill that runs the procedure and a deterministic

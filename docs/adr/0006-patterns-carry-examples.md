@@ -39,8 +39,7 @@ then compared as written. The examples are matched as written while documents ar
 pattern that reads Markdown markers passes its examples and is dead. The selftest
 ([ADR 0005](0005-selftest-is-check-on-mutated-blocks.md)) reports such a retired pattern as missed, and a fact whose
 patterns are all such as skipped. A rewording that no pattern matches is not found at all, only counted missing where
-the fact has a minimum (R27). Two malformed regexes end in a traceback, not in a message; "Known limits" in
-HOW-IT-WORKS.md names them.
+the fact has a minimum (R27).
 
 ## Reconsider if
 Kept rounds show agents writing the same regex again and again for a shape a fourth placeholder would cover, or a

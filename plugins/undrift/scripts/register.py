@@ -179,7 +179,7 @@ def _check_list(lst, sections, reg):
 def _pattern(table, owner, role, reg):
     try:
         _examples(table, owner, role, reg)
-    except re.error as exc:
+    except (re.error, IndexError, OverflowError) as exc:  # an unknown group name, a repeat count too large
         raise ConfigError(f"{owner}: {table.get('regex')!r} is not a valid regex or replacement: {exc}") from None
 
 

@@ -55,7 +55,7 @@ undrift.py where    REGISTER TARGET [--dir DIR]
   summary line; such a selftest plants in no copy [R28].
 - **Loading.** The register is validated and every example in it is run [R12]. The first failure prints one line,
   `undrift: <message>`, on stderr and exits 2 with nothing checked. A file that is missing, a register that is not TOML
-  and a table of the wrong shape fail the same way. Two malformed regexes do not: see "Known limits".
+  and a table of the wrong shape fail the same way.
 - **`check`** prints the version line, a summary line, each finding and the totals [R29].
 - **`selftest`** prints the version line, one line per plant and the totals [R36].
 - **`render`** prints the text a copy should hold and nothing else, with no version line [R23].
@@ -395,9 +395,6 @@ What a clean selftest does not prove:
   `[[excluded]]` entry and a source's `at` are records for the agent: nothing compares them with what exists.
 - **Unknown register keys are ignored**, and `id = 1` and `id = "1"` in one list name the same item without a
   refusal. `has the wrong shape` reports any type error met while loading, by the error's class, not by the entry.
-- **Two malformed regexes end in a Python traceback and exit 1**, not in one line and exit 2: a copy rule whose
-  `replace` names a group its regex does not have (`\g<esc>`), and a regex whose repeat count is too large for Python
-  (`\d{99999999999}`).
 - **A byte order mark stays in the text.** A file that starts with a UTF-8 byte order mark keeps it on its first
   line, so a heading on that line is read as a paragraph. A fetched section copy that starts with one shows a
   `copy-stale` pair on its heading.
