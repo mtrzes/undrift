@@ -409,6 +409,6 @@ What a clean selftest does not prove:
   through as a paragraph.
 - **One platform's export is tested.** Google Docs' Markdown export, taken through Drive, passed the parser gate on
   2026-12-11 on one real document and on two synthetic ones that are kept as test fixtures. No other platform is tested.
-  The selftest has run on one real export, on 2026-12-19, with a draft register its owner has not yet approved: no plant
-  was missed. [exporting.md](skills/undrift/references/exporting.md) says what that export does to a document and what
-  to check after an export.
+  The selftest has run on one real export, on 2026-12-19, with a draft register: no plant was missed.
+  [exporting.md](skills/undrift/references/exporting.md) says what that export does to a document and what to check
+  after an export.

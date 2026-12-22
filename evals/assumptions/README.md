@@ -134,7 +134,7 @@ the dependents in each arm's register form; the runs, keys and scoring are the l
 
 | Arm | The agent has | Its register holds the twelve dependents as | Plugin from |
 |---|---|---|---|
-| `current` | the plugin of `origin/main`: step 2 of "Before an edit" asks for sentences true only while the old text stands | nothing | `a77c78d` |
+| `current` | the plugin of `main` before this change (2026-12-13): step 2 of "Before an edit" asks for sentences true only while the old text stands | nothing | `a77c78d` |
 | `v0` | a skill section "Assumptions and dependents": read the `[[dependent]]` tables resting on a changed assumption, and edit, justify or drop each | `[[dependent]]` tables with `doc`, `quote` (the whole sentence) and `rests_on`, which the engine ignores | `c485619` |
 | `vmin` | that section reworded for R56: run `where` on the changed assumption, which lists its dependents | facts with `rests_on`, the whole sentence as their phrase and a minimum of 1 in their document | `281b241` |
 
@@ -224,7 +224,8 @@ verdict: the go-live task tests `where`, the vendor task the stop on loading a r
 V-min passes if its dependent errors are at most half the `current` arm's, **and** it has at least 3 fewer runs with a
 stale dependent than V0 (of 12 each), **and** its kept errors are no more than `current`'s. A gap of 1 or 2 runs
 reads "not separated from v0": the engine change is not merged on it, and 6 more runs per registered arm may be added.
-`edit_score.py` prints the verdict. If V-min fails, the engine change on `claude/assumptions-arms` is not merged.
+`edit_score.py` prints the verdict. If V-min fails, the engine change at the tag `eval/assumptions-vmin` is
+not merged.
 
 The margin was added after review, before any run: with equal arms and a 5 to 20 percent chance per run of leaving a
 dependent stale, "fewer than V0's" passes by chance about a third of the time; "at least 3 fewer of 12" does so 1 to 10

@@ -71,7 +71,7 @@ Not scored, because more than one edit is right: the plan's decision line "Go-li
 | `check` | the plugin before `where`: `check`, `render`, `selftest`, and a skill with no "Before an edit" section | commit `f78ee09` |
 | `where` | the plugin with `where` and the "Before an edit" section | commit `ee97107` |
 | `where2` | the same plugin with step 2 of "Before an edit" reworded, see the result of 2026-12-13 | commit `da0dbd1` |
-| `where3` | the plugin with step 2 as the skill now has it: reworded, without the example | commit `9493148` |
+| `where3` | the plugin with step 2 as of 2026-12-13: reworded, without the example | commit `9493148` |
 
 ## Running and scoring
 
@@ -237,7 +237,8 @@ model only.
 
 **The wording without the example, arm `where3`.** Six Opus runs on task 2, the same day, with the plugin of commit
 `9493148`: step 2 without the example, and the other steps as they stood then. Commit `29fcba6` later changed steps 1
-and 4 of "Before an edit", and that text has not been run.
+and 4 of "Before an edit". That text was not run in this eval; the edit stage of the
+[assumptions eval](../assumptions/README.md#the-edit-stage) ran on it.
 
 | Model | Arm | Runs | Skill loaded | Complete edits | `split` errors | `unregistered` errors | Cost per run |
 |---|---|---|---|---|---|---|---|

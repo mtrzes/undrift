@@ -179,11 +179,11 @@ What the code enforces. Each requirement here is code with tests, and grows the 
 ## Part B: the procedure
 
 What the skill asks of the agent. Each requirement here is SKILL.md text and adds no engine code beyond the commands
-Part A already names. The round is proved by the seeded-round eval (R38), run on the skill as of 2026-12-12. The lookup
+Part A already names. The round is proved by the seeded-round eval (R38), run on the skill as of 2026-12-11. The lookup
 before an edit (R53) is measured, with no pass threshold, by the large before-edit eval. Carrying dependents through an
 edit (R58, R60) is proved by the assumptions eval (R61), run on the skill as of 2026-12-15, from a complete register;
-finding them (R57) is not proved yet. Later changes to the skill were not run through either eval again. The scope
-step (R52) has no eval yet.
+finding them (R57) is not proved yet. Neither proof was run again on the skill as it was changed later. The scope step
+(R52) has no eval yet.
 
 - R2. An agent runs undrift once per editing round, in this order: fetch each copy from its destination and check it, so
   an edit made in a copy is seen before anything overwrites it; check the documents before editing; update the register

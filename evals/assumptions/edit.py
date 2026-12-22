@@ -20,8 +20,9 @@ from seed import PLANTS, generate, sentence
 
 HERE = Path(__file__).resolve().parent
 LARGE = HERE.parent / "before-edit-large" / "run.py"
-# The commit each arm's plugin is taken from: the plugin of origin/main; R57, R58 and R60 as skill text with
-# [[dependent]] tables the engine ignores; R56 built. The last two are tagged eval/assumptions-v0 and -vmin.
+# The commit each arm's plugin is taken from: the plugin of main before this change (2026-12-13); R57, R58
+# and R60 as skill text with [[dependent]] tables the engine ignores; R56 built. The last two are tagged
+# eval/assumptions-v0 and eval/assumptions-vmin.
 ARMS = {"current": "a77c78d", "v0": "c485619", "vmin": "281b241"}
 # Per task: the prompt before the large eval's ENDING, the assumption it changes, and the large eval's task whose edit
 # it includes (0: none).
