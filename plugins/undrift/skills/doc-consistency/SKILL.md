@@ -38,7 +38,7 @@ Where `uv` is missing or cannot start, run the script with `python3`, 3.11 or la
   `caught`, `missed` or `skipped`.
 - `where` prints what the register ties to a fact (`go-live`), an item (`questions.3`) or one paragraph
   (`ALIAS:LINE`): every place that states the fact, the item and every citation that lands on it, and the copies
-  that hold each place. It reads no copy. Run it before an edit: see "Before an edit".
+  that hold each place. It reads no copy.
 - `--no-copies`, on `check` and on `selftest`, reads the documents only and no copy file: for an edit outside a round.
 
 Every document and copy is read from `<alias>.md` in DIR. Without `--dir`, a document or copy whose `[[source]]` entry
@@ -66,8 +66,8 @@ change.
 
 ## The round
 
-Run one round per editing round, with the steps in this order. With no register yet, or when the user
-asks what is guarded, read [references/bootstrap.md](references/bootstrap.md) first.
+Run one round per editing round, in this order. With no register yet, or when the user asks what is guarded or in
+scope, read [references/bootstrap.md](references/bootstrap.md) first.
 
 Keep the round in a folder of its own in the user's project, such as `rounds/2026-12-10/`, and never in the undrift
 repository or plugin: these files can hold private text. `before/` holds the exports and fetched copies the round
@@ -87,9 +87,8 @@ note and, at the close, a copy of the register as `register.toml`, so
    for the user's answer on each item.
 3. **Edit, and update the register in the same round as any deliberate change.** Before applying an approved edit,
    export its document again to a scratch file outside the round folder and search it for the anchor as plain text,
-   ignoring case. The scratch export serves only this search and is not kept. The anchor must occur exactly once: with
-   none or several, stop and propose the edit again. Apply the edits with whatever tool reaches the source, then the
-   register additions and the approved register changes.
+   ignoring case. The anchor must occur exactly once: with none or several, stop and propose the edit again. Apply the
+   edits with whatever tool reaches the source, then the register additions and the approved register changes.
 4. **Check after editing.** Export every document again into the round folder, copy the fetched copies from `before/`
    beside them, and run `check REGISTER --dir <round>`. If the register changed, run `selftest REGISTER --dir <round>`:
    each changed entry must be `caught`, or a `missed` to leave alone. Diff each new export against its export in
@@ -101,11 +100,11 @@ note and, at the close, a copy of the register as `register.toml`, so
    the source first: export that document again and rerun the check. For each copy still to push, run
    `render REGISTER COPY_ID --dir <round>` and write its output to the destination with whatever tool reaches it.
 6. **Fetch each copy back and check it again.** Fetch every pushed copy from its destination into the round folder,
-   over the old one, and run `check REGISTER --dir <round>`. Check the fetched copy, never the payload you sent: only
-   the fetched copy shows what the destination changed. A `copy-stale` that remains may be the destination rewriting
-   text: compare the two blocks before proposing a copy rule. After applying a register change approved at this
-   step, make the register diff in section 4 of the note again and run `check` and `selftest` again with
-   `--dir <round>`: a copy that got a rule must come out `caught`. Last, copy the register into the folder.
+   over the old one, and run `check REGISTER --dir <round>`. Check the fetched copy, never the payload you sent. A
+   `copy-stale` that remains may be the destination rewriting text: compare the two blocks before proposing a copy
+   rule. After applying a register change approved at this step, make the register diff in section 4 of the note again
+   and run `check` and `selftest` again with `--dir <round>`: a copy that got a rule must come out `caught`. Last, copy
+   the register into the folder.
 
 ## Before an edit
 
@@ -135,12 +134,10 @@ outside one:
    expectation: a fact's new `value`; an item's new key phrase, status or number; for a renamed term, the old wording
    as a retired fact, so it cannot come back. Deleting or inserting an item in a numbered list moves every later
    number: run `where` on each later item, rewrite each citation it lists to the item's new number, and renumber the
-   register's items to match. Propose the whole change at once: a change of an approved register value needs the
-   user's approval, like the edit itself.
+   register's items to match. Propose the whole change at once, the register change included.
 4. **Edit, then check.** Apply the document edits and the register change together, then run `check`, and `selftest`
    when the register changed. Where step 1 read exports, export the documents again after the edit and name that
-   folder: the first export holds the text from before it. The check must end with no error and with no warning that
-   was not there before, `copy-stale` aside: a copy that holds a place you changed is stale until a round pushes it.
+   folder. The check must end with no error and with no warning that was not there before, `copy-stale` aside.
 
 A single edit outside a round keeps no round folder, writes no findings note and pushes no copy. Its check is
 `check REGISTER --no-copies` and its selftest `selftest REGISTER --no-copies`, unless the copies were fetched just
@@ -156,8 +153,8 @@ let the draft replace the document only when that check is clean.
 An **assumption** is a registered entry that other text rests on: an item (a working assumption, an open question, a
 decision) or a fact. A **dependent** is a sentence that is true, or makes sense, only while an assumption holds as
 registered, whether or not it cites it: "Training ends the Friday before the switch" rests on the go-live date and
-states no date. No search finds it, so the register keeps each one as a `[[dependent]]` table. The engine does not
-read these tables: they are yours to read and keep.
+states no date. No search finds it, so the register keeps each one as a `[[dependent]]` table, which the engine does
+not read.
 
 Before proposing one, read [references/register-schema.md](references/register-schema.md): it gives the table's shape
 and which dependents to register.
@@ -177,7 +174,7 @@ Your note to the user, kept in the round folder, with these sections in this ord
    and names an **anchor**: a plain-text substring of that paragraph, without Markdown syntax. The new paragraph
    changes only what the finding needs: any other rewording is a proposal of its own.
 3. **Register additions.** Every entry added this round, and every label, marker, reference or fact pattern with its
-   examples. After bootstrap these need no separate approval, and every one is listed here.
+   examples. After bootstrap these need no separate approval.
 4. **Register changes, each applied only on approval.** Anything else: a value, status, date, key phrase, heading,
    minimum, a copy rule (`[[copy.rule]]`, new or changed), a narrowed or replaced pattern, a removal. Show each as
    before and after, with the document text that prompted it and the occurrences that disagree. End the section with
@@ -189,8 +186,6 @@ Your note to the user, kept in the round folder, with these sections in this ord
 
 ## References
 
-- [references/bootstrap.md](references/bootstrap.md): read before settling the scope or writing a
-  first register, or when asked what is guarded.
 - [references/register-schema.md](references/register-schema.md): read before writing or changing a register entry,
   and when a run exits 2 with a message you cannot place.
 - [references/markdown-model.md](references/markdown-model.md): read before writing a pattern or a section heading,
