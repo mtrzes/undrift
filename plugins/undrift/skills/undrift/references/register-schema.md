@@ -4,7 +4,7 @@ The register is one TOML file in the user's project. The engine validates it and
 first failure stops the run with exit 2 and one message. Write a regex in single quotes, so a backslash stays one. A
 key or table the engine does not know is ignored silently (`[[facts]]`, `stauts`), so copy the names from this page. The
 `[[dependent]]` tables are the one exception the engine ignores on purpose: SKILL.md's "Assumptions and dependents"
-defines them, and only the agent reads them.
+says what they are, "Dependents" below gives their shape, and only the agent reads them.
 
 ## A complete register
 
@@ -126,6 +126,26 @@ nothing from it.
 
 Document aliases and the `id` of every section, list, reference, fact and copy share one namespace: a section and its
 list need different ids. A finding names an item `<list id>.<item id>`. `doc`, `of` and `in` name documents, not copies.
+
+## Dependents
+
+```toml
+[[dependent]]
+doc = "plan"                                    # the alias of the document that holds the sentence
+quote = "Training ends the Friday before"       # an exact substring of the sentence, found nowhere else
+rests_on = ["go-live"]                          # what it rests on: items as list.id, facts by id
+```
+
+**Register only what would mislead.** Propose a dependent only if a plausible change of its assumption would leave
+a reader who trusts the sentence with a wrong figure, a wrong action or a false belief, and that would matter to a
+decision. "The trip costs 900 in all" counts: the fare in it can change. "The low fare was a pleasant surprise"
+does not: it goes stale when the fare rises, but nobody decides anything by it. Keep such a sentence out of the
+register and out of the unproven observations. This limits what you register, never what you edit: when an edit
+makes any sentence false, its correction is part of that edit.
+
+A sentence that rests on another dependent is registered against the assumption underneath. A sentence that rests on
+something no entry holds gets that assumption proposed first, as an item or a fact; what cannot be registered goes in
+the unproven observations.
 
 ## Patterns
 

@@ -178,7 +178,7 @@ What the code enforces. Each requirement here is code with tests, and grows the 
 
 ## Part B: the procedure
 
-What the skill asks of the agent. Each requirement here is SKILL.md text and adds no engine code beyond the commands
+What the skill asks of the agent. Each requirement here is skill text and adds no engine code beyond the commands
 Part A already names. The round is proved by the seeded-round eval (R38), run on the skill as of 2026-12-11. The lookup
 before an edit (R53) is measured, with no pass threshold, by the large before-edit eval. Carrying dependents through an
 edit (R58, R60) is proved by the assumptions eval (R61), run on the skill as of 2026-12-15, from a complete register;
@@ -280,8 +280,9 @@ finding them (R57) is not proved yet. Neither proof was run again on the skill a
 - R32. The round procedure lives once, in the plugin's `SKILL.md`, which Claude Code and Codex install natively. An
   agent without plugin support reads the same file from a checkout; an `AGENTS.md` or editor rule holds only a one-line
   pointer to it.
-- R33. The register schema reference and the instructions for exporting common sources to Markdown (R5) sit beside
-  `SKILL.md` as references. A small runnable example with two documents and one copy lives in `examples/`.
+- R33. The register schema reference, the scope and bootstrap steps (R52, R14), and the instructions for exporting
+  common sources to Markdown (R5) sit beside `SKILL.md` as references. A small
+  runnable example with two documents and one copy lives in `examples/`.
 - R34. Licensed under Apache-2.0. Public on GitHub under mtrzes.
 - R27. The README states the limit plainly: a paraphrase that triggers no warning goes uncaught.
 - R35. Withdrawn.

@@ -10,6 +10,14 @@ say about themselves: which items exist, which facts repeat and with what value,
 live elsewhere. The **engine** reads Markdown exports and reports every place where the documents disagree with the
 register. It is deterministic: you do the reading, the proposing and, on approval, the editing.
 
+## Hard rules
+
+- Write to a document or a copy only after the user approved that item. The engine writes to nothing.
+- Never clear a mismatch by changing an approved register value on your own: it is a register change.
+- The scope is the user's: add a `[[source]]` or an `[[excluded]]` entry, or remove one, only on the user's word.
+- A clean check proves the registered expectations hold, not that the documents agree: a paraphrase that matches no
+  pattern and trips no minimum goes uncaught. Say so when you report a clean round.
+
 ## The engine
 
 The engine is `../../scripts/undrift.py`, relative to this skill's folder. Run it through uv:
@@ -47,10 +55,15 @@ could not be placed in the document. Its fix is a document edit or a change of t
 either needs approval. A `missed` entry is usually a pattern that can match only its registered value, a reference
 pattern too narrow to match another id, or a copy rule that swallows the difference.
 
+A `fact-thin` warning means a document holds fewer occurrences of a fact than its minimum: the wording slipped past the
+patterns, or the statement is gone. Find the reworded occurrence; the warning lists the lines that did match. Add a
+`[[fact.pattern]]` with examples for it. A statement removed on purpose calls for a lower minimum, which is a register
+change.
+
 ## The round
 
-Run one round per editing round, with the steps in this order. With no register yet, settle the scope and
-bootstrap first.
+Run one round per editing round, with the steps in this order. With no register yet, or when the user
+asks what is guarded, read [references/bootstrap.md](references/bootstrap.md) first.
 
 Keep the round in a folder of its own in the user's project, such as `rounds/2026-12-10/`, and never in the undrift
 repository or plugin: these files can hold private text. `before/` holds the exports and fetched copies the round
@@ -138,64 +151,14 @@ registered, whether or not it cites it: "Training ends the Friday before the swi
 states no date. No search finds it, so the register keeps each one as a `[[dependent]]` table. The engine does not
 read these tables: they are yours to read and keep.
 
-```toml
-[[dependent]]
-doc = "plan"                                    # the alias of the document that holds the sentence
-quote = "Training ends the Friday before"       # an exact substring of the sentence, found nowhere else
-rests_on = ["go-live"]                          # what it rests on: items as list.id, facts by id
-```
+Before proposing one, read [references/register-schema.md](references/register-schema.md): it gives the table's shape
+and which dependents to register.
 
 - **Find them by reading.** At bootstrap, and in step 2 of "Before an edit", read the documents for assumptions and
-  dependents yourself, never with a pattern over prose, and propose each dependent as a register addition. A sentence
-  that rests on another dependent is registered against the assumption underneath. A sentence that rests on
-  something no entry holds gets that assumption proposed first, as an item or a fact; what cannot be registered goes
-  in the unproven observations.
-- **Register only what would mislead.** Propose a dependent only if a plausible change of its assumption would leave
-  a reader who trusts the sentence with a wrong figure, a wrong action or a false belief, and that would matter to a
-  decision. "The trip costs 900 in all" counts: the fare in it can change. "The low fare was a pleasant surprise"
-  does not: it goes stale when the fare rises, but nobody decides anything by it. Keep such a sentence out of the
-  register and out of the unproven observations. This limits what you register, never what you edit: when an edit
-  makes any sentence false, its correction is part of that edit.
+  dependents yourself, never with a pattern over prose, and propose each dependent as a register addition.
 - **Carry them through an edit.** When an edit changes an assumption, read every `[[dependent]]` whose `rests_on`
   names it. For each one, propose an anchored edit of its sentence, say why it still holds, or propose dropping it.
   The edit's register change updates the table's `quote` to the new sentence, or removes the table with the sentence.
-
-## Scope
-
-What undrift guards is the user's decision. Settle it before bootstrap, and again when the user asks what is
-guarded or a listing shows a file with no decision.
-
-1. **List what the source holds**, with whatever tool reaches it: a file listing in a repository, a folder listing
-   on a drive. Show one table, the folders first with their file counts, then the files of each folder the user
-   wants opened:
-
-   | Location | Files | Format | Last change | State | Notes |
-   |---|---|---|---|---|---|
-
-   The state is `in`, `out` with its reason, or `undecided`. It comes from the register's `[[source]]` and
-   `[[excluded]]` entries; with no register, everything is undecided.
-2. **Note what you see, and decide nothing.** A build configuration beside the files, a deprecation notice, a format
-   the engine cannot read (anything but Markdown: see [references/exporting.md](references/exporting.md)) go in the
-   notes column. Do not propose what is in or out.
-3. **Record the user's answer in the register.** Each document that is in gets a `[[source]]` entry with its alias and
-   its `path`, a local Markdown file the engine reads in place, or its `at`, any other location, which you export
-   from. Each thing left out gets an `[[excluded]]` entry with `at` and `why`; a whole folder is one entry.
-4. A file that is neither in nor excluded stays `undecided` and shows as such in every later listing. Bootstrap
-   covers only what is in.
-
-## Bootstrap
-
-1. Make the first round folder, with no `before/`. Export the documents and fetch the copies into it; read them all.
-   A copy not yet at its destination starts as an empty `<id>.md`, so the engine loads and `render` prints its text.
-2. Propose register entries grouped by kind, in this order: item lists (with their sections and reference patterns),
-   facts, decisions, retired wording, copies, dependents (see "Assumptions and dependents"). Show the document text
-   each entry comes from. Where occurrences of a fact disagree, show them and ask which value is canonical.
-3. The user confirms each group and can remove single entries. Write only what was confirmed.
-4. Run `check REGISTER --dir <round>` until the register loads, then `selftest REGISTER --dir <round>` until every
-   entry is `caught` or its `skipped` reason is one the user accepts: that proves the register fires on the documents.
-5. Propose a short convention note for each document, added only on approval: ids never change, a new item goes at
-   the end, an answered item stays in place with its marker, and a reference names its target.
-6. Copy the confirmed register into the round folder: the next round diffs its register against this copy.
 
 ## The findings note
 
@@ -216,24 +179,10 @@ Your note to the user, kept in the round folder, with these sections in this ord
 6. **Unproven observations.** What your own reading noticed and no pattern can express. They carry no severity, never
    block the round, and stay out of section 1.
 
-## `fact-thin`
-
-A `fact-thin` warning means a document holds fewer occurrences of a fact than its minimum: the wording slipped past the
-patterns, or the statement is gone. The engine runs no model pass, so the search is yours: find the reworded
-occurrence; the warning lists the lines that did match. Add a `[[fact.pattern]]` with examples for it, and let `check`
-and `selftest` prove it. A statement removed on purpose calls for a lower minimum, which is a register change. Anything
-else you notice splits the same way: a register entry if a pattern can express it, else an unproven observation.
-
-## Hard rules
-
-- Write to a document or a copy only after the user approved that item. The engine writes to nothing.
-- Never clear a mismatch by changing an approved register value on your own: it is a register change.
-- The scope is the user's: add a `[[source]]` or an `[[excluded]]` entry, or remove one, only on the user's word.
-- A clean check proves the registered expectations hold, not that the documents agree: a paraphrase that matches no
-  pattern and trips no minimum goes uncaught. Say so when you report a clean round.
-
 ## References
 
+- [references/bootstrap.md](references/bootstrap.md): read before settling the scope or writing a
+  first register, or when asked what is guarded.
 - [references/register-schema.md](references/register-schema.md): read before writing or changing a register entry,
   and when a run exits 2 with a message you cannot place.
 - [references/markdown-model.md](references/markdown-model.md): read before writing a pattern or a section heading,

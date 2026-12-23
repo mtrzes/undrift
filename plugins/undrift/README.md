@@ -94,6 +94,7 @@ working exploit, and never paste private document text; a made-up example that s
 ## References
 
 - [SKILL.md](skills/undrift/SKILL.md), the procedure an agent runs
+- [bootstrap.md](skills/undrift/references/bootstrap.md), how to settle the scope and write the first register
 - [register-schema.md](skills/undrift/references/register-schema.md)
 - [markdown-model.md](skills/undrift/references/markdown-model.md)
 - [exporting.md](skills/undrift/references/exporting.md), how to export each source to Markdown
