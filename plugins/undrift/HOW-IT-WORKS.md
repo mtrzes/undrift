@@ -2,10 +2,10 @@
 
 undrift checks edited Markdown documents against a register and reports every place where they disagree with it.
 This page describes what the engine does today. [README.md](README.md) has the install steps,
-[SKILL.md](skills/undrift/SKILL.md) the procedure an agent runs,
-[register-schema.md](skills/undrift/references/register-schema.md) every register key, and
-[markdown-model.md](skills/undrift/references/markdown-model.md) how Markdown becomes blocks. An id in brackets, such
-as [R30], names the requirement a behaviour implements, in
+[SKILL.md](skills/doc-consistency/SKILL.md) the procedure an agent runs,
+[register-schema.md](skills/doc-consistency/references/register-schema.md) every register key, and
+[markdown-model.md](skills/doc-consistency/references/markdown-model.md) how Markdown becomes blocks. An id in brackets,
+such as [R30], names the requirement a behaviour implements, in
 [REQUIREMENTS.md](https://github.com/mtrzes/undrift/blob/main/REQUIREMENTS.md).
 
 ## Shape
@@ -110,9 +110,10 @@ config  section-missing decision-log       plan
 
 ## Blocks, sections and items
 
-A document is a flat list of blocks [R41]. [markdown-model.md](skills/undrift/references/markdown-model.md) defines
-the kinds, each block's `line`, `text` and `plain`, list numbering, sections and extent, and
-[register-schema.md](skills/undrift/references/register-schema.md#patterns) where each kind of pattern is matched.
+A document is a flat list of blocks [R41]. [markdown-model.md](skills/doc-consistency/references/markdown-model.md)
+defines the kinds, each block's `line`, `text` and `plain`, list numbering, sections and extent, and
+[register-schema.md](skills/doc-consistency/references/register-schema.md#patterns) where each kind of pattern is
+matched.
 
 A list's items are found below its section's heading, by the list's `kind` [R15]:
 
@@ -131,7 +132,7 @@ still matches; a regex marker matches the body as written.
 
 ## Patterns and comparison
 
-[register-schema.md](skills/undrift/references/register-schema.md#patterns) defines phrases, regexes, the three
+[register-schema.md](skills/doc-consistency/references/register-schema.md#patterns) defines phrases, regexes, the three
 placeholders and the examples each pattern carries [R11, R12]. What it leaves to this page:
 
 - **One form on both sides.** A captured value and the register value it is compared with both go through
@@ -411,10 +412,10 @@ What a clean selftest does not prove:
   backticks still open a code span. A line's trailing backslash is dropped as a hard break. Where a quote starts or
   ends is not read: a quoted line straight after a paragraph joins it, two quoted lists with only a blank line
   between them count on as one, and a fence opened inside a quote runs to a closing fence, its code lines losing a
-  leading `>` of their own. [markdown-model.md](skills/undrift/references/markdown-model.md) lists what falls
+  leading `>` of their own. [markdown-model.md](skills/doc-consistency/references/markdown-model.md) lists what falls
   through as a paragraph.
 - **One platform's export is tested.** Google Docs' Markdown export, taken through Drive, passed the parser gate on
   2026-12-11 on one real document and on two synthetic ones that are kept as test fixtures. No other platform is tested.
   The selftest has run on one real export, on 2026-12-19, with a draft register: no plant was missed.
-  [exporting.md](skills/undrift/references/exporting.md) says what that export does to a document and what to check
-  after an export.
+  [exporting.md](skills/doc-consistency/references/exporting.md) says what that export does to a document and what to
+  check after an export.

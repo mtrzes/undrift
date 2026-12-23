@@ -69,7 +69,7 @@ uv run --no-project --no-config --script plugins/undrift/scripts/undrift.py chec
 ## Documentation
 
 - [Plugin README](plugins/undrift/README.md): commands, options, exit codes.
-  [SKILL.md](plugins/undrift/skills/undrift/SKILL.md): the procedure the agent runs.
+  [SKILL.md](plugins/undrift/skills/doc-consistency/SKILL.md): the procedure the agent runs.
 - [HOW-IT-WORKS.md](plugins/undrift/HOW-IT-WORKS.md): every check, finding code and known limit.
   [REQUIREMENTS.md](REQUIREMENTS.md): the contract and non-goals. [docs/adr/](docs/adr/): the design.
 - Evals: [the round](evals/seeded-round/README.md), passed on Claude Code and Codex;

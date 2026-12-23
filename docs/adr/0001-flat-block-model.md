@@ -16,8 +16,8 @@ standard library only under a line budget ([ADR 0008](0008-line-budget.md)).
 ## Decision
 - `blocks.parse` is one pass over lines, with no inline tree. A document is a list of
   `Block(kind, line, level, n, text, plain)`.
-  [markdown-model.md](../../plugins/undrift/skills/undrift/references/markdown-model.md) defines the model, and agents
-  write patterns against it.
+  [markdown-model.md](../../plugins/undrift/skills/doc-consistency/references/markdown-model.md) defines the model, and
+  agents write patterns against it.
 - There are five kinds: `heading` (ATX only), `para`, `item`, `row` and `text` (a fenced code block). Anything else
   falls through as a `para`, which is still matched and compared (R41).
 - `text` keeps inline markup and link destinations; `plain` removes them. Every pattern and key phrase matches

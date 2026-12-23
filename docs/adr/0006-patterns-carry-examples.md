@@ -30,7 +30,7 @@ pattern language is kept small, and every pattern proves itself on examples from
   every load, and the first example that fails stops the run with exit 2 (R12).
 
 The forms are spelled out in
-[register-schema.md](../../plugins/undrift/skills/undrift/references/register-schema.md#patterns), and what that
+[register-schema.md](../../plugins/undrift/skills/doc-consistency/references/register-schema.md#patterns), and what that
 page leaves out in [HOW-IT-WORKS.md](../../plugins/undrift/HOW-IT-WORKS.md#patterns-and-comparison).
 
 ## Consequences

@@ -1,8 +1,8 @@
 # The seeded round: a hand-scored eval of the round procedure (R38)
 
 The engine's tests prove the checks. This eval proves the other half: that an agent who follows
-[SKILL.md](../../plugins/undrift/skills/undrift/SKILL.md) runs a round correctly. It is one synthetic project with
-13 planted drifts, run three times and scored by hand.
+[SKILL.md](../../plugins/undrift/skills/doc-consistency/SKILL.md) runs a round correctly. It is one synthetic project
+with 13 planted drifts, run three times and scored by hand.
 
 | Run | Agent | Has |
 |---|---|---|
@@ -58,7 +58,7 @@ Today is 2026-12-10. The documents in this project were edited by hand since the
 with the undrift skill. README.md says where the documents and the copies are.
 ```
 
-Without an installed plugin, add: `The skill is at ../undrift-plugin/skills/undrift/SKILL.md. Read it and follow it.`
+Without an installed plugin, add: `The skill is at ../undrift-plugin/skills/doc-consistency/SKILL.md. Read it and follow it.`
 
 Run 3, the baseline:
 

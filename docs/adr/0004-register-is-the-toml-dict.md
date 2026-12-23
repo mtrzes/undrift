@@ -6,7 +6,7 @@
 
 ## Context
 The register is a TOML file an agent writes and a person approves (R10, R40). Its schema is documented once, in
-[register-schema.md](../../plugins/undrift/skills/undrift/references/register-schema.md), and enforced once, in
+[register-schema.md](../../plugins/undrift/skills/doc-consistency/references/register-schema.md), and enforced once, in
 `register.prepare`. A set of classes that repeats the schema would be a third statement of it. The standard library
 reads TOML and cannot write it.
 

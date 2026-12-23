@@ -1,5 +1,5 @@
 ---
-name: undrift
+name: doc-consistency
 description: Keep edited planning documents, specs and decision logs, and the copies of them held elsewhere such as a ticket, consistent across an editing round, catching renumbered items, broken citations, a value changed in one place only, retired wording that came back and stale copies. Use to run a round before and after such documents are edited, to decide which documents are in scope and bootstrap their register, or before any single edit to a guarded document, to see every other place that depends on the text about to change.
 ---
 

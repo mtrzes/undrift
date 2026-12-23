@@ -10,7 +10,7 @@ import pytest
 from support import ROOT, SCRIPTS, UNDRIFT, bounded
 
 PLUGIN = ROOT / "plugins" / "undrift"
-SKILL = PLUGIN / "skills" / "undrift" / "SKILL.md"
+SKILL = PLUGIN / "skills" / "doc-consistency" / "SKILL.md"
 ENGINE = "../../scripts/undrift.py"  # the engine as SKILL.md's command lines name it, relative to the skill's folder
 # ADR 0003: all a pure module may import, besides the other pure modules.
 ALLOWED = {"re", "difflib", "collections", "unicodedata"}
