@@ -1,6 +1,6 @@
 {
   "name": "undrift",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Keep edited documents consistent: before an edit, list every tracked place that depends on the text; after it, catch what drifted with a deterministic check, and let your agent propose the fixes.",
   "author": {
     "name": "Michal Trzesimiech",

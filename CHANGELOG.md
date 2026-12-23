@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.4 - 2026-12-24
 
 - `{value}` reads a space-grouped number whole, so `5 000,50` and `5 000/month` no longer pass as `5 000`, and
   `{value} days` reads `120` in "within 120 days". It no longer takes a word before the number: a register whose

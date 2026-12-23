@@ -18,7 +18,7 @@ import checks  # noqa: E402
 import register  # noqa: E402
 import selftest  # noqa: E402
 
-VERSION = "0.1.3"
+VERSION = "0.1.4"
 TOTALS = {"error": "error", "warning": "warning", "config": "configuration error"}
 OUTCOMES = ("caught", "missed", "skipped")
 
