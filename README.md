@@ -50,8 +50,8 @@ error.
 
 ## Install
 
-The engine needs [`uv`](https://docs.astral.sh/uv/), which fetches Python 3.11 or later, and nothing else.
-Without `uv`, Python 3.11 or later runs it too.
+The engine needs [`uv`](https://docs.astral.sh/uv/), which fetches Python 3.11 or later, or your own Python 3.11 or
+later, and nothing else.
 
 ```text
 /plugin marketplace add mtrzes/undrift            # Claude Code
