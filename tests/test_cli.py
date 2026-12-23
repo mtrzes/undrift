@@ -105,6 +105,15 @@ def test_bad_register_exits_2_with_one_message(tmp_path):
     )
 
 
+def test_number_in_the_register_keeps_its_last_zero(tmp_path):
+    fact = 'id = "python"\nvalue = 3.10\n[[fact.pattern]]\nphrase = "Python {value}"\n'
+    example = 'match = [{ text = "Python 3.9", captures = "3.9" }]\n'
+    write(tmp_path, 'schema_version = 1\ndocuments = ["plan"]\n[[fact]]\n' + fact + example)
+    (tmp_path / "plan.md").write_text("It runs on Python 3.10.\n")
+    code, out, err = run("check", "register.toml", cwd=tmp_path)
+    assert (code, err) == (0, ""), out
+
+
 def test_register_that_is_not_toml_exits_2(tmp_path):
     write(tmp_path, "schema_version = \n")
     code, out, err = run("check", "register.toml", cwd=tmp_path)

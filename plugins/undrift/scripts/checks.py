@@ -123,13 +123,12 @@ def check_ids(reg, docs):
 
 
 def check_refs(reg, docs):
-    found = []
+    found, homes = [], {lst["id"]: (lst, home_items(reg, docs, lst)) for lst in reg.get("list", [])}
     for alias in reg.get("documents", []):  # citations are read in documents only, never in a copy
         hits = _matches(reg.get("reference", []), docs[alias])
         for hit in hits:
             ref = hit.pattern
-            lst = next(lst for lst in reg["list"] if lst["id"] == ref["list"])
-            home = home_items(reg, docs, lst)
+            lst, home = homes[ref["list"]]
             if not home:
                 continue
             targets = landed(reg, lst, {item.id for item in home[1]}, hit)

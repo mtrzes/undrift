@@ -257,6 +257,8 @@ def test_sections(heading, expected):
         ("1. a\n   - x\n\n   more\n2. b", 1, 2),
         ("1. a\n   - x\n## H\n   - y", 0, 2),
         ("1. a\n2. b\n   - x", 1, 3),
+        ("| a |\n- x", 0, 1),
+        ("a\n- x", 0, 2),
     ],
 )
 def test_extent(markdown, index, expected):

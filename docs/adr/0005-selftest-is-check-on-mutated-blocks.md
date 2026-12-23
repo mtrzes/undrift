@@ -17,10 +17,10 @@ finding, which a selftest cannot attribute to an entry.
   check.
 - A plant changes parsed blocks in memory and returns new lists. Nothing is written to disk, and the caller's
   documents stay as parsed (R36).
-- Every finding names exactly one register entry and is a hashable value. What a plant added is the set difference
+- Every finding names exactly one register entry and is a hashable value. What a plant added is the multiset difference
   between its run's findings and those of the unplanted run.
 - A plant is caught only by a new finding of severity `error` that names its entry. A finding the unplanted run
-  already had proves nothing, and a warning never fails a check.
+  already had proves nothing, unless the plant adds a second one equal to it, and a warning never fails a check.
 - The plants, each the simplest drift its check reads: a registered item is removed with its extent; a fact's
   capture is changed, once per pattern that has an occurrence; a retired pattern's own first example comes back; a
   reference's first citation is pointed at an id no item holds; a copy gets a marker word on every block that is not

@@ -1,7 +1,7 @@
 """The mutation selftest (R36): the check run again on documents with a drift planted for each register entry. Pure."""
 
 import re
-from collections import namedtuple
+from collections import Counter, namedtuple
 
 import blocks
 import checks
@@ -15,7 +15,7 @@ NO_SECTION = "the section did not resolve"
 
 
 def selftest(reg, docs):
-    base, plants = set(checks.check(reg, docs)), []
+    base, plants = Counter(checks.check(reg, docs)), []
     items = [(lst, item) for lst in reg.get("list", []) for item in lst["items"]]
     planted = [(f"{lst['id']}.{item['id']}", plant_item(reg, docs, lst, item)) for lst, item in items]
     for table, plant in (("fact", plant_fact), ("reference", plant_ref), ("copy", plant_copy)):
@@ -27,7 +27,7 @@ def selftest(reg, docs):
         codes, lost = set(), []
         for mutated, wanted in runs:
             # Only what the plant added counts, and only an error: a warning never fails a check, so it catches nothing.
-            found = set(checks.check(reg, mutated)) - base
+            found = Counter(checks.check(reg, mutated)) - base
             new = [finding for finding in found if finding.entry == entry and finding.severity == "error"]
             codes |= {finding.code for finding in new}
             # Each wanted line needs a new error of its own; None stands for a new error at any line.
@@ -55,11 +55,11 @@ def plant_item(reg, docs, lst, item):
 def plant_fact(reg, docs, fact):
     aliases, runs, reason = reg.get("documents", []), [], "no occurrence in any document"
     for table in fact["pattern"]:  # one run per pattern, so a blind pattern cannot hide behind a live one
-        wanted = {None: f'pattern "{table.get("phrase") or table["regex"]}"'}
+        label = f'pattern "{table.get("phrase") or table["regex"]}"'
         if fact.get("retired") and aliases:
             # Retired wording has no occurrence to change, so the pattern's first match example comes back.
             back = blocks.parse(table["match"][0]["text"])
-            runs.append(({**docs, aliases[0]: docs[aliases[0]] + back}, wanted))
+            runs.append(({**docs, aliases[0]: docs[aliases[0]] + back}, {None: label}))
         elif first := _first(table, reg, docs):
             # The last digit goes up by one, 9 to 0 so the value keeps its length; a value with no digit is reversed.
             bumped, digits = LAST_DIGIT.subn(lambda digit: str((int(digit[0]) + 1) % 10), first[2][1])
@@ -67,7 +67,7 @@ def plant_fact(reg, docs, fact):
             if register.capture(table, new, reg) == register.capture(table, first[2][1], reg):
                 reason = "its value has no digit and reads the same reversed"
             else:
-                runs.append((_swap(docs, *first, new), wanted))
+                runs.append((_swap(docs, *first, new), {None: f'{label}, planted "{new}"'}))
     return runs or reason
 
 
@@ -82,7 +82,7 @@ def plant_ref(reg, docs, ref):
         taken, new = {register.capture(ref, item.id, reg) for item in home[1]}, first[2][1] + "0"
         while register.capture(ref, new, reg) in taken:
             new += "0"
-    return [(_swap(docs, *first, new), {None: "this reference"})]
+    return [(_swap(docs, *first, new), {None: f'this reference, planted "{new}"'})]
 
 
 def plant_copy(reg, docs, copy):

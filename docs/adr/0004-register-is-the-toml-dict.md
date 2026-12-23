@@ -17,7 +17,7 @@ reads TOML and cannot write it.
 - A key or table `prepare` does not read is left alone and not refused.
 - Blocks, findings, matches, items and plants are `collections.namedtuple` values. They are immutable, compare by
   value and print readably in a failing test, and `_replace` is the whole mutation mechanism.
-- Findings, blocks, items and plants also hash by value, which the selftest's set difference needs
+- Findings, blocks, items and plants also hash by value, which the selftest's multiset difference needs
   ([ADR 0005](0005-selftest-is-check-on-mutated-blocks.md)). A match carries its pattern table, a dict, so it is
   compared and never hashed.
 - Parsed documents are `{alias: [Block]}`, for documents and copies alike. The register says which alias is which.

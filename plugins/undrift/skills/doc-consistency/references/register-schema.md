@@ -166,9 +166,11 @@ block's own text.
   say it; a copy rule has no other form.
 - **`{id}`** matches an id that starts on a digit, such as `2` (`2.1` and `2a` are captured whole, so they cite no
   item `2`); an id that starts otherwise, such as `F3`, needs a regex.
-- **`{value}`** matches one token that holds a word character, and digit triplets after it (`1 000`). Brackets, quotes
-  and punctuation are trimmed from the edges of the capture and of the register's `value`; a sign (`%`, `#`, a
-  currency) stays. Whitespace is removed, so `1 000` equals `1000`; commas and dots stay, so `1,000` does not.
+- **`{value}`** matches one token that holds a word character, or a space-grouped number with what is attached to it
+  (`1 000`, `5 000,50`, `5 000/month`). It takes no word before the number: for `EUR 100`, write `fee of EUR {value}`
+  and the value `100`. Brackets, quotes and punctuation are trimmed from the edges of the capture and of the
+  register's `value`; a sign (`%`, `#`, a currency) stays. Whitespace is removed, so `1 000` equals `1000`; commas and
+  dots stay, so `1,000` does not.
 - **`{date}`** matches an ISO date; with `date_order` also `3.11.2026`, `3/11/2026` and `3-11-2026`, read in that
   order; with `months` also `3 November 2026` and `3. Nov. 2026`, in any case. Years have four digits. It is compared
   as `YYYY-MM-DD`, so write the register's `value` that way. A date that does not exist stays as written and mismatches.

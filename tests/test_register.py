@@ -321,6 +321,8 @@ SEMANTICS = [
     ("{id} takes no word", {"phrase": "question {id}"}, {}, "the question is whether", None),
     ("{value} leaves sentence punctuation", {"phrase": "within {value}"}, {}, "paid within 30.", "30"),
     ("{value} takes digit triplets", {"phrase": "within {value} days"}, {}, "within 1 000 days", "1000"),
+    ("{value} keeps the decimals of a grouped number", {"phrase": "fee of {value}"}, {}, "fee of 5 000,50", "5000,50"),
+    ("{value} takes no word before its number", {"phrase": "{value} days"}, {}, "within 120 days", "120"),
     ("{value} keeps a percent sign", {"phrase": "fee of {value}"}, {}, "a fee of 2.5%, due", "2.5%"),
     ("{value} keeps a currency sign", {"phrase": "fee of {value}"}, {}, "a fee of \u20ac30", "\u20ac30"),
     ("{value} leaves parentheses", {"phrase": "{value} days"}, {}, "(30 days)", "30"),

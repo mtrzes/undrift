@@ -74,7 +74,7 @@ OUTCOMES = [
         "a blind second pattern is not hidden by the live first one",
         lambda raw: raw["fact"][0]["pattern"][1].update(regex="deadline of (30) days"),
         {},
-        [Plant("payment-deadline", "missed", 'no new error for pattern "deadline of (30) days"')],
+        [Plant("payment-deadline", "missed", 'no new error for pattern "deadline of (30) days", planted "31"')],
     ),
     (
         "a retired fact with one live and one blind pattern",
@@ -86,7 +86,7 @@ OUTCOMES = [
         "a reference pattern too narrow for the planted id reads 20 as item 2",
         lambda raw: raw.update(reference=[{"id": "cites-question", "list": "questions", **NARROW}]),
         {},
-        [Plant("cites-question", "missed", "no new error for this reference")],
+        [Plant("cites-question", "missed", 'no new error for this reference, planted "20"')],
     ),
     (
         "a reference pattern that matches no citation",
@@ -135,13 +135,19 @@ OUTCOMES = [
         {"plan": ("within 30 days", "within a month")},
         [],
     ),
-    # The two rows below start from findings that already name the entry: only what the plant adds counts.
+    # The three rows below start from findings that already name the entry: only what the plant adds counts.
     ("a citation that is already broken is still caught", None, {"plan": ("as question 2.", "as question 7.")}, []),
+    (
+        "a planted finding equal to one already there is still caught",
+        None,
+        {"plan": ("within 30 days", "within 30 days, not within 31 days,")},
+        [],
+    ),
     (
         "a blind pattern stays missed when the fact already mismatches elsewhere",
         lambda raw: raw["fact"][0]["pattern"][1].update(regex="deadline of (30) days"),
         {"summary": ("within **30** days", "within **14** days")},
-        [Plant("payment-deadline", "missed", 'no new error for pattern "deadline of (30) days"')],
+        [Plant("payment-deadline", "missed", 'no new error for pattern "deadline of (30) days", planted "31"')],
     ),
 ]
 
@@ -170,7 +176,8 @@ def test_plant_fact_changes_the_capture_of_the_first_occurrence(written, planted
     reg = prepared()
     runs = selftest.plant_fact(reg, docs(plan=("within 30 days", f"within {written} days")), reg["fact"][0])
     # The first pattern's run holds the planted value, and wants an error at any line.
-    assert (runs[0][0]["plan"][2].plain, runs[0][1]) == (TERMS.format(planted), {None: 'pattern "within {value} days"'})
+    wanted = {None: f'pattern "within {{value}} days", planted "{planted}"'}
+    assert (runs[0][0]["plan"][2].plain, runs[0][1]) == (TERMS.format(planted), wanted)
 
 
 def cited(reg, list_id, regex, **edits):

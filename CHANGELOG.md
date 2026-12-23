@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- `{value}` reads a space-grouped number whole, so `5 000,50` and `5 000/month` no longer pass as `5 000`, and
+  `{value} days` reads `120` in "within 120 days". A register whose `fee of {value}` holds the value `EUR 100` is now
+  refused: write `fee of EUR {value}` and the value `100`.
+- Fixed: a deleted last table row went unreported when a list right after the table repeated its key phrase.
+- Fixed: an unquoted decimal in the register keeps its last zero, so `value = 3.10` is not read as `3.1`.
+- `selftest` counts a planted finding that equals one already there, and a `missed` fact or reference shows the text it
+  planted.
+
 ## 0.1.3 - 2026-12-23
 
 - The skill is now `undrift:doc-consistency`, so Codex, which lists skills by name only, can tell what it is for. The

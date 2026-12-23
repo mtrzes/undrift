@@ -46,8 +46,9 @@ Each block has a `line` (where it starts, as findings cite it), a `level` and tw
 - A **section** is a heading and every block up to the next heading of the same or a shallower level. The register
   names it by heading text, compared with the heading's `plain` regardless of case and whitespace runs. Numbers stay:
   `## 2. Open questions` is not `Open questions`.
-- The **extent** of a block is what belongs to it. For a heading, its section. For any other block, the blocks after it
-  with a greater level, stopping at a heading: an item's extent is its nested items and indented paragraphs.
+- The **extent** of a block is what belongs to it. For a heading, its section. For a row, nothing. For any other block,
+  the blocks after it with a greater level, stopping at a heading: an item's extent is its nested items and indented
+  paragraphs.
 
 ## Copies
 

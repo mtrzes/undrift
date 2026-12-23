@@ -122,7 +122,7 @@ def extent(blocks, i):
         if head.kind == "heading":
             if block.kind == "heading" and block.level <= head.level:
                 return j
-        elif block.kind == "heading" or block.level <= head.level:
+        elif head.kind == "row" or block.kind == "heading" or block.level <= head.level:
             return j
     return len(blocks)
 
