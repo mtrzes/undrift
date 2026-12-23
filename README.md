@@ -11,7 +11,7 @@ came back, and stale copies.
 It ships as one plugin for Claude Code and Codex, whose skill runs the procedure and proposes each fix for your
 approval. The engine never writes to a document.
 
-**Status:** version 0.1.2. undrift reads each document as Markdown: hand-written Markdown and Google Docs' Markdown
+**Status:** version 0.1.3. undrift reads each document as Markdown: hand-written Markdown and Google Docs' Markdown
 export are tested, and no other export is yet. undrift checks consistency with the register, not truth: a paraphrase
 that no pattern matches and that triggers no warning goes uncaught, before an edit and after it.
 

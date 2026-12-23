@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.3 - 2026-12-23
+
+- The skill is now `undrift:doc-consistency`, so Codex, which lists skills by name only, can tell what it is for. The
+  plugin is still called undrift, and "use undrift" works as before. `/undrift:undrift` and `$undrift:undrift` no longer
+  work.
+- The skill's main file is about a fifth shorter. How to settle the scope and write the first register moved to a
+  reference the agent reads when it needs it, `references/bootstrap.md`. The engine is unchanged.
+
 ## 0.1.2 - 2026-12-22
 
 - The plugin's README opens with what undrift is for, and gains three prompts to try, a statement of what the plugin

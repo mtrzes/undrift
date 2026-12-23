@@ -78,7 +78,7 @@ resolve. A command line the parser refuses also exits 2.
 ## The report
 
 ```text
-undrift 0.1.2
+undrift 0.1.3
 register.toml: schema 1, 2 documents, 1 copy
 
 error   fact-mismatch   payment-deadline   plan:8
@@ -283,7 +283,7 @@ section and the copies of it cannot be found, so a list would be short without s
 `where examples/round/register.toml plan:17`, on the repository's example round, prints the item the line holds:
 
 ```text
-undrift 0.1.2
+undrift 0.1.3
 item    questions.2        key "cut-over date"
     plan:17      the item, in copy ticket
     plan:3       cited: matched "question 2"
@@ -335,7 +335,7 @@ no item holds it (`2` becomes `20`), or the word `undrift` for a keyed list. A f
 run. All blocks of a copy are planted in one run.
 
 ```text
-undrift 0.1.2
+undrift 0.1.3
 caught  questions.1        item-missing
 caught  questions.2        item-missing
 caught  questions.3        item-missing

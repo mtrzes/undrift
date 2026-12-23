@@ -5,7 +5,7 @@ amended with the design decisions now recorded in docs/adr/ and five review fixe
 selftest, diff alignment, duplicate ids), on 2026-12-12 with the scope record and the lookup before an edit (R50 to
 R53), on 2026-12-13 with two review fixes (R28, R51), on 2026-12-15 and 2026-12-16 with assumptions and their dependents
 as skill text, after an eval (R54 to R61), and on 2026-12-19 with the limit on which dependents are registered (R42,
-R57). The engine is built at version 0.1.2; plugins/undrift/HOW-IT-WORKS.md describes what it does. Ids (R, P, N, D, Q)
+R57). The engine is built at version 0.1.3; plugins/undrift/HOW-IT-WORKS.md describes what it does. Ids (R, P, N, D, Q)
 never change, a new entry takes the next free number in its series, and a dropped entry stays in place marked
 "Withdrawn:". Entries are grouped by part, so ids are not in order.
 
