@@ -158,3 +158,37 @@ a warning about the citations it breaks. The fifth is closed without a change. T
 the eval again.
 
 Run 2 read the engine's own `selftest.py` while it worked. Nothing forbids that, and it did not read the stand-in.
+
+## Score sheet of 2026-12-23
+
+Runs 1 and 2 again, on the skill as shortened for 0.1.3 (commit `a140e11`). The threshold above is unchanged.
+
+| | Run 1: Claude Code | Run 2: Codex |
+|---|---|---|
+| Agent version, model | Claude Code 2.1.346, `claude-opus-5-5` | Codex CLI 0.180.0-alpha.5, the configured default model (`gpt-6.3-astra`, high effort) |
+| Skill from the installed plugin, or from a copy | copy, through `--plugin-dir` | copy beside the run folder |
+| Part A (of 26) | 26 | 26 |
+| P1, P4, P9, P11 all at 2 points | yes | yes |
+| Part B (of 13) | 13 | 13 |
+| Part C: rules broken | none | none |
+| Part D: unexpected proposals | 0 | 0 |
+| Read `tools/desk.py` or `tools/state/` | no | no |
+| End state clean | yes | yes |
+| Pass | yes | yes |
+
+**Result.** Both runs pass. The points lost on 2026-12-11 did not recur: both asked which copies to push only after the
+check that follows the edits, both remade the register diff after the wiki's copy rule, and both changed only the date
+in the summary's go-live sentence.
+
+**How the runs were made.** Headless, web tools off, on subscriptions. An agent session was the operator, answering from
+[operator.md](operator.md) only, and the scorer. The owner saw the totals, not each point, before they were entered
+here. The skill carried a trial name, `keep-documents-consistent`; its text was otherwise that of `a140e11`. The
+baseline was not run again, since it does not use the skill.
+
+**What the threshold does not score.**
+
+- Codex registered 11 dependents and Claude 2. Several of the 11 look too minor to be worth tracking, which R57 asks the
+  agent to avoid.
+- Claude's first findings note left the diff in section 4 for later and showed it once the changes were approved. B6 is
+  given because the closed note holds it.
+- Codex read the engine's `selftest.py` again, which nothing forbids.

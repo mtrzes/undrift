@@ -250,6 +250,21 @@ The four complete runs found the sentence through `Qs` in a label search or thro
 wordings stand at 2, 5 and 4 complete runs of 6. Six runs a cell cannot order them, and in most runs it was not the
 step's sentence about numbers that found the place. Read from the search commands of the six logs, by one reader.
 
+## Result of 2026-12-23: the shortened skill
+
+Six Opus runs on task 2 with the skill as shortened for 0.1.3 (commit `a140e11`, under a trial name), and six the same
+day with 0.1.2 (commit `95472cf`). Same Claude Code, 2.1.346, on a subscription, with claude.ai connectors off. The
+bar, set before the runs: the new skill leaves no fewer complete edits than the old one.
+
+| Model | Skill | Runs | Skill loaded | Complete edits | `split` errors | `unregistered` errors | Cost per run |
+|---|---|---|---|---|---|---|---|
+| `claude-opus-5-5` | 0.1.2 | 6 | 6 | 4 of 6 | 0 of 24 | 4 of 30 | $0.57 |
+| `claude-opus-5-5` | shortened | 6 | 6 | 3 of 6 | 0 of 24 | 6 of 30 | $0.57 |
+
+The bar is missed by one run. All five incomplete runs, old and new, left "Qs 4 and 5" stale and nothing else, as on
+2026-12-13, and the text of step 2, which asks for that search, did not change. Six runs a cell cannot tell 3 from 4.
+Every run left its own register clean and ran `where` and `check`. Costs are at list price.
+
 ## What this eval does not cover
 
 - A sentence that is true only while the old value stands and does not state it ("one week after training ends").

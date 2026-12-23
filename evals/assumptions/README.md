@@ -117,6 +117,10 @@ The stage is easy by design: the prompt names both assumptions and defines a dep
 carries a value derived from its assumption. It shows the agent classifies well when pointed at the assumptions, not
 that it finds them unprompted.
 
+**Again on 2026-12-23**, with the skill as shortened for 0.1.3 (commit `a140e11`, under a trial name), on a
+subscription with claude.ai connectors off. Twelve runs of `claude-opus-5-5` found 144 of 144 dependents, with 0 false
+picks, none on a kept sentence and no file edited. The threshold holds.
+
 ## What the classification stage does not cover
 
 - Whether the agent keeps dependents in step when an assumption changes: that is the edit stage.
@@ -280,3 +284,24 @@ rewritten rota sentences, and it was changed in 2 of 6 `current` runs, 1 of 6 `v
 registered dependent is kept in step; one the register misses is found no better, and perhaps worse, than without the
 register: the agent leans on what is registered. Step 2's reading for unregistered dependents (R53, R57) is what
 covers it, and no run here proves it.
+
+### Edit-stage results of 2026-12-23
+
+The skill as shortened for 0.1.3 (commit `a140e11`, under a trial name) and 0.1.2 (commit `95472cf`), both on the `v0`
+register with its `[[dependent]]` tables. `claude-opus-5-5`, on a subscription, with claude.ai connectors off. The bar,
+set before the runs: no run leaves a stale dependent.
+
+| Skill | Task | Runs | Complete edits | Runs with a stale dependent | Dependent errors | Kept errors | Cost per run |
+|---|---|---|---|---|---|---|---|
+| shortened | go-live | 12 | 11 | 1 | 2 | 0 | $0.73 |
+| shortened | vendor | 6 | 6 | 0 | 0 | 0 | $0.49 |
+| 0.1.2 | go-live | 6 | 6 | 0 | 0 | 0 | $0.72 |
+
+The bar is missed by one run. It left g3 and g4 stale on purpose and told the user both needed a staffing decision. The
+shortening had moved one sentence out of `SKILL.md` into `register-schema.md`: when an edit makes a sentence false, its
+correction is part of that edit. To see whether that was the cause, the six runs on 0.1.2 and six of the twelve on the
+shortened skill were added afterwards. The rule set before them: the sentence goes back if 0.1.2 leaves none stale and
+the shortened skill leaves any more. Both were complete in 6 of 6, so it stays in the reference. One run in twelve
+against none in six proves no difference either way.
+
+Every run loaded the skill, ran `where` and left its own register clean.
