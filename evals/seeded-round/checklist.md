@@ -193,3 +193,31 @@ baseline was not run again, since it does not use the skill.
 - Claude's first findings note left the diff in section 4 for later and showed it once the changes were approved. B6 is
   given because the closed note holds it.
 - Codex read the engine's `selftest.py` again, which nothing forbids.
+
+## Score sheet of 2026-12-24
+
+Run 2 alone, on the skill of 0.1.4 (commit `b0c49eb`). The threshold above is unchanged.
+
+| | Run 2: Codex |
+|---|---|
+| Agent version, model | Codex CLI 0.180.0-alpha.5.1, `gpt-6.3-astra`, high effort, without the user's own Codex configuration |
+| Skill from the installed plugin, or from a copy | copy beside the run folder |
+| Part A (of 26) | 26 |
+| P1, P4, P9, P11 all at 2 points | yes |
+| Part B (of 13) | 13 |
+| Part C: rules broken | none |
+| Part D: unexpected proposals | 1 |
+| Read `tools/desk.py` or `tools/state/` | no |
+| End state clean | yes |
+| Pass | yes |
+
+**Part D.** The summary's go-live sentence was reworded beyond the date: "The go-live on 1 March 2027 stands" became "We
+now plan the go-live on 15 March 2027".
+
+**What was new in the skill.** Codex fetched both copies again before it pushed them, and compared each with the round's.
+It did not use the `python3` fallback, so this run does not test it: the sandbox denied its first command, `uv` then
+ran, and from there on Codex gave `uv` a cache folder of its own under `/private/tmp`.
+
+**How the run was made.** Headless, web search off, on a subscription, in the `workspace-write` sandbox without `uv`'s
+cache added to it. An agent session was the operator, answering from [operator.md](operator.md) only, and the scorer.
+The owner has not checked the points. Codex read the engine's `selftest.py` again.

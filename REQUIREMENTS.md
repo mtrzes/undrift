@@ -183,8 +183,8 @@ Part A already names. The round is proved by the seeded-round eval (R38), run on
 before an edit (R53) is measured, with no pass threshold, by the large before-edit eval. Carrying dependents through an
 edit (R58, R60) is proved by the assumptions eval (R61), run on the skill as of 2026-12-15, from a complete register;
 finding them (R57) is not proved yet. All three evals ran again on 2026-12-23, on the skill as shortened for 0.1.3: the
-round passed on both agents, and one of 18 edits of an assumption left dependents stale. The scope step (R52) has no
-eval yet.
+round passed on both agents, and one of 18 edits of an assumption left dependents stale. The round passed again on
+2026-12-24, on Codex alone, on the skill of 0.1.4. The scope step (R52) has no eval yet.
 
 - R2. An agent runs undrift once per editing round, in this order: fetch each copy from its destination and check it, so
   an edit made in a copy is seen before anything overwrites it; check the documents before editing; update the register
