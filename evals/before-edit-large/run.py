@@ -34,7 +34,7 @@ def start(run, prompt, model, commit):
     """Start the agent in the run's `helpdesk/`, headless, with the plugin of `commit` (None: no plugin)."""
     command = ["claude", "-p", prompt, "--model", model]
     command += ["--permission-mode", "auto", "--setting-sources", "project", "--output-format", "stream-json"]
-    command += ["--verbose", "--max-budget-usd", "8"]
+    command += ["--verbose", "--max-budget-usd", "8", "--disallowedTools", "WebFetch,WebSearch"]
     if commit:
         engine = unpack(commit, run)
         log = f"    open({str(run / 'calls.log')!r}, 'a').write(args.command + '\\n')\n"

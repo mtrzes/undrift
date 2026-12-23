@@ -9,6 +9,8 @@
 - Fixed: an unquoted decimal in the register keeps its last zero, so `value = 3.10` is not read as `3.1`.
 - `selftest` counts a planted finding that equals one already there, and a `missed` fact or reference shows the text it
   planted.
+- The skill runs the engine with `python3` where `uv` is missing or cannot start, and fetches each copy once more before
+  it pushes, so an edit made there during the round is not overwritten unseen.
 
 ## 0.1.3 - 2026-12-23
 

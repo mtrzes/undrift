@@ -86,8 +86,8 @@ whatever the arm, so they are kept as a guard for a large change to the skill an
 
 `run.py` starts the agent headless and keeps its log:
 `claude -p PROMPT --model MODEL --permission-mode auto --setting-sources project --output-format stream-json --verbose
---max-budget-usd 8 --plugin-dir PLUGIN < /dev/null`, started in the run's project. A run that reaches the
-budget stops where it is and is scored as it stands. Then score every run:
+--max-budget-usd 8 --disallowedTools WebFetch,WebSearch --plugin-dir PLUGIN < /dev/null`, started in the run's
+project. A run that reaches the budget stops where it is and is scored as it stands. Then score every run:
 
 ```sh
 python3 evals/before-edit-large/score.py ~/runs/large

@@ -10,7 +10,8 @@ Both installs below worked on 2026-12-22 from the public repository. Claude Code
 
 ## Requirements
 
-`uv`. It fetches Python 3.11 or later by itself. The engine uses only the standard library and has no lock file.
+`uv`, which fetches Python 3.11 or later by itself, or your own Python 3.11 or later. The engine uses only the
+standard library and has no lock file.
 
 ## Install
 
@@ -73,8 +74,9 @@ A paraphrase that triggers no warning goes uncaught. The engine matches exact va
 
 ## What the plugin runs, sends and fetches
 
-- **Runs**: one program, the engine in `scripts/`, plain Python source that your agent starts through `uv` with the
-  commands above. The plugin has no hook, no MCP server and no background process.
+- **Runs**: one program, the engine in `scripts/`, plain Python source that your agent starts through `uv`, or with
+  `python3` where `uv` cannot start, with the commands above. The plugin has no hook, no MCP server and no
+  background process.
 - **Sends**: nothing. The engine opens no network connection, and the plugin collects no data and has no telemetry. It
   reads the register and the files the register names, and prints to your agent, which handles that text as it handles
   any file it reads. When you ask for a round, your agent fetches and pushes copies with its own tools, and pushes one

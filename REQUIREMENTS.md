@@ -188,8 +188,8 @@ eval yet.
 
 - R2. An agent runs undrift once per editing round, in this order: fetch each copy from its destination and check it, so
   an edit made in a copy is seen before anything overwrites it; check the documents before editing; update the register
-  in the same round as any deliberate change; check after editing; push the copies; fetch each copy back and check it
-  again.
+  in the same round as any deliberate change; check after editing; fetch each copy once more and show any edit made in
+  it since the first fetch, before anything overwrites it; push the copies; fetch each copy back and check it again.
 - R3. A copy check reads the copy fetched from its destination, never the payload that was sent: only the fetched copy
   shows what the destination changed.
 - R4. The engine's output is the check report. The agent's note to the user, holding findings, proposed edits, register
@@ -275,9 +275,9 @@ eval yet.
 ## Part C: packaging and distribution
 
 - R31. undrift ships as one plugin: a Claude Code manifest and a Codex manifest over the same skill and the same engine.
-  The engine is one standard-library Python entry script for Python 3.11 or later, run through uv, with pure sibling
-  modules it imports; only the entry script reads files, prints or exits. The plugin's version pins the engine, so
-  findings don't change between rounds unless the plugin is updated.
+  The engine is one standard-library Python entry script for Python 3.11 or later, run through uv, or with `python3`
+  where uv is missing or cannot start, with pure sibling modules it imports; only the entry script reads files, prints
+  or exits. The plugin's version pins the engine, so findings don't change between rounds unless the plugin is updated.
 - R32. The round procedure lives once, in the plugin's `SKILL.md`, which Claude Code and Codex install natively. An
   agent without plugin support reads the same file from a checkout; an `AGENTS.md` or editor rule holds only a one-line
   pointer to it.

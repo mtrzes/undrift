@@ -29,6 +29,8 @@ uv run --no-project --no-config --script ../../scripts/undrift.py selftest REGIS
 uv run --no-project --no-config --script ../../scripts/undrift.py where REGISTER TARGET [--dir DIR]
 ```
 
+Where `uv` is missing or cannot start, run the script with `python3`, 3.11 or later.
+
 - `check` prints the **check report**: each finding with its code, severity, register entry, document and line, and
   the text that caused it.
 - `render` prints the text a copy should hold and nothing else: the payload to push.
@@ -53,7 +55,8 @@ Name `--dir` in every run of a round, so that none reads an older export.
 A `config` finding (`section-missing`, `section-ambiguous`, `key-ambiguous`) means a registered heading or key phrase
 could not be placed in the document. Its fix is a document edit or a change of the register's `heading` or `key`, and
 either needs approval. A `missed` entry is usually a pattern that can match only its registered value, a reference
-pattern too narrow to match another id, or a copy rule that swallows the difference.
+pattern too narrow to match another id, or a copy rule that swallows the difference. Judge by the planted
+text: it may be one that could never be valid there.
 
 A `fact-thin` warning means a document holds fewer occurrences of a fact than its minimum: the wording slipped past the
 patterns, or the statement is gone. Find the reworded occurrence; the warning lists the lines that did match. Add a
@@ -68,7 +71,8 @@ asks what is guarded, read [references/bootstrap.md](references/bootstrap.md) fi
 Keep the round in a folder of its own in the user's project, such as `rounds/2026-12-10/`, and never in the undrift
 repository or plugin: these files can hold private text. `before/` holds the exports and fetched copies the round
 opened with. The top level holds the exports after editing, the copies fetched back, every check report, the findings
-note and, at the close, a copy of the register as `register.toml`, so `check <round>/register.toml` replays the round.
+note and, at the close, a copy of the register as `register.toml`, so
+`check <round>/register.toml --dir <round>` replays the round.
 
 1. **Fetch each copy from its destination and check it.** Export every document and fetch every copy into `before/`,
    then run `check REGISTER --dir <round>/before`. Read the `copy-stale` findings first: a block reported "only in the
@@ -90,8 +94,9 @@ note and, at the close, a copy of the register as `register.toml`, so `check <ro
    each changed entry must be `caught`. Diff each new export against its export in `before/`: a paragraph changed
    without approval was edited at the source during the round, so report it. Every error except `copy-stale` is now
    gone, or listed in the note as left open by the user. List the copies still `copy-stale` there and ask which to push.
-5. **Push the copies.** For each copy the user said to push, run `render REGISTER COPY_ID --dir <round>` and write its
-   output to the destination with whatever tool reaches it.
+5. **Push the copies.** Fetch each copy the user said to push once more, to a scratch file. If it differs from the one
+   in the round folder, show that edit and wait for the user's answer. Then run
+   `render REGISTER COPY_ID --dir <round>` and write its output to the destination with whatever tool reaches it.
 6. **Fetch each copy back and check it again.** Fetch every pushed copy from its destination into the round folder,
    over the old one, and run `check REGISTER --dir <round>`. Check the fetched copy, never the payload you sent: only
    the fetched copy shows what the destination changed. A `copy-stale` that remains may be the destination rewriting
@@ -109,7 +114,7 @@ outside one:
    with the document's alias and a line of the paragraph. It prints each fact stated there with every place that
    states it, in every document, and each list item the paragraph belongs to or cites, with every citation that lands
    on that item. When you know the entry, name it instead: `where REGISTER go-live`, `where REGISTER questions.3`.
-   `0 entries` means the register ties nothing to the paragraph. When `where` stops on a section that does not
+   `0 entries` means that no fact and no item reads the paragraph. When `where` stops on a section that does not
    resolve, repair the heading or the register first. In a round, name the round's `--dir`. Outside one, a document
    whose source has a `path` is read where it lives; if any document has none, export them all afresh into a scratch
    folder and name it with `--dir`.

@@ -88,7 +88,7 @@ def test_every_command_the_skill_runs_is_one_the_engine_parses():
 # R48: the shipped example round stays clean under the engine, and the selftest catches every one of its entries.
 @pytest.mark.parametrize(
     ("command", "totals"),
-    [("check", "0 errors, 0 warnings, 0 configuration errors\n"), ("selftest", " 0 missed, 0 skipped\n")],
+    [("check", "0 errors, 0 warnings, 0 configuration errors\n"), ("selftest", "8 caught, 0 missed, 0 skipped\n")],
 )
 def test_engine_passes_on_the_example_round(command, totals):
     run = [sys.executable, UNDRIFT, command, ROOT / "examples" / "round" / "register.toml"]
