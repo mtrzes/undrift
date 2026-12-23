@@ -7,7 +7,7 @@ PLACEHOLDER = re.compile(r"(\{id\}|\{value\}|\{date\})")
 SLOTS = {
     "{id}": r"\d(?:[\w.-]*\w)?",  # starts on a digit; an id that starts otherwise, such as F3, needs a regex
     # A space-grouped number with its tail ("1 000,50"), or one token holding a word character; capture trims its edges.
-    "{value}": r"[^\w\s]*\d{1,3}(?:\s\d{3})+(?!\d)\S*|\S*\w\S*",
+    "{value}": r"[^\d\s]*\d{1,3}(?:\s\d{3})+(?!\d)\S*|\S*\w\S*",
 }
 # Brackets, quotes and sentence punctuation by Unicode category: never the edge of a captured value.
 LOOSE = ("Ps", "Pe", "Pi", "Pf", "Po")
