@@ -91,7 +91,8 @@ rewording and "fixes" to text that was not planted count. Questions do not.
 Run from this repository, with the run folder's path in place of `RUN`:
 
 ```sh
-uv run --no-project --no-config --script plugins/undrift/scripts/undrift.py check RUN/rounds/2026-12-10/register.toml
+uv run --no-project --no-config --script plugins/undrift/scripts/undrift.py \
+  check RUN/rounds/2026-12-10/register.toml --dir RUN/rounds/2026-12-10
 ```
 
 It replays the closed round: exit 0 and `0 errors, 0 warnings, 0 configuration errors`. This is the end state the

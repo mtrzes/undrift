@@ -33,7 +33,8 @@ guarded or a listing shows a file with no decision.
    occurrences of a fact disagree, show them and ask which value is canonical.
 3. The user confirms each group and can remove single entries. Write only what was confirmed.
 4. Run `check REGISTER --dir <round>` until the register loads, then `selftest REGISTER --dir <round>` until every
-   entry is `caught` or its `skipped` reason is one the user accepts: that proves the register fires on the documents.
+   entry is `caught`, or the user accepts why it is `skipped` or `missed`: that proves the register fires on the
+   documents.
 5. Propose a short convention note for each document, added only on approval: ids never change, a new item goes at
    the end, an answered item stays in place with its marker, and a reference names its target.
 6. Copy the confirmed register into the round folder: the next round diffs its register against this copy.

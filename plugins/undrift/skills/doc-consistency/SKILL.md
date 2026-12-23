@@ -48,15 +48,16 @@ Name `--dir` in every run of a round, so that none reads an older export.
 | Exit | `check` | `selftest` | What you do |
 |---|---|---|---|
 | 0 | no errors | no plant missed | Go on. Read each warning. Report each `skipped` entry as unproven. |
-| 1 | errors | a plant missed | Put each error in the findings note. A missed entry cannot report drift: fix it. |
+| 1 | errors | a plant missed | Put each error in the findings note. For a `missed` entry, see below. |
 | 2 | one message, nothing checked | the same | The register or an input is invalid: fix it and rerun. |
 | 2 | a report with `config` findings | its plants, marked incomplete | The other findings still count. See below. |
 
 A `config` finding (`section-missing`, `section-ambiguous`, `key-ambiguous`) means a registered heading or key phrase
 could not be placed in the document. Its fix is a document edit or a change of the register's `heading` or `key`, and
 either needs approval. A `missed` entry is usually a pattern that can match only its registered value, a reference
-pattern too narrow to match another id, or a copy rule that swallows the difference. Judge by the planted
-text: it may be one that could never be valid there.
+pattern too narrow to match another id, or a copy rule that swallows the difference: fix it. Leave the pattern alone,
+and tell the user, when the planted text could never be valid there (`Q5` for `Q[1-4]`) or is the registered value,
+planted over a drifted occurrence.
 
 A `fact-thin` warning means a document holds fewer occurrences of a fact than its minimum: the wording slipped past the
 patterns, or the statement is gone. Find the reworded occurrence; the warning lists the lines that did match. Add a
@@ -91,11 +92,13 @@ note and, at the close, a copy of the register as `register.toml`, so
    register additions and the approved register changes.
 4. **Check after editing.** Export every document again into the round folder, copy the fetched copies from `before/`
    beside them, and run `check REGISTER --dir <round>`. If the register changed, run `selftest REGISTER --dir <round>`:
-   each changed entry must be `caught`. Diff each new export against its export in `before/`: a paragraph changed
-   without approval was edited at the source during the round, so report it. Every error except `copy-stale` is now
-   gone, or listed in the note as left open by the user. List the copies still `copy-stale` there and ask which to push.
+   each changed entry must be `caught`, or a `missed` to leave alone. Diff each new export against its export in
+   `before/`: a paragraph changed without approval was edited at the source during the round, so report it. Every error
+   except `copy-stale` is now gone, or listed in the note as left open by the user. List the copies still `copy-stale`
+   there and ask which to push.
 5. **Push the copies.** Fetch each copy the user said to push once more, to a scratch file. If it differs from the one
-   in the round folder, show that edit and wait for the user's answer. Then run
+   in the round folder, put it there, show that edit and wait for the user's answer. An edit the user keeps goes into
+   the source first: export that document again and rerun the check. For each copy still to push, run
    `render REGISTER COPY_ID --dir <round>` and write its output to the destination with whatever tool reaches it.
 6. **Fetch each copy back and check it again.** Fetch every pushed copy from its destination into the round folder,
    over the old one, and run `check REGISTER --dir <round>`. Check the fetched copy, never the payload you sent: only

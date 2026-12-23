@@ -95,8 +95,8 @@ python3 evals/assumptions/run.py ~/runs/assumptions claude-opus-5-5 current 1
 
 ARM is `none` (no plugin), `current` (the plugin at HEAD) or a commit to take the plugin from. The run uses the large
 eval's runner unchanged: `claude -p PROMPT --model MODEL --permission-mode auto --setting-sources project
---output-format stream-json --verbose --max-budget-usd 8 --plugin-dir PLUGIN < /dev/null`, started in the run's
-`helpdesk/`, with the environment passed through as it is.
+--output-format stream-json --verbose --max-budget-usd 8 --disallowedTools WebFetch,WebSearch --plugin-dir PLUGIN
+< /dev/null`, started in the run's `helpdesk/`, with the environment passed through as it is.
 
 ## Results
 

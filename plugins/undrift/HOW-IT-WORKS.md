@@ -360,7 +360,8 @@ Plants are listed in register order: the items of every list, then facts, refere
 - **`missed`** names the first plant that added no error: `this item`, `this reference`, the fact pattern or the
   copy's line. A changed fact and a reference also show the planted text. Usual causes are a fact pattern that can
   match only its registered value, a reference pattern too narrow to read the planted id, and a copy rule that erases
-  the difference.
+  the difference. A working pattern is missed too when it can never match the planted text, or when the plant turns a
+  drifted occurrence into the registered value.
 - **`skipped`** gives the reason, and the entry stays unproven. It does not fail the run. The reasons are
   `the section did not resolve`, `the document holds no such item`, `no occurrence in any document`,
   `its value has no digit and reads the same reversed`, `matches no citation in any document` and
