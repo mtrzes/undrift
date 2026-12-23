@@ -167,7 +167,7 @@ block's own text.
 - **`{id}`** matches an id that starts on a digit, such as `2` (`2.1` and `2a` are captured whole, so they cite no
   item `2`); an id that starts otherwise, such as `F3`, needs a regex.
 - **`{value}`** matches one token that holds a word character, or a space-grouped number with what is attached to it
-  (`1 000`, `5 000,50`, `5 000/month`). It takes no word before the number: for `EUR 100`, write `fee of EUR {value}`
+  (`1 000`, `5 000,50`, `500–5 000`). It takes no word before the number: for `EUR 100`, write `fee of EUR {value}`
   and the value `100`. Brackets, quotes and punctuation are trimmed from the edges of the capture and of the
   register's `value`; a sign (`%`, `#`, a currency) stays. Whitespace is removed, so `1 000` equals `1000`; commas and
   dots stay, so `1,000` does not.

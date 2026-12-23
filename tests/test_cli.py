@@ -150,6 +150,7 @@ WRONG_SHAPES = [
         'schema_version = 1\ndocuments = ["plan"]\n[section]\nid = "s"\ndoc = "plan"\nheading = "H"\n',
     ),
     ("regex with two charset flags", REGISTER.replace("regex = '", "regex = '(?a)(?u)", 1)),
+    ("regex as a decimal", REGISTER + '[[copy]]\nid = "wiki"\nof = "plan"\n[[copy.rule]]\nregex = 3.1\n'),
     ("arrays nested too deep", "x = " + "[" * 100_000 + "]" * 100_000 + "\n"),
 ]
 

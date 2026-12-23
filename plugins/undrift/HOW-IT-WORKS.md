@@ -55,8 +55,8 @@ undrift.py where    REGISTER TARGET [--dir DIR]
   summary line; such a selftest plants in no copy [R28].
 - **Loading.** The register is validated and every example in it is run [R12]. The first failure prints one line,
   `undrift: <message>`, on stderr and exits 2 with nothing checked. A file that is missing, a register that is not TOML
-  and a table of the wrong shape fail the same way. A decimal number stays as written: `value = 3.10` is `3.10`, not
-  `3.1`. Output is UTF-8, whatever the locale.
+  and a table of the wrong shape fail the same way. An unquoted decimal keeps its digits: `value = 3.10` is `3.10`,
+  not `3.1`. Output is UTF-8, whatever the locale.
 - **`check`** prints the version line, a summary line, each finding and the totals [R29].
 - **`selftest`** prints the version line, one line per plant and the totals [R36].
 - **`render`** prints the text a copy should hold and nothing else, with no version line [R23].
@@ -142,8 +142,8 @@ placeholders and the examples each pattern carries [R11, R12]. What it leaves to
 - **`{id}`** starts on a digit and runs on through word characters, dots and hyphens to a last word character. So
   `question 2.` captures `2`, and `2.1`, `2a` and `2-3` are each captured whole and cite no item `2`.
 - **`{value}`** captures one token that holds a word character, or a space-grouped number with what is attached to it:
-  `5 000,50` and `5 000/month` are captured whole and do not equal `5 000`. A word before the number is no part of
-  it, so `fee of {value}` with the value `EUR 100` is refused at load: write `fee of EUR {value}`.
+  `5 000,50`, `5 000/month` and `500–5 000` are captured whole and do not equal `5 000`. A word before the number is
+  no part of it, so `fee of {value}` with the example `fee of EUR 100` is refused at load: write `fee of EUR {value}`.
 - **`{value}`** edges lose characters of the Unicode categories for brackets, quotes and other punctuation (Ps, Pe,
   Pi, Pf, Po), except those whose Unicode name ends in `SIGN`. So `(30%).` compares as `30%`, and `$30,` as `$30`.
 - **`{date}`** with month words reads day, month, year only: `November 3, 2026` does not match.

@@ -8,6 +8,7 @@
 import argparse
 import sys
 import tomllib
+from decimal import Decimal
 from pathlib import Path
 
 # The sibling modules are found by path, even when Python runs without the script's folder on sys.path (safe-path mode).
@@ -24,7 +25,7 @@ OUTCOMES = ("caught", "missed", "skipped")
 
 def load(register_path, directory, copies):
     path = Path(register_path)
-    reg = register.prepare(_read(path, lambda text: tomllib.loads(text, parse_float=str)))  # 3.10 stays 3.10
+    reg = register.prepare(_read(path, lambda text: tomllib.loads(text, parse_float=Decimal)))  # 3.10 stays 3.10
     folder = Path(directory) if directory else path.parent
     aliases = [*reg.get("documents", []), *(copy["id"] for copy in reg.get("copy", []) if copies)]
     # --dir replays a kept round, so it reads every alias from that folder; without it a source's path is read in place.
